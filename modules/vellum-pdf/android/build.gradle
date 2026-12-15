@@ -4,7 +4,13 @@ plugins {
 }
 group = 'expo.modules.vellumpdf'
 version = '1.0.0'
-android { namespace "expo.modules.vellumpdf" }
+android {
+  namespace "expo.modules.vellumpdf"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
 dependencies {
   implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
 }
