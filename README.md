@@ -55,3 +55,7 @@ Use disposable fixtures. Check PIN and biometric unlock, background locking and 
 Automatic OCR uses the platform reader. Arabic, Hindi and Spanish use an embedded offline Tesseract reader. Metro prepares binary assets from the locked packages at startup. No language download is required for these modes. Model recognition quality varies by scan.
 
 The production source retains the original bundle identifiers. Configure the signing origin only for a trusted workspace. Without an endpoint users can still prepare manual email requests. The app never ships the signing access credential.
+
+## Landing page
+
+Serve `launch/site/` as a static website. All fonts and graphics are local. The signing demo uses a practice document, stores artwork in memory and makes no submission. Run `python3 scripts/site-package.py` to create a standalone HTML demo and deployment ZIP under `dist/`. The private beta link explains availability until public store URLs exist.

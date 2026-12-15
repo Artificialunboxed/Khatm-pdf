@@ -2,78 +2,304 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Khatm PDF · Sign it. Stamp it. Done.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Khatm PDF — Sign it. Stamp it. Done.</title>
     <meta
       name="description"
-      content="Scan, fill, sign and stamp business documents on iPhone, iPad and Android. No account required."
+      content="Scan, fill, sign and stamp a PDF on iPhone, iPad or Android. Try signing a sample agreement right here. No login or upload."
     />
+    <meta name="theme-color" content="#faf9f6" />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="demo.js"></script>
   </head>
   <body>
-    <header>
-      <a href="./" class="brand"
-        ><img src="icon.svg" alt="" width="36" />Khatm PDF</a
-      ><a href="privacy.html">Privacy</a>
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </symbol>
+        <symbol id="pen" viewBox="0 0 24 24">
+          <path
+            d="m14 6 4 4m-14 10 4.7-1L21 6.6a1.5 1.5 0 0 0 0-2L19.4 3a1.5 1.5 0 0 0-2 0L5 15.3 4 20Zm0 1h16"
+          />
+        </symbol>
+        <symbol id="seal" viewBox="0 0 24 24">
+          <path
+            d="M5 14h14a2 2 0 0 1 2 2v2H3v-2a2 2 0 0 1 2-2Zm0 7h14m-9-7c0-4-1.7-5.5-1.7-8a3.7 3.7 0 0 1 7.4 0c0 2.5-1.7 4-1.7 8"
+          />
+        </symbol>
+        <symbol id="reset-icon" viewBox="0 0 24 24">
+          <path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6" />
+        </symbol>
+        <symbol id="scan" viewBox="0 0 24 24">
+          <path
+            d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3m-1-4h20M8 8h8M8 16h5"
+          />
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="4.5" y="10" width="15" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="wrap">
+      <a class="brand" href="index.html"
+        ><img src="icon.svg" alt="" width="36" height="36" />Khatm PDF</a
+      >
+      <nav aria-label="Main">
+        <a href="#features">Features</a><a href="privacy.html">Privacy</a
+        ><a href="#faq">FAQ</a>
+      </nav>
+      <a class="status" href="#availability"
+        ><span></span>Private beta<svg class="ico"><use href="#arrow" /></svg
+      ></a>
     </header>
     <main>
-      <section class="hero">
-        <div>
-          <small>iPhone · iPad · Android</small>
-          <h1>Sign it.<br />Stamp it.<br /><em>Done.</em></h1>
+      <section class="hero wrap" aria-labelledby="headline">
+        <div class="intro">
+          <div class="eyebrow"><i></i>For iOS &amp; Android</div>
+          <h1 id="headline">
+            Sign it.<br />Stamp it.<br /><em
+              >Done.<svg viewBox="0 0 258 23" aria-hidden="true">
+                <path
+                  d="M2 18Q69 1 179 3Q237 3 255 8Q207 5 171 8T2 18"
+                  fill="currentColor"
+                />
+                <path
+                  d="M30 20Q122 4 232 10"
+                  stroke="currentColor"
+                  fill="none"
+                /></svg
+            ></em>
+          </h1>
           <p>
-            From a paper invoice to a signed PDF. Scan, fill and stamp documents
-            on your device, even offline.
+            Scan, fill and sign business documents on your phone. Keep your
+            signature and company stamp close at hand.
           </p>
-          <a href="#tools" class="button">Explore the tools ↓</a>
+          <div class="actions">
+            <button class="primary" data-sign>
+              Sign a sample <svg class="ico"><use href="#arrow" /></svg>
+            </button>
+            <a class="secondary" href="#features"
+              >Explore features <svg class="ico"><use href="#arrow" /></svg
+            ></a>
+          </div>
         </div>
-        <img
-          class="paper"
-          src="paper.svg"
-          alt="A signed agreement bearing a blue approval stamp"
-        />
+        <div class="scene" id="sample">
+          <div class="back-sheet"></div>
+          <div class="sheet" aria-label="Interactive sample service agreement">
+            <div class="paper-top">
+              <b
+                ><svg viewBox="0 0 36 32" aria-hidden="true">
+                  <path
+                    d="M0 30 15 2h6L6 30zm10 0L23 6l3 6-10 18zm10 0 8-14 8 14z"
+                  /></svg
+                >Atelier</b
+              ><span>DOC &nbsp;/&nbsp; 024</span>
+            </div>
+            <div class="rule"></div>
+            <div class="paper-title">Service Agreement</div>
+            <div class="paper-sub">
+              Atelier Studio &nbsp; × &nbsp; North &amp; Co.
+            </div>
+            <div class="lines">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="signature">
+              <svg
+                viewBox="0 0 206 83"
+                id="original"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 57C40 54 94-2 79 6 64 14 19 80 31 73 40 68 73 27 82 26 88 26 59 61 66 60 72 59 97 28 97 34 97 40 73 70 77 67 85 63 109 39 112 44 115 49 98 57 102 50 109 40 123 40 117 43 103 67 132 32 130 43S152 30 149 42C146 53 164 39 194 37"
+                />
+                <path
+                  d="M26 75C69 62 114 55 186 49 123 56 82 62 60 69M136 32l3-3"
+                  stroke-width="1.4"
+                />
+              </svg>
+              <img id="mark" alt="Your sample signature" hidden />
+            </div>
+            <div class="signline">Authorized signature</div>
+            <svg
+              class="stamp"
+              id="stamp"
+              viewBox="0 0 150 150"
+              aria-label="Approved stamp"
+            >
+              <defs>
+                <path id="upper" d="M22 76a53 53 0 1 1 106 0" />
+                <path id="lower" d="M14 74a61 61 0 0 0 122 0" />
+                <filter id="ink">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency=".48"
+                    numOctaves="3"
+                    result="grain"
+                  />
+                  <feColorMatrix
+                    in="grain"
+                    type="matrix"
+                    values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 -1.55"
+                    result="alpha"
+                  />
+                  <feComposite in="SourceGraphic" in2="alpha" operator="in" />
+                </filter>
+              </defs>
+              <g fill="currentColor" filter="url(#ink)">
+                <g fill="none" stroke="currentColor">
+                  <circle cx="75" cy="75" r="70" stroke-width="3.5" />
+                  <circle cx="75" cy="75" r="65" />
+                  <circle cx="75" cy="75" r="46" stroke-width="1.6" />
+                  <rect
+                    x="7"
+                    y="57"
+                    width="136"
+                    height="36"
+                    rx="3"
+                    fill="white"
+                    stroke-width="2.4"
+                  />
+                </g>
+                <g text-anchor="middle" font-weight="800">
+                  <text font-size="12" letter-spacing="3">
+                    <textPath href="#upper" startOffset="50%">ATELIER</textPath>
+                  </text>
+                  <text font-size="11" letter-spacing="3">
+                    <textPath href="#lower" startOffset="50%">STUDIO</textPath>
+                  </text>
+                  <text x="75" y="82.5" font-size="21" letter-spacing=".4">
+                    APPROVED
+                  </text>
+                  <text x="75" y="51" font-size="17">★</text>
+                  <text x="75" y="111" font-size="13">★ ★ ★</text>
+                </g>
+              </g>
+            </svg>
+            <div class="paper-bottom">
+              <span>ATELIER STUDIO</span><span>01 &nbsp; / &nbsp; 01</span>
+            </div>
+          </div>
+          <div class="toolbar" role="group" aria-label="Sample controls">
+            <button data-sign>
+              <svg class="ico"><use href="#pen" /></svg>Sign
+            </button>
+            <button id="toggle" aria-pressed="true">
+              <svg class="ico"><use href="#seal" /></svg>Stamp
+            </button>
+            <button id="reset" aria-label="Reset sample" title="Reset sample">
+              <svg class="ico"><use href="#reset-icon" /></svg>
+            </button>
+          </div>
+          <span class="sr" role="status" id="feedback"></span>
+        </div>
       </section>
-      <section id="tools">
+      <section id="features" class="wrap block">
+        <div class="eyebrow"><i></i>The toolkit</div>
         <h2>One less trip to the printer.</h2>
         <div class="grid">
           <article>
-            <small>01 / Capture</small>
-            <h3>Find the right page.</h3>
+            <svg class="ico"><use href="#scan" /></svg>
+            <h3>Scan &amp; search</h3>
             <p>
-              Scan a stack, recognize printed text and search your Folder.
-              Choose Arabic, Hindi or Spanish for multilingual work.
+              Turn a stack of pages into a PDF. Recognize printed text offline,
+              with dedicated Arabic, Hindi and Spanish options.
             </p>
           </article>
           <article>
-            <small>02 / Complete</small>
-            <h3>Make your mark.</h3>
+            <svg class="ico"><use href="#pen" /></svg>
+            <h3>Fill &amp; sign</h3>
             <p>
-              Place a saved signature or business stamp. Use Autofill for repeat
-              details, then review the page yourself.
+              Reuse saved business details, place your signature and add a
+              company stamp. Adjust each mark with a fingertip.
             </p>
           </article>
           <article>
-            <small>03 / Share</small>
-            <h3>Send a clean copy.</h3>
+            <svg class="ico"><use href="#lock" /></svg>
+            <h3>Protect &amp; share</h3>
             <p>
-              Remove sensitive details with permanent redaction or compare
-              compression options before sending.
+              Redact private details in a separate copy. Compare file sizes
+              before sending, or keep the original in your encrypted Vault.
             </p>
           </article>
         </div>
       </section>
-      <section>
-        <small>Availability</small>
-        <h2>In beta for iOS and Android.</h2>
-        <p>
-          Start without an account. Core editing and signing are free. Pro adds
-          business templates, batch tools and more Vault storage.
-        </p>
+      <section id="faq" class="wrap block questions">
+        <div>
+          <div class="eyebrow"><i></i>FAQ</div>
+          <h2>Good to know.</h2>
+        </div>
+        <div class="answers">
+          <details>
+            <summary>Where does my signature go?</summary>
+            <p>
+              The demo uses only the sample agreement on this page. Your drawing
+              stays in this tab. Reset the sample or reload to clear it. Use a
+              practice mark here.
+            </p>
+          </details>
+          <details>
+            <summary>Can I work without internet access?</summary>
+            <p>
+              Yes. Import, edit, sign and recognize text locally. Android’s
+              system scanner may need an initial download. Sending links and
+              making purchases require a connection.
+            </p>
+          </details>
+          <details>
+            <summary>What’s included for free?</summary>
+            <p>
+              Core single-file editing, signing, sharing and one Vault file are
+              free. Pro adds business templates, batch processing and more Vault
+              files.
+            </p>
+          </details>
+          <details id="availability">
+            <summary>How can I get the app?</summary>
+            <p>
+              Khatm PDF is in private beta for iPhone, iPad and Android. Public
+              downloads are pending. You can try the sample on this page without
+              an invitation.
+            </p>
+          </details>
+        </div>
       </section>
     </main>
-    <footer>
-      Khatm PDF · <a href="privacy.html">Privacy and data choices</a>
+    <footer class="wrap">
+      <a class="brand" href="index.html"
+        ><img src="icon.svg" alt="" width="30" height="30" />Khatm PDF</a
+      ><a href="privacy.html">Privacy</a><a href="#headline">Back to top ↑</a>
     </footer>
+    <dialog aria-labelledby="drawtitle">
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <h2 id="drawtitle">Make your mark.</h2>
+      <p>Draw a practice signature below. It stays in this tab.</p>
+      <canvas
+        width="1080"
+        height="390"
+        aria-label="Draw a sample signature with your mouse or finger"
+      ></canvas>
+      <div class="actions">
+        <button id="clear">Clear</button
+        ><button id="apply" class="primary" disabled>
+          Place signature <svg class="ico"><use href="#arrow" /></svg>
+        </button>
+      </div>
+    </dialog>
   </body>
 </html>
