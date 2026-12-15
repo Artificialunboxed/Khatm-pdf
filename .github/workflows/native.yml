@@ -52,16 +52,15 @@ jobs:
         run: |
           set -o pipefail
           pod install 2>&1 | tee "$RUNNER_TEMP/build.log"
-          xcodebuild -workspace Vellum.xcworkspace -scheme Vellum -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
+          xcodebuild -quiet -workspace Vellum.xcworkspace -scheme Vellum -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
           ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/Vellum.app ../Vellum-ios.zip
       - name: Report native compiler diagnostics
         if: failure()
         run: |
           if test -f "$RUNNER_TEMP/build.log"; then
-            if [[ "$RUNNER_OS" == "Linux" ]]; then
-              grep -E '^Caused by:|^[ ]+>|^e: |^.*: error:|^CMake Error|^Build file' "$RUNNER_TEMP/build.log" | tail -18 | cut -c1-450 | sed 's/^/::error::/'
-            fi
-            grep -iE 'error:|^e: |^>|^\[!\]|^  [A-Z].*\(|^Specs satisfying|^Could not|^Execution failed|^FAILED' "$RUNNER_TEMP/build.log" | tail -12 | cut -c1-350 | sed 's/^/::error::/'
+            log="$RUNNER_TEMP/build.log"
+            grep -iE 'error: |^e: |^\[!\]|^Specs satisfying|^Could not|^Execution failed|^Caused by:|^ +>|^Undefined symbols' "$log" | cut -c1-450 | awk '!seen[$0]++' | tail -7 | sed 's/^/::error::/' || true
+            tail -6 "$log" | cut -c1-240 | paste -sd ' ' - | sed 's/^/::error::/'
           fi
       - uses: actions/upload-artifact@v6
         with:
