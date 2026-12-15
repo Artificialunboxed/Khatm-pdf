@@ -92,7 +92,9 @@ export default function Paywall() {
             {find(i)?.product.priceString
               ? find(i)?.product.priceString +
                 [" per month", " per year", " once", " per year"][i]
-              : price}
+              : devPlans
+                ? price
+                : "Unavailable"}
           </Text>
         </Pressable>
       ))}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Sign · Khatm PDF</title>
+  <style>
+    body {
+      background: #faf9f6;
+      color: #171715;
+      font: 17px/1.6 system-ui;
+      margin: 8vh auto;
+      padding: 20px;
+      max-width: 540px;
+    }
+    h1 {
+      font: 44px Georgia;
+    }
+    button,
+    a {
+      display: block;
+      background: #1e40af;
+      color: white;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      text-decoration: none;
+      margin: 18px 0;
+      text-align: center;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    canvas {
+      touch-action: none;
+      width: 100%;
+      background: white;
+      border: 1px solid #e6e2d8;
+      border-radius: 12px;
+    }
+    #clear {
+      background: #f2f0eb;
+      color: #171715;
+    }
+  </style>
+  <b>Khatm PDF</b>
+  <h1>Review and sign</h1>
+  <p id="notice" role="status">Opening your document…</p>
+  <a id="pdf" download="document.pdf" style="display: none"
+    >Download PDF to review</a
+  >
+  <section hidden>
+    <p>
+      Draw your signature below. It will appear on a new page with your email,
+      the time and a document fingerprint.
+    </p>
+    <canvas width="900" height="300"></canvas><button id="clear">Clear</button>
+    <label
+      ><input id="consent" type="checkbox" /> I have reviewed this document and
+      agree to sign it electronically.</label
+    >
+    <button id="submit">Sign document</button>
+  </section>
+  <script>
+    const token = location.hash.slice(1);
+    history.replaceState(null, "", "/sign");
+    const el = (id) => document.getElementById(id),
+      section = document.querySelector("section"),
+      pad = document.querySelector("canvas"),
+      ctx = pad.getContext("2d");
+    let previous,
+      lines = [],
+      reviewed = false;
+    async function call(path, data) {
+      try {
+        const response = await fetch("/" + path, {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw Error();
+        const result = await response.json(),
+          link = el("pdf");
+        link.href = URL.createObjectURL(
+          new Blob(
+            [Uint8Array.from(atob(result.pdf), (c) => c.charCodeAt(0))],
+            { type: "application/pdf" },
+          ),
+        );
+        link.style.display = "block";
+        section.hidden = path === "accept";
+        el("notice").textContent = section.hidden
+          ? "Signed. Save your copy now."
+          : "Download and read the PDF before signing.";
+        if (section.hidden) {
+          link.download = "signed.pdf";
+          link.textContent = "Download signed PDF";
+        }
+      } catch {
+        el("notice").textContent =
+          "Request unavailable. Check your connection or ask the sender about this link.";
+      }
+    }
+    el("pdf").onclick = () => {
+      reviewed = true;
+    };
+    pad.onpointerdown = (e) => {
+      pad.setPointerCapture(e.pointerId);
+      previous = null;
+    };
+    pad.onpointermove = (e) => {
+      if (!pad.hasPointerCapture(e.pointerId) || lines.length >= 1000) return;
+      const b = pad.getBoundingClientRect(),
+        ratio = (v) => Math.max(0, Math.min(1, v)),
+        x = ratio((e.clientX - b.left) / b.width),
+        y = ratio((e.clientY - b.top) / b.height);
+      if (previous) {
+        lines.push([...previous, x, y]);
+        ctx.beginPath();
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#1e40af";
+        ctx.moveTo(previous[0] * 900, previous[1] * 300);
+        ctx.lineTo(x * 900, y * 300);
+        ctx.stroke();
+      }
+      previous = [x, y];
+    };
+    el("clear").onclick = () => {
+      lines = [];
+      ctx.clearRect(0, 0, 900, 300);
+    };
+    el("submit").onclick = async () => {
+      if (!reviewed || !el("consent").checked || !lines.length) {
+        el("notice").textContent =
+          "Download the PDF, draw your signature and confirm consent.";
+        scrollTo(0, 0);
+        return;
+      }
+      el("submit").disabled = true;
+      await call("accept", { lines, consent: true });
+      el("submit").disabled = false;
+      scrollTo(0, 0);
+    };
+    call("read", {});
+  </script>
+</html>

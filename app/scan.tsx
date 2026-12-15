@@ -1,3 +1,8 @@
+import {
+  languages,
+  useReader,
+  type Language,
+} from "@/components/OfflineReader";
 import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { useRef, useEffect, useState } from "react";
@@ -32,6 +37,24 @@ export default function Scan() {
       temp.current.add(uri);
     return uri;
   }
+  const [lang, chooseLanguage] = useState<Language>("Automatic"),
+    { worker, read } = useReader();
+  const reader =
+    lang === "Automatic"
+      ? undefined
+      : (file: import("expo-file-system").File) => read(file, lang);
+  const languageOptions = (
+    <Row>
+      {languages.map((l) => (
+        <Action
+          key={l}
+          label={l}
+          quiet={lang !== l}
+          onPress={() => chooseLanguage(l)}
+        />
+      ))}
+    </Row>
+  );
   const db = useSQLiteContext();
   const [pages, set] = useState<string[]>([]),
     [name, title] = useState("Scan " + new Date().toISOString().slice(0, 10)),
@@ -58,7 +81,10 @@ export default function Scan() {
                 Paths.document.uri.replace(/\/$/, "") + "/DOCUMENT_SCAN_",
               )
             ) {
-              const target = new File(Paths.cache, randomUUID() + ".jpg");
+              const target = new File(
+                Paths.cache,
+                "Khatm-page-" + randomUUID() + ".jpg",
+              );
               new File(uri).move(target);
               return track(target.uri);
             }
@@ -99,7 +125,7 @@ export default function Scan() {
       );
       if (ocr)
         try {
-          await recognize(db, doc, (p) => status("Reading page " + p));
+          await recognize(db, doc, (p) => status("Reading page " + p), reader);
         } catch {
           Alert.alert(
             "PDF saved without text",
@@ -113,6 +139,7 @@ export default function Scan() {
   }
   return (
     <Page title="Scan document">
+      {worker}
       <Text style={styles.body}>
         Use automatic edge detection, perspective correction and filters in the
         system scanner.
@@ -136,6 +163,7 @@ export default function Scan() {
           </Row>
           {!!pages.length && (
             <>
+              {ocr && languageOptions}
               <Field
                 accessibilityLabel="Document name"
                 value={name}

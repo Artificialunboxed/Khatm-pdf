@@ -128,6 +128,13 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         label="Scan document"
         onPress={() => router.push("/scan")}
       />
+      {quick && (
+        <Action
+          quiet
+          label="Business templates"
+          onPress={() => router.push("/templates")}
+        />
+      )}
       {!docs.length &&
         (quick ? (
           <Empty icon={Bookmark} title="Your everyday PDFs">

@@ -13,3 +13,5 @@ coverage/
 
 expo-env.d.ts
 # @end expo-cli
+/assets/ocr/
+/signing/*.sqlite*

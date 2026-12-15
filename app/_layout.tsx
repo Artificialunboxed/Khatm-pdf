@@ -1,3 +1,4 @@
+import { Welcome } from "@/components/Welcome";
 import { useEffect } from "react";
 import { Linking, Alert } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -17,13 +18,28 @@ import { colors, handwriting } from "@/theme/tokens";
 function Incoming() {
   const db = useSQLiteContext();
   useEffect(() => {
+    try {
+      for (const f of Paths.cache.list()) {
+        if (
+          f instanceof File &&
+          /^(Khatm-(page-|export-)?[0-9a-f-]+(-page-[0-9]+)?\.|KhatmPDF-[0-9a-f-]+\.zip|khatm-pdf-history\.json)/i.test(
+            f.name,
+          ) &&
+          f.modificationTime &&
+          Date.now() - f.modificationTime > 3600000
+        )
+          f.delete();
+      }
+    } catch {
+      /* Cache cleanup is best effort. */
+    }
     initialize().catch(() => {
       /* Native store offline. Local document tools stay available. */
     });
     let alive = true;
     async function receive(url: string | null) {
       if (!url || !alive || !/^(file|content):\/\//i.test(url)) return;
-      const tmp = new File(Paths.cache, randomUUID() + ".pdf");
+      const tmp = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".pdf");
       try {
         await nativePdf().receive(url, tmp.uri);
         const name = decodeURIComponent(
@@ -99,11 +115,16 @@ export default function Layout() {
             options={{ title: "Signature requests" }}
           />
           <Stack.Screen name="backup" options={{ title: "Encrypted backup" }} />
+          <Stack.Screen
+            name="templates"
+            options={{ title: "Business templates" }}
+          />
           <Stack.Screen name="batch" options={{ title: "Batch" }} />
           <Stack.Screen name="convert" options={{ title: "Convert" }} />
           <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
         </Stack>
         <Incoming />
+        <Welcome />
       </SQLiteProvider>
     </GestureHandlerRootView>
   );

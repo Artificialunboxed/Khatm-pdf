@@ -1,3 +1,8 @@
+import {
+  languages,
+  useReader,
+  type Language,
+} from "@/components/OfflineReader";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -12,6 +17,24 @@ import { local, persist } from "@/db/files";
 import { levels, compress, recognize } from "@/engines/raster";
 const size = (n: number) => Math.ceil(n / 1024) + " KB";
 export default function Tools() {
+  const [lang, chooseLanguage] = useState<Language>("Automatic"),
+    { worker, read } = useReader();
+  const reader =
+    lang === "Automatic"
+      ? undefined
+      : (file: import("expo-file-system").File) => read(file, lang);
+  const languageOptions = (
+    <Row>
+      {languages.map((l) => (
+        <Action
+          key={l}
+          label={l}
+          quiet={lang !== l}
+          onPress={() => chooseLanguage(l)}
+        />
+      ))}
+    </Row>
+  );
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),
     doc = library(db).get(id);
@@ -41,6 +64,7 @@ export default function Tools() {
   }
   return (
     <Page title={doc.title} offline>
+      {worker}
       <Text style={styles.meta}>
         {doc.page_count} pages · {size(src.size)} · Originals stay intact
       </Text>
@@ -125,12 +149,13 @@ export default function Tools() {
                       export it with Convert. Check names and amounts before
                       use.
                     </Text>
+                    {languageOptions}
                     <Action
                       label={pages.length ? "Read again" : "Recognize text"}
                       onPress={async () => {
                         progress(1);
                         try {
-                          index(await recognize(db, doc, progress));
+                          index(await recognize(db, doc, progress, reader));
                         } finally {
                           progress(0);
                         }

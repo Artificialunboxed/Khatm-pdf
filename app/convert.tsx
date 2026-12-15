@@ -79,7 +79,7 @@ export default function Convert() {
     if (!pro) return router.push("/paywall");
     const uri = local(doc).uri,
       files: File[] = [],
-      prefix = randomUUID();
+      prefix = "Khatm-export-" + randomUUID();
     if (ext === "txt" || ext === "md") {
       const text =
         db
@@ -104,7 +104,7 @@ export default function Convert() {
           Paths.cache,
           prefix + "-page-" + (i + 1) + "." + ext,
         );
-        await nativePdf().render(uri, i, target.uri, ext === "jpg");
+        await nativePdf().render(uri, i, target.uri, ext === "jpg", 3000, 96);
         files.push(target);
       }
     }

@@ -6,6 +6,10 @@ import organize from "../app/organize";
 import requests from "../app/requests";
 import backup from "../app/backup";
 import redact from "../app/redact";
+jest.mock("react-native-webview", () => ({
+  __esModule: true,
+  default: "WebView",
+}));
 
 const mockDoc = {
   id: "one",

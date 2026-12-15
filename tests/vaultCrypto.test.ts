@@ -76,7 +76,7 @@ test("wipe removes device key, encrypted files, rows and records the event", asy
     expect.any(Number),
   );
 });
-test("storage read errors preserve Vault, confirmed tamper wipes it", async () => {
+test("storage read errors preserve Vault, tamper blocks only the affected restore", async () => {
   mockRead.mockImplementationOnce(() => {
     throw Error("read error");
   });
@@ -84,7 +84,7 @@ test("storage read errors preserve Vault, confirmed tamper wipes it", async () =
   expect(mockRemove).not.toHaveBeenCalled();
   mockRead.mockReturnValue(bytes);
   await expect(restore(db, item, key)).rejects.toThrow(/integrity/);
-  expect(mockRemove).toHaveBeenCalledTimes(1);
+  expect(mockRemove).not.toHaveBeenCalled();
 });
 test("five failures only trigger auto-wipe with explicit opt-in", async () => {
   jest

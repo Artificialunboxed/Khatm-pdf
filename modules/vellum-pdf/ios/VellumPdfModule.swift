@@ -35,10 +35,10 @@ public class VellumPdfModule: Module {
       }
       return String(output.prefix(limit))
     }
-    AsyncFunction("render") { (uri: String, index: Int, target: String, jpg: Bool) in
+    AsyncFunction("render") { (uri: String, index: Int, target: String, jpg: Bool, edge: Int, quality: Int) in
       guard let pdf = PDFDocument(url: try self.file(uri)), let page = pdf.page(at: index), let ref = page.pageRef else { throw CocoaError(.fileReadCorruptFile) }
       let box = page.bounds(for: .cropBox)
-      let scale = 3000 / max(box.width, box.height)
+      let scale = CGFloat(min(3000, max(512, edge))) / max(box.width, box.height)
       let rotated = page.rotation % 180 != 0
       let size = CGSize(width: (rotated ? box.height : box.width) * scale, height: (rotated ? box.width : box.height) * scale)
       let format = UIGraphicsImageRendererFormat()
@@ -54,7 +54,7 @@ public class VellumPdfModule: Module {
         cg.concatenate(ref.getDrawingTransform(.cropBox, rect: bounds, rotate: 0, preserveAspectRatio: true))
         cg.drawPDFPage(ref)
       }
-      guard let data = jpg ? image.jpegData(compressionQuality: 0.96) : image.pngData() else { throw CocoaError(.fileWriteUnknown) }
+      guard let data = jpg ? image.jpegData(compressionQuality: CGFloat(quality) / 100) : image.pngData() else { throw CocoaError(.fileWriteUnknown) }
       try data.write(to: self.file(target))
     }
   }

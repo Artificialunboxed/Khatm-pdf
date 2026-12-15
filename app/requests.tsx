@@ -1,3 +1,4 @@
+import { endpoint, requestSigning, checkedPdf } from "@/engines/signing";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { randomUUID } from "expo-crypto";
@@ -6,8 +7,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Page, styles } from "@/components/Paper";
 import { Action, Field, Row } from "@/components/Controls";
-import { library } from "@/db/queries";
-import { local, shareFiles } from "@/db/files";
+import { library, records } from "@/db/queries";
+import { local, persist, shareFiles } from "@/db/files";
 import { record } from "@/db/editor";
 import { importWithId } from "@/db/importPdf";
 type Request = {
@@ -25,6 +26,27 @@ export default function Requests() {
     docs = library(db),
     doc = id && docs.get(id);
   const [email, enter] = useState("");
+  const [access, keyInput] = useState("");
+  const prefs = records(db);
+  const audit = (id: string) => prefs.setting("link:" + id);
+  async function refresh(r: Request) {
+    const result = await requestSigning("status", { id: r.id }, access);
+    const data = checkedPdf(result);
+    prefs.set(
+      "link:" + r.id,
+      result.events.map(([label, value]) => label + " · " + value).join("\n"),
+    );
+    if (data && !r.returned_id) {
+      const signed = await persist(
+        db,
+        "Signed · " + r.title,
+        data,
+        "imported",
+        "SIGNED_REPLY",
+      );
+      update(r, "completed", signed.id);
+    } else update(r, "pending");
+  }
   const list = () =>
     db.getAllSync<Request>(
       "SELECT * FROM signature_requests ORDER BY updated DESC",
@@ -65,10 +87,26 @@ export default function Requests() {
   }
   return (
     <Page>
+      {endpoint && (
+        <>
+          <Text style={styles.heading}>Private signing links</Text>
+          <Text style={styles.meta}>
+            Sending a link uploads the PDF and recipient to your signing
+            service. Anyone with the link can sign once. Download the result
+            here within seven days. The service records consent and file hashes.
+          </Text>
+          <Field
+            secureTextEntry
+            placeholder="Workspace access key · saved on success"
+            value={access}
+            onChangeText={keyInput}
+          />
+        </>
+      )}
       <Text style={styles.body}>
-        Send the PDF to your signer. Confirm sending here, then attach and
-        review their reply. Tracking is manual and does not verify identity or
-        delivery.
+        For manual tracking, send a PDF attachment. Confirm sending here, then
+        attach and review their reply. Tracking is manual and does not verify
+        identity or delivery.
       </Text>
       {doc ? (
         <>
@@ -79,8 +117,44 @@ export default function Requests() {
             value={email}
             onChangeText={enter}
           />
+          {endpoint && (
+            <Action
+              primary
+              label="Upload & email signing link"
+              disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}
+              onPress={async () => {
+                const id = randomUUID(),
+                  source = local(doc),
+                  now = Date.now();
+                if (source.size > 10485760)
+                  throw Error(
+                    "Compress this PDF to under 10 MB for link signing.",
+                  );
+                const pdf = await source.base64();
+                await requestSigning(
+                  "send",
+                  { id, email: email.trim(), pdf },
+                  access,
+                );
+                db.runSync(
+                  "INSERT INTO signature_requests VALUES(?,?,?,?,?,'pending',NULL,?)",
+                  id,
+                  doc.id,
+                  email.trim(),
+                  doc.title,
+                  now,
+                  now,
+                );
+                prefs.set("link:" + id, "Email accepted by provider");
+                record(db, doc, "SIGN_LINK_SHARE");
+                set(list());
+                enter("");
+                keyInput("");
+              }}
+            />
+          )}
           <Action
-            primary
+            primary={!endpoint}
             label="Prepare request"
             disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}
             onPress={async () => {
@@ -126,7 +200,35 @@ export default function Requests() {
               }
             />
           )}
-          {(r.status === "draft" || r.status === "pending") && (
+          {!!audit(r.id) && (
+            <>
+              <Text selectable style={styles.meta}>
+                {audit(r.id)}
+              </Text>
+              {r.status === "pending" && (
+                <Row>
+                  <Action
+                    label="Refresh & download"
+                    onPress={() => refresh(r)}
+                  />
+                  <Action
+                    danger
+                    quiet
+                    label="Revoke link"
+                    onPress={async () => {
+                      await requestSigning("cancel", { id: r.id }, access);
+                      prefs.set(
+                        "link:" + r.id,
+                        audit(r.id) + "\nRevoked · " + new Date().toISOString(),
+                      );
+                      update(r, "cancelled");
+                    }}
+                  />
+                </Row>
+              )}
+            </>
+          )}
+          {!audit(r.id) && (r.status === "draft" || r.status === "pending") && (
             <Row>
               {r.document_id && (
                 <Action

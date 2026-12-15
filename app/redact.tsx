@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Text, View, useWindowDimensions } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
@@ -19,6 +19,7 @@ export default function Redact() {
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),
     doc = library(db).get(id);
+  const cached = useRef<{ uri: string; data: Promise<Size[]> } | null>(null);
   const uri = doc && local(doc).uri;
   const [sizes, set] = useState<Size[]>([]),
     [index, go] = useState(0),
@@ -32,10 +33,15 @@ export default function Redact() {
     if (!uri) return;
     let active = true,
       done = false;
-    const file = new File(Paths.cache, randomUUID() + ".png");
+    const file = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".png");
     async function load(source: string) {
-      const dimensions = await pageSizes(await new File(source).bytes());
-      await nativePdf().render(source, index, file.uri, false);
+      if (cached.current?.uri !== source)
+        cached.current = {
+          uri: source,
+          data: new File(source).bytes().then(pageSizes),
+        };
+      const dimensions = await cached.current.data;
+      await nativePdf().render(source, index, file.uri, false, 3000, 96);
       if (active) {
         set(dimensions);
         show(file.uri);

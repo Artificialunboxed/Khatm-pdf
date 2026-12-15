@@ -91,7 +91,8 @@ export default function Backup() {
       status("");
       set("");
       confirm("");
-      if (file.uri.startsWith(Paths.cache.uri + "/")) file.delete();
+      if (file.uri.startsWith(Paths.cache.uri.replace(/\/$/, "") + "/"))
+        file.delete();
     }
   }
   return (

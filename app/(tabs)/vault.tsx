@@ -132,7 +132,7 @@ export default function Vault() {
           >
             {hasPin
               ? "Unlock with your six-digit PIN or biometrics."
-              : "Create a six-digit PIN. Keep a backup elsewhere. If a file fails its integrity check, all Vault files are erased permanently."}
+              : "Create a six-digit PIN. Keep a backup elsewhere. Files that fail integrity checks cannot be restored."}
           </Text>
           <Field
             secureTextEntry

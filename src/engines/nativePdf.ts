@@ -8,6 +8,8 @@ export function nativePdf() {
       index: number,
       target: string,
       jpg: boolean,
+      edge: number,
+      quality: number,
     ) => Promise<void>;
     text: (uri: string, limit: number) => Promise<string>;
   }>("VellumPdf");

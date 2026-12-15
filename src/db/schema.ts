@@ -7,7 +7,9 @@ export interface Database {
 }
 
 export function migrate(db: Database) {
-  db.execSync("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
+  db.execSync(
+    "PRAGMA secure_delete = ON; PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;",
+  );
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;

@@ -56,16 +56,16 @@ class VellumPdfModule : Module() {
         out.toString().take(limit)
       }
     }
-    AsyncFunction("render") { uri: String, index: Int, target: String, jpg: Boolean ->
+    AsyncFunction("render") { uri: String, index: Int, target: String, jpg: Boolean, edge: Int, quality: Int ->
       PdfRenderer(ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
         pdf.openPage(index).use { page ->
-          val factor = 3000.0 / maxOf(page.width, page.height)
+          val factor = edge.coerceIn(512, 3000).toDouble() / maxOf(page.width, page.height)
           val image = Bitmap.createBitmap((page.width * factor).toInt(), (page.height * factor).toInt(), Bitmap.Config.ARGB_8888)
           try {
             image.eraseColor(Color.WHITE)
             page.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
             file(target).outputStream().use { stream ->
-              check(image.compress(if (jpg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, 96, stream))
+              check(image.compress(if (jpg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, quality.coerceIn(1, 100), stream))
             }
           } finally { image.recycle() }
         }

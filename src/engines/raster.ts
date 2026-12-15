@@ -1,6 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
+
 import { nativePdf } from "./nativePdf";
 import { blackout, pageSizes, rasterCopy, saveIndex } from "./documentTools";
 import { local } from "@/db/files";
@@ -13,10 +13,22 @@ export async function withPage<T>(
   uri: string,
   index: number,
   consume: (file: File) => Promise<T>,
+  edge = 3000,
+  quality = 0,
 ) {
-  const file = new File(Paths.cache, randomUUID() + ".png");
+  const file = new File(
+    Paths.cache,
+    "Khatm-page-" + randomUUID() + (quality ? ".jpg" : ".png"),
+  );
   try {
-    await nativePdf().render(uri, index, file.uri, false);
+    await nativePdf().render(
+      uri,
+      index,
+      file.uri,
+      !!quality,
+      edge,
+      quality || 96,
+    );
     return await consume(file);
   } finally {
     if (file.exists) file.delete();
@@ -26,15 +38,15 @@ export async function recognize(
   db: Database,
   doc: Document,
   progress: (page: number) => void,
+  read: (file: File) => Promise<string> = (file) =>
+    nativePdf().recognize(file.uri),
 ) {
   const pages: string[] = [];
   const src = local(doc);
   const count = (await pageSizes(await src.bytes())).length;
   for (let i = 0; i < count; i++) {
     progress(i + 1);
-    const text = await withPage(src.uri, i, (file) =>
-      nativePdf().recognize(file.uri),
-    );
+    const text = await withPage(src.uri, i, read, 2200);
     pages.push(text.trim());
   }
   if (!pages.some(Boolean))
@@ -59,23 +71,13 @@ export async function compress(
   const sizes = await pageSizes(await src.bytes());
   return rasterCopy(sizes, async (i) => {
     progress(i + 1);
-    return withPage(src.uri, i, async (f) => {
-      const resize =
-        sizes[i].width > sizes[i].height ? { width: edge } : { height: edge };
-      const jpg = new File(
-        (
-          await manipulateAsync(f.uri, [{ resize }], {
-            compress: quality,
-            format: SaveFormat.JPEG,
-          })
-        ).uri,
-      );
-      try {
-        return await jpg.bytes();
-      } finally {
-        jpg.delete();
-      }
-    });
+    return withPage(
+      src.uri,
+      i,
+      (f) => f.bytes(),
+      edge,
+      Math.round(quality * 100),
+    );
   });
 }
 

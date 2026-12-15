@@ -10,11 +10,14 @@ export default function Privacy() {
         device-specific. Keep separate backups.
       </Text>
       <Text style={styles.body}>
-        OCR text and request recipients stay in the local database. Saving a
-        changed PDF clears its OCR index. Autofill details are stored in device
-        secure storage when you choose Remember. Backup exports encrypted Folder
-        copies to the destination you choose. Copies already shared or backed up
-        remain there after redaction, deletion or Vault locking.
+        OCR and manual tracking use a local database. If you choose link
+        signing, your PDF and recipient are sent to the configured signing
+        service for up to seven days. Its email provider receives the address
+        and private link. Saving a changed PDF clears its OCR index. Autofill
+        details are stored in device secure storage when you choose Remember.
+        Backup exports encrypted Folder copies to the destination you choose.
+        Copies already shared or backed up remain there after redaction,
+        deletion or Vault locking.
       </Text>
       <Text style={styles.body}>
         External sharing sends a copy to the app you choose. In-app review sends

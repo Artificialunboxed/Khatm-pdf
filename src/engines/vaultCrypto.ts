@@ -62,6 +62,7 @@ export async function wipeVaultImmediately(db: Database) {
     records(db).set("wipe", "off");
     await Secure.deleteItemAsync(pinKey);
     await Secure.deleteItemAsync(attempts);
+    await Secure.deleteItemAsync("khatm_retry_after");
   }
 }
 export async function setupPin(pin: string) {
@@ -69,6 +70,7 @@ export async function setupPin(pin: string) {
   if (await Secure.getItemAsync(pinKey)) throw Error("PIN already set.");
   const hash = await verifier(pin);
   await Secure.deleteItemAsync(attempts);
+  await Secure.deleteItemAsync("khatm_retry_after");
   if (!(await Secure.getItemAsync(master)))
     await Secure.setItemAsync(
       master,
@@ -90,6 +92,13 @@ export async function unlock(db: Database, pin: string | null, pro: boolean) {
         "Biometric unlock cancelled or unavailable. Use your six-digit PIN.",
       );
   } else {
+    const until = Number(await Secure.getItemAsync("khatm_retry_after"));
+    if (until > Date.now())
+      throw Error(
+        "Too many attempts. Try again in " +
+          Math.ceil((until - Date.now()) / 1000) +
+          " seconds.",
+      );
     const saved = await Secure.getItemAsync(pinKey);
     if (!saved) throw Error("Set up a PIN first.");
     if ((await verifier(pin, saved.split(":")[0])) !== saved) {
@@ -99,12 +108,19 @@ export async function unlock(db: Database, pin: string | null, pro: boolean) {
         await wipeVaultImmediately(db);
         throw Error("Vault erased after five failed attempts.");
       }
+      if (n >= 5)
+        await Secure.setItemAsync(
+          "khatm_retry_after",
+          String(Date.now() + Math.min(3600, 30 * 2 ** (n - 5)) * 1000),
+          options,
+        );
       throw Error("Incorrect PIN.");
     }
   }
   const key = await Secure.getItemAsync(master);
   if (!key) throw Error("Vault key unavailable.");
   await Secure.deleteItemAsync(attempts);
+  await Secure.deleteItemAsync("khatm_retry_after");
   return toByteArray(key);
 }
 export async function lockFile(
@@ -118,6 +134,7 @@ export async function lockFile(
   if (!pro && records(db).vault().length)
     throw Error("Upgrade to Pro for more than one protected PDF.");
   const { ciphertext, ...meta } = encrypt(bytes, key);
+  bytes.fill(0);
   const dir = folder();
   dir.create({ idempotent: true });
   const target = new File(dir, randomUUID() + ".bin");
@@ -159,16 +176,17 @@ export async function restore(db: Database, item: VaultItem, key: Uint8Array) {
     bytes = decrypt(src.bytesSync(), key, item);
   } catch (e) {
     if (e instanceof IntegrityError) {
-      await wipeVaultImmediately(db);
-      throw Error("Vault erased after integrity verification failed.");
+      throw Error(
+        "File integrity check failed. Restore blocked. Other Vault files are unaffected.",
+      );
     }
     throw e;
   }
   const id = randomUUID(),
     out = new File(Paths.document, id + ".pdf");
   out.create();
-  out.write(bytes);
   try {
+    out.write(bytes);
     library(db).add(
       {
         id,
@@ -184,6 +202,8 @@ export async function restore(db: Database, item: VaultItem, key: Uint8Array) {
   } catch (e) {
     out.delete();
     throw e;
+  } finally {
+    bytes.fill(0);
   }
   records(db).unlock(item.id);
   src.delete();
