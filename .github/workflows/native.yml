@@ -1,0 +1,49 @@
+name: Native test builds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: ios
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run typecheck && npm run lint && npm test
+        env:
+          NODE_ENV: test
+      - run: npx expo prebuild --platform ${{ matrix.platform }} --no-install
+      - name: Build Android APK with the generated test key
+        if: matrix.platform == 'android'
+        working-directory: android
+        run: |
+          ./gradlew :app:assembleRelease --max-workers 2 -PreactNativeArchitectures=arm64-v8a
+          cp app/build/outputs/apk/release/app-release.apk ../Vellum-android.apk
+      - name: Build iOS Simulator app
+        if: matrix.platform == 'ios'
+        working-directory: ios
+        run: |
+          pod install
+          xcodebuild -workspace Vellum.xcworkspace -scheme Vellum -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/Vellum.app ../Vellum-ios.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vellum-${{ matrix.platform }}
+          path: Vellum-${{ matrix.platform }}.*
+          if-no-files-found: error
+          retention-days: 7
