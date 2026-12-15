@@ -20,6 +20,9 @@ jobs:
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v6
+      - name: Select Xcode 26 for Expo SDK 55
+        if: matrix.platform == 'ios'
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -42,7 +45,7 @@ jobs:
         run: |
           set -o pipefail
           pod install 2>&1 | tee "$RUNNER_TEMP/build.log"
-          xcodebuild -workspace Vellum.xcworkspace -scheme Vellum -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
+          xcodebuild -workspace Vellum.xcworkspace -scheme Vellum -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
           ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/Vellum.app ../Vellum-ios.zip
       - name: Report native compiler diagnostics
         if: failure()
