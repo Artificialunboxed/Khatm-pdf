@@ -4,7 +4,7 @@ import UIKit
 
 public class VellumPdfModule: Module {
   private func file(_ value: String) throws -> URL {
-    guard let url = URL(string: value), url.isFileURL else { throw CocoaError(.fileReadBadURL) }
+    guard let url = URL(string: value), url.isFileURL else { throw URLError(.badURL) }
     return url
   }
 
