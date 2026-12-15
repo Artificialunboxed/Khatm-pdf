@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "::error::Simulator capture failed at line $LINENO"' ERR
 mkdir -p screenshots
 app=com.vellumpdf.app
 for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
@@ -27,3 +28,4 @@ for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
   done
   xcrun simctl shutdown "$id"
 done
+xcrun swift scripts/validate-shots.swift

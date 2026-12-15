@@ -1,3 +1,4 @@
+import { redirectSystemPath } from "../app/+native-intent";
 import { template, kinds } from "@/engines/templates";
 import { checkedPdf } from "@/engines/signing";
 import { sha256 } from "@noble/hashes/sha2";
@@ -27,4 +28,16 @@ test("rejects a changed signed file", () => {
   expect(() =>
     checkedPdf({ events: [["Signed SHA-256", digest]], signed: "Ag==" }),
   ).toThrow(/integrity/);
+});
+test("rejects malformed and excessive inbound route data while allowing normal navigation", () => {
+  const route = (path: string) => redirectSystemPath({ path, initial: true });
+  for (const s of [
+    "khatmpdf:///tools?id=%zz",
+    "/scan?x=%25",
+    "/scan?x=%0a",
+    "a".repeat(2049),
+    "file:///docs/x.pdf",
+  ])
+    expect(route(s)).toBe("/");
+  expect(route("khatmpdf:///templates")).toBe("khatmpdf:///templates");
 });

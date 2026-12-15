@@ -40,10 +40,22 @@ export async function offers() {
   return (await Purchases.getOfferings()).current?.availablePackages ?? [];
 }
 export async function buy(item: PurchasesPackage) {
-  apply((await Purchases.purchasePackage(item)).customerInfo);
+  try {
+    apply((await Purchases.purchasePackage(item)).customerInfo);
+    if (!useAppStore.getState().pro)
+      throw Error(
+        "Purchase pending. Restore purchases after store confirmation.",
+      );
+    return true;
+  } catch (e) {
+    if (e && typeof e === "object" && "userCancelled" in e && e.userCancelled)
+      return false;
+    throw e;
+  }
 }
 export async function restorePurchases() {
   if (!key) throw Error("Store access is unavailable in this build.");
+  await initialize();
   apply(await Purchases.restorePurchases());
   return useAppStore.getState().pro;
 }

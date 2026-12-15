@@ -1,3 +1,6 @@
+import { fromByteArray } from "base64-js";
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
 import { endpoint, requestSigning, checkedPdf } from "@/engines/signing";
 import { useState } from "react";
 import { View, Text } from "react-native";
@@ -31,6 +34,8 @@ export default function Requests() {
   const audit = (id: string) => prefs.setting("link:" + id);
   async function refresh(r: Request) {
     const result = await requestSigning("status", { id: r.id }, access);
+    if (prefs.setting("sent:" + r.id) !== result.digest)
+      throw Error("The source fingerprint differs from the PDF you sent.");
     const data = checkedPdf(result);
     prefs.set(
       "link:" + r.id,
@@ -130,7 +135,9 @@ export default function Requests() {
                   throw Error(
                     "Compress this PDF to under 10 MB for link signing.",
                   );
-                const pdf = await source.base64();
+                const bytes = await source.bytes();
+                const pdf = fromByteArray(bytes);
+                const hash = bytesToHex(sha256(bytes));
                 await requestSigning(
                   "send",
                   { id, email: email.trim(), pdf },
@@ -145,6 +152,7 @@ export default function Requests() {
                   now,
                   now,
                 );
+                prefs.set("sent:" + id, hash);
                 prefs.set("link:" + id, "Email accepted by provider");
                 record(db, doc, "SIGN_LINK_SHARE");
                 set(list());

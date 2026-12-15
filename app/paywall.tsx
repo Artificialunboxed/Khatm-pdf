@@ -22,7 +22,17 @@ export default function Paywall() {
   const { team, pro } = useAppStore();
   useEffect(() => {
     offers()
-      .then(setPackages)
+      .then((items) => {
+        setPackages(items);
+        const available = plans.findIndex(([id]) =>
+          items.some((p) => p.product.identifier.split(":")[0] === id),
+        );
+        if (
+          available >= 0 &&
+          !items.some((p) => p.product.identifier.split(":")[0] === plans[1][0])
+        )
+          setChoice(available);
+      })
       .catch(() => setPackages([]));
   }, []);
   const find = (i: number) =>
@@ -112,8 +122,7 @@ export default function Paywall() {
         }
         onPress={async () => {
           if (selected) {
-            await buy(selected);
-            router.back();
+            if (await buy(selected)) router.back();
           }
         }}
       />

@@ -95,6 +95,8 @@ export async function rasterCopy(
   for (const [i, size] of sizes.entries()) {
     const data = await raster(i);
     const image = png ? await out.embedPng(data) : await out.embedJpg(data);
+    // Flush each decoded PNG before processing the next page.
+    await image.embed();
     out
       .addPage([size.width, size.height])
       .drawImage(image, { ...size, x: 0, y: 0 });

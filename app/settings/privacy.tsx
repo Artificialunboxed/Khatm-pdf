@@ -1,3 +1,4 @@
+import license from "@/ocrLicense.json";
 import { Text } from "react-native";
 import { Page, styles } from "@/components/Paper";
 export default function Privacy() {
@@ -24,6 +25,13 @@ export default function Privacy() {
         up to 25,000 characters of extracted text to the configured review
         service only on request. Covered text may be included. Store purchases
         use RevenueCat to verify entitlements.
+      </Text>
+      <Text style={styles.heading}>Open-source notices</Text>
+      <Text style={styles.body}>
+        Tesseract OCR and language data · Apache 2.0
+      </Text>
+      <Text selectable style={styles.meta}>
+        {license.text}
       </Text>
     </Page>
   );

@@ -96,11 +96,19 @@ export async function unpack(
       throw Error("Incomplete backup.");
     // Authenticate the entire archive before creating any restored documents.
     for (const e of entries.keys())
-      cipher(key, e + 1).decrypt(take(entries[e].size + 16));
+      cipher(key, e + 1)
+        .decrypt(take(entries[e].size + 16))
+        .fill(0);
     rewind();
     take(header);
-    for (const [i, e] of entries.entries())
-      await save(e, cipher(key, i + 1).decrypt(take(e.size + 16)));
+    for (const [i, e] of entries.entries()) {
+      const data = cipher(key, i + 1).decrypt(take(e.size + 16));
+      try {
+        await save(e, data);
+      } finally {
+        data.fill(0);
+      }
+    }
   } finally {
     key.fill(0);
   }

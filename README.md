@@ -31,11 +31,11 @@ Copy the names from `.env.example` into the EAS build environment. These client-
 
 - `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` configure the store SDK. The default offering must include vellum_pro_monthly, vellum_pro_annual, vellum_pro_lifetime and vellum_team_annual_10 with pro or team entitlements. Without a key the development client offers local plan toggles. Team login uses local, salted password verifiers with ten seats per domain on this device. It provides no cross-device identity or ownership checks.
 - `EXPO_PUBLIC_AI_REVIEW_URL` accepts HTTPS POST with a JSON text field. Return arrays of strings in summary, keyFacts, redFlags and suggestedEdits. Review requires explicit AI mode and a button press. The 30-review limit is device-local. Enforce authorization and quotas at the service for production.
-- Link the EAS project, configure signing and store records, verify encryption export compliance, then run `eas build --platform ios --profile production --auto-submit`. For Android internal testing run `eas build --platform android --profile preview`.
+- Link the EAS project, configure signing and store records, verify encryption export compliance, then run `eas build --platform ios --profile production --auto-submit`. For Play internal use the production AAB and internal submission track in `eas.json`.
 
 ## Vault checks
 
-Use disposable fixtures. Check PIN and biometric unlock, background locking and restoration. Verify no plaintext library copy remains after a move. Vault protects the in-app file only. Source files outside Khatm PDF, existing shares, titles and audit entries are separate. A digest or authentication failure during restoration erases the whole Vault. Five incorrect PINs trigger erasure only when explicitly armed with Pro. Keys do not transfer between devices. Keep backups outside Vault.
+Use disposable fixtures. Check PIN and biometric unlock, background locking and restoration. Verify no plaintext library copy remains after a move. Vault protects the in-app file only. Source files outside Khatm PDF, existing shares, titles and audit entries are separate. A digest or authentication failure blocks restoration of the affected file. Five incorrect PINs trigger erasure only when explicitly armed with Pro. Keys do not transfer between devices. Keep backups outside Vault.
 
 
 ## Business workflows
@@ -45,5 +45,13 @@ Use disposable fixtures. Check PIN and biometric unlock, background locking and 
 - Tools → Autofill previews standard empty English-named text fields. Select the matches to fill in a copy. Use Autofill in the editor for placement on flat pages.
 - Compare compression presets before saving. Original rewrites PDF objects. The three image presets flatten pages. Merge, split, reorder and rotate in Organize. Always keep original signed files.
 - Permanent redaction creates a fresh image-only copy from masked pixels. Check the output before sharing. The source, earlier backups and other copies still contain the original information.
-- Prepare a signature request from Tools. Confirm sending after using Mail or sharing, attach the returned file, review it and confirm completion in Settings. Tracking is local. It provides no proof of delivery or identity.
+- Prepare a signature request from Tools. Confirm sending after using Mail or sharing, attach the returned file, review it and confirm completion in Settings. Attachment tracking is local. It provides no proof of delivery or identity.
 - Settings → Encrypted backup exports a manual Folder snapshot including pins via the OS share sheet. Restore on another device by selecting the .khatm file with the same passphrase. Vault, ink assets, credentials, OCR, requests and history are excluded. Files use PBKDF2-HMAC-SHA256 with 310,000 iterations, a fresh 32-byte salt and AES-256-GCM per entry. A lost passphrase cannot be reset. Restore adds copies.
+
+## Release kit
+
+[Store copy, billing setup and privacy worksheet](launch/RELEASE.md) · [Signing service](signing/README.md) · [Security review](launch/SECURITY.md)
+
+Automatic OCR uses the platform reader. Arabic, Hindi and Spanish use an embedded offline Tesseract reader. Metro prepares binary assets from the locked packages at startup. No language download is required for these modes. Model recognition quality varies by scan.
+
+The production source retains the original bundle identifiers. Configure the signing origin only for a trusted workspace. Without an endpoint users can still prepare manual email requests. The app never ships the signing access credential.
