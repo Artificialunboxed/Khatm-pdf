@@ -20,6 +20,7 @@
     "base64-js": "1.5.1",
     "expo": "55.0.32",
     "expo-asset": "~55.0.20",
+    "expo-build-properties": "~55.0.18",
     "expo-clipboard": "~55.0.17",
     "expo-constants": "~55.0.17",
     "expo-crypto": "~55.0.19",
