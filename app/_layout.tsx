@@ -61,6 +61,18 @@ function Incoming() {
       }
     }
     Linking.getInitialURL().then(receive);
+    // Only the simulator capture job selects routes from its fixture database.
+    if (process.env.EXPO_PUBLIC_SCREENSHOT_BUILD === "1") {
+      const fixture = db.getFirstSync<{ value: string }>(
+        "SELECT value FROM app_settings WHERE key='captureRoute'",
+      )?.value;
+      if (fixture === "scan" || fixture === "templates")
+        router.push(fixture === "scan" ? "/scan" : "/templates");
+      if (fixture === "insert" || fixture === "vault")
+        router.navigate(
+          fixture === "insert" ? "/(tabs)/insert" : "/(tabs)/vault",
+        );
+    }
     const subscription = Linking.addEventListener("url", (event) =>
       receive(event.url),
     );

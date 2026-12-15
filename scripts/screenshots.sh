@@ -21,8 +21,10 @@ for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
   sleep 6
   for route in home scan insert templates vault; do
     if [[ "$route" != home ]]; then
-      xcrun simctl openurl "$id" "khatmpdf:///$route"
-      sleep 4
+      xcrun simctl terminate "$id" "$app"
+      sqlite3 "$db" "INSERT OR REPLACE INTO app_settings VALUES('captureRoute','$route');"
+      xcrun simctl launch "$id" "$app"
+      sleep 7
     fi
     xcrun simctl io "$id" screenshot "screenshots/$platform-$route.png"
   done

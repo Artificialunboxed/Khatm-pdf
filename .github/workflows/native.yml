@@ -52,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           pod install 2>&1 | tee "$RUNNER_TEMP/build.log"
-          xcodebuild -quiet -workspace KhatmPDF.xcworkspace -scheme KhatmPDF -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
+          EXPO_PUBLIC_SCREENSHOT_BUILD=1 xcodebuild -quiet -workspace KhatmPDF.xcworkspace -scheme KhatmPDF -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log"
           ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/KhatmPDF.app ../KhatmPDF-ios.zip
       - name: Report native compiler diagnostics
         if: failure()
