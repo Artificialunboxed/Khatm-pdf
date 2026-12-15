@@ -1,0 +1,41 @@
+name: Verify simulator screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Native test builds run on main
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify app origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.run }}
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" | jq -e '.path == ".github/workflows/native.yml" and .head_branch == "main" and .event == "workflow_dispatch"'
+      - uses: actions/download-artifact@v6
+        with:
+          name: KhatmPDF-ios
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+      - name: Capture and verify
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.3.app
+          ditto -x -k KhatmPDF-ios.zip ios/build/Build/Products/Release-iphonesimulator
+          bash scripts/screenshots.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: KhatmPDF-screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
