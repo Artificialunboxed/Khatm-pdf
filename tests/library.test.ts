@@ -1,0 +1,122 @@
+import { record } from "@/db/editor";
+import { randomUUID } from "expo-crypto";
+import { records, library } from "@/db/queries";
+import { migrate, type Database } from "@/db/schema";
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+jest.mock("expo-file-system", () => ({}));
+const { DatabaseSync } = process.getBuiltinModule(
+  "node:sqlite",
+) as typeof import("node:sqlite");
+
+const sqlite = new DatabaseSync(":memory:");
+const db: Database = {
+  execSync: (sql: string) => sqlite.exec(sql),
+  runSync: (sql: string, ...args) => sqlite.prepare(sql).run(...args),
+  getFirstSync: <T>(sql: string, ...args: (number | string | null)[]) =>
+    (sqlite.prepare(sql).get(...args) ?? null) as T | null,
+  getAllSync: <T>(sql: string, ...args: (number | string | null)[]) =>
+    sqlite.prepare(sql).all(...args) as T[],
+};
+const docs = library(db);
+const pdf = {
+  id: "a",
+  title: "O'Brien.pdf",
+  file_uri: "a.pdf",
+  created_at: 1,
+  is_pinned: 0,
+  file_size_bytes: 42,
+} as const;
+beforeAll(() => migrate(db));
+afterAll(() => sqlite.close());
+
+test("create, read, pin, unpin and delete a PDF across initialization", () => {
+  docs.add(pdf);
+  migrate(db);
+  expect(docs.get("a")).toMatchObject(pdf);
+  expect(docs.list(true)).toEqual([]);
+  expect(docs.pin("a", true)).toBe(1);
+  expect(docs.list(true)).toEqual([
+    expect.objectContaining({ id: "a", is_pinned: 1 }),
+  ]);
+  docs.pin("a", false);
+  expect(docs.list(true)).toEqual([]);
+  expect(docs.list()).toHaveLength(1);
+  expect(docs.remove("a")).toBe(1);
+  expect(docs.get("a")).toBeNull();
+  expect(db.getFirstSync("SELECT action FROM edit_history")).toEqual({
+    action: "IMPORT",
+  });
+});
+test("duplicate imports roll back if the history entry already exists", () => {
+  docs.add({ ...pdf, id: "b" });
+  docs.remove("b");
+  expect(() => docs.add({ ...pdf, id: "b" })).toThrow();
+  expect(docs.get("b")).toBeNull();
+});
+
+test("edit and share history retain the document identity without storing typed text", () => {
+  docs.add({ ...pdf, id: "c" });
+  const doc = docs.get("c")!;
+  jest
+    .mocked(randomUUID)
+    .mockReturnValueOnce("edit-1")
+    .mockReturnValueOnce("share-1");
+  record(db, doc, "TEXT_ADD", {
+    kind: "text",
+    id: "block",
+    pageIndex: 1,
+    xRatio: 0,
+    yRatio: 0,
+    wRatio: 0.2,
+    hRatio: 0.1,
+    fontSize: 14,
+    text: "private text",
+    color: "#000000",
+  });
+  record(db, doc, "SHARE");
+  expect(
+    db.getAllSync(
+      "SELECT action,details FROM edit_history WHERE document_id=? ORDER BY rowid",
+      "c",
+    ),
+  ).toEqual([
+    { action: "IMPORT", details: null },
+    {
+      action: "TEXT_ADD",
+      details: JSON.stringify({ page: 2, block: "block" }),
+    },
+    { action: "SHARE", details: null },
+  ]);
+});
+
+test("edit history updates and deletes only the requested event", () => {
+  const log = records(db);
+  docs.add({ ...pdf, id: "history" });
+  const event = log.history().find((e) => e.document_id === "history")!;
+  log.details(event.id, "PDF imported");
+  expect(log.history().find((e) => e.id === event.id)?.details).toBe(
+    "PDF imported",
+  );
+  log.removeEvent(event.id);
+  expect(log.history().some((e) => e.id === event.id)).toBe(false);
+  expect(docs.get("history")).toBeTruthy();
+});
+
+test("saved ink and settings survive migration and can be removed", () => {
+  const log = records(db);
+  const ink = {
+    id: "stamp",
+    type: "company_stamp" as const,
+    label: "Studio",
+    image_uri: "stamp.png",
+    meta_json: "{}",
+    created_at: 12,
+  };
+  log.addAsset(ink);
+  log.set("wipe", "off");
+  migrate(db);
+  expect(log.assets()).toEqual([ink]);
+  expect(log.setting("wipe")).toBe("off");
+  log.removeAsset(ink.id);
+  expect(log.assets()).toEqual([]);
+});

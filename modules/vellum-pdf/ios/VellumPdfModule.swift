@@ -1,0 +1,52 @@
+import ExpoModulesCore
+import PDFKit
+import UIKit
+
+public class VellumPdfModule: Module {
+  private func file(_ value: String) throws -> URL {
+    guard let url = URL(string: value), url.isFileURL else { throw CocoaError(.fileReadBadURL) }
+    return url
+  }
+
+  public func definition() -> ModuleDefinition {
+    Name("VellumPdf")
+    AsyncFunction("receive") { (uri: String, target: String) in
+      let src = try self.file(uri)
+      let scoped = src.startAccessingSecurityScopedResource()
+      defer { if scoped { src.stopAccessingSecurityScopedResource() } }
+      guard scoped || src.pathComponents.contains("Inbox") || src.pathExtension.lowercased() == "pdf" else { throw CocoaError(.fileReadNoPermission) }
+      try FileManager.default.copyItem(at: src, to: self.file(target))
+    }
+    AsyncFunction("text") { (uri: String, limit: Int) -> String in
+      guard let pdf = PDFDocument(url: try self.file(uri)), pdf.allowsCopying else { throw CocoaError(.fileReadNoPermission) }
+      var output = ""
+      for i in 0..<pdf.pageCount {
+        output += (pdf.page(at: i)?.string ?? "") + "\n"
+        if output.count >= limit { break }
+      }
+      return String(output.prefix(limit))
+    }
+    AsyncFunction("render") { (uri: String, index: Int, target: String, jpg: Bool) in
+      guard let pdf = PDFDocument(url: try self.file(uri)), let page = pdf.page(at: index), let ref = page.pageRef else { throw CocoaError(.fileReadCorruptFile) }
+      let box = page.bounds(for: .cropBox)
+      let scale = 3000 / max(box.width, box.height)
+      let rotated = page.rotation % 180 != 0
+      let size = CGSize(width: (rotated ? box.height : box.width) * scale, height: (rotated ? box.width : box.height) * scale)
+      let format = UIGraphicsImageRendererFormat()
+      format.scale = 1
+      format.opaque = true
+      let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+        let bounds = CGRect(origin: .zero, size: size)
+        UIColor.white.setFill()
+        ctx.fill(bounds)
+        let cg = ctx.cgContext
+        cg.translateBy(x: 0, y: size.height)
+        cg.scaleBy(x: 1, y: -1)
+        cg.concatenate(ref.getDrawingTransform(.cropBox, rect: bounds, rotate: 0, preserveAspectRatio: true))
+        cg.drawPDFPage(ref)
+      }
+      guard let data = jpg ? image.jpegData(compressionQuality: 0.96) : image.pngData() else { throw CocoaError(.fileWriteUnknown) }
+      try data.write(to: self.file(target))
+    }
+  }
+}

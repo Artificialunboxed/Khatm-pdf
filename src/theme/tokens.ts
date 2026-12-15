@@ -1,0 +1,43 @@
+export const tokens = {
+  colors: {
+    bgCanvas: "#FAF9F6", // Warm archival paper
+    bgSurface: "#FFFFFF", // Crisp elevated card
+    bgSubtle: "#F2F0EB", // Quiet chip / input fill
+    border: "#E6E2D8", // Hairline paper divider
+    inkPrimary: "#171715", // Deep charcoal ink
+    inkSecondary: "#64625B", // Muted slate ink
+    inkMuted: "#9A978E", // Metadata / timestamps
+    accent: "#1E40AF", // Signature fountain-pen royal blue
+    accentSoft: "#EFF4FF", // Subtle highlight pill
+    danger: "#C62828", // Vault wipe / delete / AI red flag
+    success: "#1B7F4C", // Offline-safe badge / signed check
+    vaultBg: "#141413", // High-contrast dark ink mode inside Vault
+    vaultSurface: "#20201E",
+  },
+  radius: {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    pill: 999,
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+  },
+  typography: {
+    title: { fontSize: 24, fontWeight: "700", letterSpacing: -0.4 },
+    heading: { fontSize: 17, fontWeight: "600", letterSpacing: -0.2 },
+    body: { fontSize: 15, fontWeight: "400", lineHeight: 22 },
+    caption: { fontSize: 12, fontWeight: "500", letterSpacing: 0.2 },
+  },
+} as const;
+
+export const { colors, spacing: space, radius, typography: type } = tokens;
+export const handwriting = {
+  Allura: require("../../assets/fonts/Allura.ttf"),
+  Sacramento: require("../../assets/fonts/Sacramento.ttf"),
+  DancingScript: require("../../assets/fonts/DancingScript.ttf"),
+};

@@ -1,0 +1,60 @@
+package expo.modules.vellumpdf
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.text.PDFTextStripper
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
+
+class VellumPdfModule : Module() {
+  private fun file(uri: String) = File(requireNotNull(Uri.parse(uri).path))
+
+  override fun definition() = ModuleDefinition {
+    Name("VellumPdf")
+    AsyncFunction("receive") { uri: String, target: String ->
+      val context = requireNotNull(appContext.reactContext)
+      val src = Uri.parse(uri)
+      require(src.scheme == "content" && src.authority?.startsWith(context.packageName) == false)
+      requireNotNull(context.contentResolver.openInputStream(src)).use { input ->
+        file(target).outputStream().use { output -> input.copyTo(output) }
+      }
+      Unit
+    }
+    AsyncFunction("text") { uri: String, limit: Int ->
+      PDFBoxResourceLoader.init(requireNotNull(appContext.reactContext))
+      PDDocument.load(file(uri)).use { doc ->
+        require(doc.currentAccessPermission.canExtractContent())
+        val out = StringBuilder()
+        val stripper = PDFTextStripper()
+        for (page in 1..doc.numberOfPages) {
+          stripper.startPage = page
+          stripper.endPage = page
+          out.append(stripper.getText(doc))
+          if (out.length >= limit) break
+        }
+        out.toString().take(limit)
+      }
+    }
+    AsyncFunction("render") { uri: String, index: Int, target: String, jpg: Boolean ->
+      PdfRenderer(ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
+        pdf.openPage(index).use { page ->
+          val factor = 3000.0 / maxOf(page.width, page.height)
+          val image = Bitmap.createBitmap((page.width * factor).toInt(), (page.height * factor).toInt(), Bitmap.Config.ARGB_8888)
+          try {
+            image.eraseColor(Color.WHITE)
+            page.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+            file(target).outputStream().use { stream ->
+              check(image.compress(if (jpg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, 96, stream))
+            }
+          } finally { image.recycle() }
+        }
+      }
+    }
+  }
+}

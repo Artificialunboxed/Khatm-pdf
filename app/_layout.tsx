@@ -1,0 +1,98 @@
+import { useEffect } from "react";
+import { Linking, Alert } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+import { File, Paths } from "expo-file-system";
+import { randomUUID } from "expo-crypto";
+import { initialize } from "@/engines/purchases";
+import { nativePdf } from "@/engines/nativePdf";
+import { persist } from "@/db/files";
+import { Stack, router } from "expo-router";
+import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";
+import { useFonts } from "expo-font";
+import { StatusBar } from "expo-status-bar";
+import { migrate } from "@/db/schema";
+import { colors, handwriting } from "@/theme/tokens";
+
+function Incoming() {
+  const db = useSQLiteContext();
+  useEffect(() => {
+    initialize().catch(() => {
+      /* Native store offline. Local document tools stay available. */
+    });
+    let alive = true;
+    async function receive(url: string | null) {
+      if (!url || !alive || !/^(file|content):\/\//i.test(url)) return;
+      const tmp = new File(Paths.cache, randomUUID() + ".pdf");
+      try {
+        await nativePdf().receive(url, tmp.uri);
+        const name = decodeURIComponent(
+          url.split("?")[0].split("/").pop() ?? "",
+        );
+        const doc = await persist(
+          db,
+          /\.pdf$/i.test(name) ? name : "Incoming.pdf",
+          await tmp.bytes(),
+          "imported",
+          "IMPORT",
+        );
+        if (alive)
+          router.push({ pathname: "/editor/[id]", params: { id: doc.id } });
+      } catch {
+        Alert.alert("Cannot open PDF", "Try importing the PDF from Folder.");
+      } finally {
+        if (tmp.exists) tmp.delete();
+      }
+    }
+    Linking.getInitialURL().then(receive);
+    const subscription = Linking.addEventListener("url", (event) =>
+      receive(event.url),
+    );
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, [db]);
+  return null;
+}
+
+export default function Layout() {
+  const [ready, error] = useFonts(handwriting);
+  if (!ready && !error) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SQLiteProvider
+        databaseName="vellum.db"
+        onInit={async (db) => migrate(db)}
+      >
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShadowVisible: false,
+            headerTintColor: colors.inkPrimary,
+            headerStyle: { backgroundColor: colors.bgCanvas },
+            contentStyle: { backgroundColor: colors.bgCanvas },
+            headerBackTitle: "Back",
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="settings/index" options={{ title: "Settings" }} />
+          <Stack.Screen name="editor/[id]" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="settings/history"
+            options={{ title: "Edit history" }}
+          />
+          <Stack.Screen
+            name="settings/privacy"
+            options={{ title: "Privacy" }}
+          />
+          <Stack.Screen name="settings/terms" options={{ title: "Terms" }} />
+          <Stack.Screen name="batch" options={{ title: "Batch" }} />
+          <Stack.Screen name="convert" options={{ title: "Convert" }} />
+          <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+        </Stack>
+        <Incoming />
+      </SQLiteProvider>
+    </GestureHandlerRootView>
+  );
+}

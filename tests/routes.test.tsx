@@ -1,0 +1,61 @@
+import { fireEvent } from "@testing-library/react-native";
+import { renderRouter, screen } from "expo-router/testing-library";
+import Tabs from "../app/(tabs)/_layout";
+import Quick from "../app/(tabs)/index";
+import Insert from "../app/(tabs)/insert";
+import Folder from "../app/(tabs)/folder";
+import Vault from "../app/(tabs)/vault";
+import Settings from "../app/settings";
+
+const mockDb = { getAllSync: jest.fn((): unknown[] => []), runSync: jest.fn() };
+jest.mock("expo-sqlite", () => ({ useSQLiteContext: () => mockDb }));
+jest.mock("@/db/importPdf", () => ({ importPdf: jest.fn() }));
+
+test.each([
+  ["/", "Open Your First PDF"],
+  ["/insert", "No saved signatures"],
+  ["/folder", "Your folder is empty"],
+  ["/vault", "Vault is locked"],
+  ["/settings", "Team workspace"],
+])("renders %s", async (initialUrl, label) => {
+  renderRouter(
+    {
+      "(tabs)/_layout": Tabs,
+      "(tabs)/index": Quick,
+      "(tabs)/insert": Insert,
+      "(tabs)/folder": Folder,
+      "(tabs)/vault": Vault,
+      "settings/index": Settings,
+    },
+    { initialUrl },
+  );
+  expect(await screen.findByText(label)).toBeTruthy();
+});
+
+test("pinning in Folder makes the document visible in Quick View", async () => {
+  const doc = { id: "1", title: "Lease.pdf", is_pinned: 0 };
+  mockDb.getAllSync.mockImplementation((_sql?: string, pinned?: number) =>
+    pinned && !doc.is_pinned ? [] : [doc],
+  );
+  mockDb.runSync.mockImplementationOnce((_sql, pin, id) => {
+    expect(id).toBe(doc.id);
+    doc.is_pinned = pin;
+    return { changes: 1 };
+  });
+  const navigation = renderRouter(
+    {
+      "(tabs)/_layout": Tabs,
+      "(tabs)/index": Quick,
+      "(tabs)/folder": Folder,
+      "(tabs)/insert": Insert,
+      "(tabs)/vault": Vault,
+      "settings/index": Settings,
+    },
+    { initialUrl: "/folder" },
+  );
+  fireEvent.press(await screen.findByLabelText("Pin to Quick View"));
+  expect(doc.is_pinned).toBe(1);
+  fireEvent.press(screen.getByText("Quick View"));
+  expect(await screen.findByText("Lease.pdf")).toBeTruthy();
+  expect(navigation.getPathname()).toBe("/");
+});
