@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useIsFocused } from "@react-navigation/native";
 import { useFocusEffect, router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
+import { serif } from "@/components/Brand";
 import { LockKeyhole } from "lucide-react-native";
 
 import { Action, Field, Row } from "@/components/Controls";
@@ -86,25 +87,52 @@ export default function Vault() {
   const copy = { ...type.body, color: c.bgCanvas };
   return (
     <ScrollView
+      style={{ backgroundColor: c.vaultBg }}
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         backgroundColor: c.vaultBg,
+        width: "100%",
+        maxWidth: 620,
+        alignSelf: "center",
         flexGrow: 1,
         padding: s.lg,
         gap: s.md,
       }}
     >
       {focused && <StatusBar style="light" />}
-      <LockKeyhole size={36} color={c.bgCanvas} />
-      <Text style={{ ...type.title, color: c.bgSurface }}>
-        {opened ? "AES-256 Local" : "Vault is locked"}
+      <View
+        style={{
+          alignSelf: "center",
+          marginTop: opened ? 0 : 32,
+          padding: 22,
+          backgroundColor: c.vaultSurface,
+          borderRadius: 48,
+        }}
+      >
+        <LockKeyhole size={31} strokeWidth={1.5} color={c.bgCanvas} />
+      </View>
+      <Text
+        style={{
+          fontSize: 30,
+          fontFamily: serif,
+          textAlign: "center",
+          color: c.bgSurface,
+        }}
+      >
+        {opened ? "Private Vault" : "Vault is locked"}
       </Text>
       {!opened ? (
         <>
-          <Text style={copy}>
+          <Text
+            style={[
+              copy,
+              { textAlign: "center", color: c.border, marginBottom: 12 },
+            ]}
+          >
             {hasPin
               ? "Unlock with your six-digit PIN or biometrics."
-              : "Choose a six-digit PIN. Keep a backup outside Vault. Confirmed ciphertext tampering permanently erases the entire Vault."}
+              : "Create a six-digit PIN. Keep a backup elsewhere. If a file fails its integrity check, all Vault files are erased permanently."}
           </Text>
           <Field
             secureTextEntry

@@ -1,4 +1,4 @@
-import { Action, Row } from "./Controls";
+import { Action, Row, Field } from "./Controls";
 import { useAppStore } from "@/store/useAppStore";
 import { local, persist, shareFiles } from "@/db/files";
 import { useCallback, useState } from "react";
@@ -17,6 +17,10 @@ import {
   FileText,
   FolderOpen,
   Plus,
+  PenLine,
+  Share2,
+  Ellipsis,
+  ArrowRightLeft,
   Search,
   ArrowDownAZ,
 } from "lucide-react-native";
@@ -30,6 +34,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
   const docs = useAppStore((v) => v.docs).filter((d) => !quick || d.is_pinned);
   const pro = useAppStore((v) => v.pro);
   const [menu, setMenu] = useState("");
+  const [rename, setRename] = useState<string>();
   const [filter, setFilter] = useState("All");
   function open(doc: Document) {
     router.push({ pathname: "/editor/[id]", params: { id: doc.id } });
@@ -67,6 +72,8 @@ export default function Library({ quick = false }: { quick?: boolean }) {
     try {
       if (await importPdf(db, quick)) {
         setQuery("");
+        setFilter("All");
+        setAlpha(false);
         refresh();
       }
     } catch {
@@ -100,47 +107,65 @@ export default function Library({ quick = false }: { quick?: boolean }) {
     );
   if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
   return (
-    <Page>
+    <Page title={quick ? "Quick View" : "Folder"} offline>
       {!docs.length &&
         (quick ? (
-          <Empty icon={Bookmark} title="Pinned PDFs">
-            Pin your daily forms, invoices, or contracts here for 1-tap access.
+          <Empty icon={Bookmark} title="Your everyday PDFs">
+            Import a PDF here or bookmark one in Folder to keep it close.
           </Empty>
         ) : (
           <Empty icon={FolderOpen} title="Your folder is empty">
             Import your first PDF to keep a copy on this device.
           </Empty>
         ))}
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={pick}
-        style={({ pressed }) => [
-          ui.button,
-          { opacity: busy || pressed ? 0.7 : 1 },
-        ]}
-      >
-        <Plus size={20} color={c.bgSurface} />
-        <Text style={ui.action}>
-          {busy
-            ? "Importing…"
-            : quick && !docs.length
-              ? "Open Your First PDF"
-              : "Import PDF"}
-        </Text>
-      </Pressable>
-      <Action label="Convert to PDF" onPress={() => router.push("/convert")} />
+      <View style={docs.length ? ui.tools : { gap: 8 }}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={pick}
+          style={({ pressed }) => [
+            ui.button,
+            !!docs.length && { flex: 1 },
+            { opacity: busy || pressed ? 0.7 : 1 },
+          ]}
+        >
+          <Plus size={20} color={c.bgSurface} />
+          <Text style={ui.action}>
+            {busy
+              ? "Importing…"
+              : quick && !docs.length
+                ? "Open Your First PDF"
+                : "Import PDF"}
+          </Text>
+        </Pressable>
+        <Action
+          icon={ArrowRightLeft}
+          quiet={!docs.length}
+          label={docs.length ? "Convert" : "Convert to PDF"}
+          onPress={() => router.push("/convert")}
+        />
+      </View>
       {!quick && !!docs.length && (
-        <Row>
+        <View style={ui.filters}>
           {["All", "Signed", "Converted", "Recent"].map((f) => (
-            <Action
-              label={f}
+            <Pressable
               key={f}
-              primary={filter === f}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === f }}
               onPress={() => setFilter(f)}
-            />
+              style={[ui.filter, filter === f && ui.active]}
+            >
+              <Text
+                style={[
+                  styles.meta,
+                  filter === f && { color: c.accent, fontWeight: "700" },
+                ]}
+              >
+                {f}
+              </Text>
+            </Pressable>
           ))}
-        </Row>
+        </View>
       )}
       {!!error && (
         <Text accessibilityRole="alert" style={{ color: c.danger }}>
@@ -148,10 +173,11 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         </Text>
       )}
       {!quick && docs.length > 0 && (
-        <View style={styles.row}>
+        <View style={ui.search}>
           <Search color={c.inkSecondary} size={20} />
           <TextInput
             accessibilityLabel="Search PDFs"
+            clearButtonMode="while-editing"
             placeholder="Search PDFs"
             placeholderTextColor={c.inkSecondary}
             style={ui.name}
@@ -170,19 +196,55 @@ export default function Library({ quick = false }: { quick?: boolean }) {
       )}
       {docs.length > 0 && (
         <View>
-          {!shown.length && <Text style={styles.body}>No matching PDFs</Text>}
+          {!shown.length ? (
+            <View style={styles.card}>
+              <Text style={styles.body}>No matching PDFs</Text>
+              <Action
+                label="Clear search and filters"
+                onPress={() => {
+                  setFilter("All");
+                  setQuery("");
+                }}
+              />
+            </View>
+          ) : (
+            <Text style={[styles.label, { marginBottom: 12 }]}>
+              {quick ? "PINNED" : "DOCUMENTS"} · {shown.length}
+            </Text>
+          )}
           {shown.map((doc) => (
             <View key={doc.id} style={[styles.card, { marginBottom: s.md }]}>
-              <View style={styles.row}>
+              <View style={ui.tools}>
                 <Link
                   href={{ pathname: "/editor/[id]", params: { id: doc.id } }}
                   asChild
                 >
                   <Pressable style={ui.file}>
-                    <FileText color={c.accent} />
-                    <Text numberOfLines={2} style={ui.name}>
-                      {doc.title}
-                    </Text>
+                    <View style={ui.fileIcon}>
+                      <FileText size={23} strokeWidth={1.6} color={c.accent} />
+                    </View>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text
+                        numberOfLines={2}
+                        style={{
+                          ...type.body,
+                          fontWeight: "600",
+                          color: c.inkPrimary,
+                        }}
+                      >
+                        {doc.title}
+                      </Text>
+                      <Text style={styles.meta}>
+                        {doc.page_count === 1
+                          ? "1 page"
+                          : doc.page_count + " pages"}{" "}
+                        ·{" "}
+                        {new Date(doc.updated_at).toLocaleDateString(
+                          undefined,
+                          { day: "numeric", month: "short", year: "numeric" },
+                        )}
+                      </Text>
+                    </View>
                   </Pressable>
                 </Link>
                 <Pressable
@@ -201,22 +263,72 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                   />
                 </Pressable>
               </View>
-              <Text style={styles.label}>
-                {doc.page_count} pages ·{" "}
-                {new Date(doc.updated_at).toLocaleString()}
-              </Text>
-              <Row>
-                <Action label="Sign" onPress={() => open(doc)} />
-                <Action label="Share" onPress={() => shareFiles(db, [doc])} />
+              <View style={ui.footer}>
                 <Action
-                  label="•••"
-                  onPress={() => setMenu(menu === doc.id ? "" : doc.id)}
+                  quiet
+                  icon={PenLine}
+                  label="Sign"
+                  onPress={() => open(doc)}
                 />
-              </Row>
+                <Action
+                  quiet
+                  icon={Share2}
+                  label="Share"
+                  onPress={() => shareFiles(db, [doc])}
+                />
+                <Pressable
+                  style={ui.more}
+                  accessibilityRole="button"
+                  accessibilityLabel={"More options for " + doc.title}
+                  accessibilityState={{ expanded: menu === doc.id }}
+                  onPress={() => {
+                    setRename(undefined);
+                    setMenu(menu === doc.id ? "" : doc.id);
+                  }}
+                >
+                  <Ellipsis size={22} color={c.inkPrimary} />
+                </Pressable>
+              </View>
               {menu === doc.id && (
                 <>
+                  {rename === undefined ? (
+                    <Action
+                      label="Rename"
+                      onPress={() =>
+                        setRename(doc.title.replace(/\.pdf$/i, ""))
+                      }
+                    />
+                  ) : (
+                    <>
+                      <Field
+                        accessibilityLabel="File name"
+                        value={rename}
+                        onChangeText={setRename}
+                        maxLength={150}
+                        autoFocus
+                      />
+                      <Row>
+                        <Action
+                          label="Cancel"
+                          onPress={() => setRename(undefined)}
+                        />
+                        <Action
+                          primary
+                          label="Save name"
+                          disabled={!rename.trim()}
+                          onPress={() => {
+                            library(db).rename(doc.id, rename);
+                            refresh();
+                            setMenu("");
+                            setRename(undefined);
+                            setQuery("");
+                          }}
+                        />
+                      </Row>
+                    </>
+                  )}
                   <Action
-                    label="Use as Blank Copy (Template)"
+                    label="Make a template copy"
                     onPress={() => copy(doc)}
                   />
                   <Action
@@ -274,6 +386,44 @@ export default function Library({ quick = false }: { quick?: boolean }) {
   );
 }
 const ui = StyleSheet.create({
+  tools: { flexDirection: "row", alignItems: "center", gap: s.sm },
+  search: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: s.md,
+    backgroundColor: c.bgSubtle,
+    minHeight: 48,
+    borderRadius: radius.md,
+  },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
+  filter: {
+    paddingHorizontal: 10,
+    minHeight: 42,
+    justifyContent: "center",
+    borderRadius: radius.pill,
+  },
+  active: { backgroundColor: c.accentSoft },
+  fileIcon: {
+    backgroundColor: c.accentSoft,
+    padding: 10,
+    borderRadius: radius.md,
+  },
+  footer: {
+    flexDirection: "row",
+    gap: s.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.border,
+    paddingTop: 4,
+    marginBottom: -8,
+  },
+  more: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: "auto",
+    width: 44,
+    height: 44,
+  },
   button: {
     flexDirection: "row",
     alignItems: "center",
@@ -283,7 +433,13 @@ const ui = StyleSheet.create({
     backgroundColor: c.accent,
     borderRadius: radius.md,
   },
-  action: { color: c.bgSurface, ...type.body, fontWeight: "600" },
+  action: {
+    flexShrink: 1,
+    textAlign: "center",
+    color: c.bgSurface,
+    ...type.body,
+    fontWeight: "600",
+  },
   file: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Vellum",
-    "slug": "vellum-pdf",
-    "scheme": "vellum",
+    "name": "Khatm PDF",
+    "slug": "khatm-pdf",
+    "scheme": ["khatmpdf", "vellum"],
     "version": "1.0.0",
     "userInterfaceStyle": "light",
     "experiments": {
@@ -17,13 +17,11 @@
             "CFBundleTypeName": "PDF",
             "CFBundleTypeRole": "Viewer",
             "LSHandlerRank": "Alternate",
-            "LSItemContentTypes": [
-              "com.adobe.pdf"
-            ]
+            "LSItemContentTypes": ["com.adobe.pdf"]
           }
         ],
         "ITSAppUsesNonExemptEncryption": true,
-        "NSFaceIDUsageDescription": "Use Face ID to unlock your Vellum vault.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock your Khatm PDF vault.",
         "NSCameraUsageDescription": "Capture a document with your camera.",
         "NSPhotoLibraryUsageDescription": "Choose images for your documents.",
         "LSSupportsOpeningDocumentsInPlace": true,
@@ -36,9 +34,7 @@
       "intentFilters": [
         {
           "action": "VIEW",
-          "category": [
-            "DEFAULT"
-          ],
+          "category": ["DEFAULT"],
           "data": [
             {
               "scheme": "content",
@@ -51,11 +47,7 @@
           ]
         }
       ],
-      "permissions": [
-        "USE_BIOMETRIC",
-        "USE_FINGERPRINT",
-        "CAMERA"
-      ]
+      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT", "CAMERA"]
     },
     "plugins": [
       "expo-router",
@@ -66,7 +58,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Use Face ID to unlock your Vellum vault."
+          "faceIDPermission": "Use Face ID to unlock your Khatm PDF vault."
         }
       ],
       [

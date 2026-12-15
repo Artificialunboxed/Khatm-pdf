@@ -1,3 +1,4 @@
+import { Circle, CircleCheck } from "lucide-react-native";
 import { useState, useEffect } from "react";
 import { Text, Pressable, View, Alert } from "react-native";
 import { router, Stack } from "expo-router";
@@ -31,7 +32,7 @@ export default function Paywall() {
     <Page>
       <Stack.Screen
         options={{
-          title: "Vellum Pro",
+          title: "Khatm PDF Pro",
           headerLeft: () => (
             <Pressable
               onPress={() => router.back()}
@@ -62,6 +63,8 @@ export default function Paywall() {
       {plans.map(([id, title, price], i) => (
         <Pressable
           key={id}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: choice === i }}
           onPress={() => setChoice(i)}
           style={[
             styles.card,
@@ -71,10 +74,24 @@ export default function Paywall() {
             },
           ]}
         >
-          <Text style={styles.label}>{title}</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text style={styles.heading}>{title}</Text>
+            {i === choice ? (
+              <CircleCheck color={c.accent} size={20} />
+            ) : (
+              <Circle color={c.inkMuted} size={20} />
+            )}
+          </View>
           <Text style={styles.body}>
             {find(i)?.product.priceString
-              ? find(i)?.product.priceString + " · " + title
+              ? find(i)?.product.priceString +
+                [" per month", " per year", " once", " per year"][i]
               : price}
           </Text>
         </Pressable>

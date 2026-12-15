@@ -59,3 +59,25 @@ test("pinning in Folder makes the document visible in Quick View", async () => {
   expect(await screen.findByText("Lease.pdf")).toBeTruthy();
   expect(navigation.getPathname()).toBe("/");
 });
+
+test("Khatm PDF keeps handwriting drafts when switching tools", async () => {
+  mockDb.getAllSync.mockReturnValue([]);
+  renderRouter(
+    {
+      "(tabs)/_layout": Tabs,
+      "(tabs)/insert": Insert,
+      "(tabs)/folder": Folder,
+      "(tabs)/index": Quick,
+      "(tabs)/vault": Vault,
+      "settings/index": Settings,
+    },
+    { initialUrl: "/insert" },
+  );
+  expect(await screen.findByText("Khatm PDF")).toBeTruthy();
+  fireEvent.press(screen.getByText("Type"));
+  fireEvent.changeText(screen.getByPlaceholderText("Type your name"), "Mira");
+  fireEvent.press(screen.getByText("Stamp"));
+  expect(screen.getByText("Upload stamp")).toBeTruthy();
+  fireEvent.press(screen.getByText("Type"));
+  expect(screen.getByDisplayValue("Mira")).toBeTruthy();
+});

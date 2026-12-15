@@ -120,3 +120,15 @@ test("saved ink and settings survive migration and can be removed", () => {
   log.removeAsset(ink.id);
   expect(log.assets()).toEqual([]);
 });
+
+test("renaming keeps the same PDF and pin and normalizes the extension", () => {
+  docs.add({ ...pdf, id: "rename", is_pinned: 1 });
+  docs.rename("rename", "  Agreement.PDF ");
+  expect(docs.get("rename")).toMatchObject({
+    title: "Agreement.pdf",
+    file_uri: pdf.file_uri,
+    is_pinned: 1,
+  });
+  expect(() => docs.rename("rename", "  .pdf ")).toThrow();
+  expect(() => docs.rename("rename", "a/b")).toThrow();
+});

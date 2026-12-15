@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Pressable,
   Text,
   TextInput,
@@ -6,6 +7,7 @@ import {
   Alert,
   type TextInputProps,
 } from "react-native";
+import type { LucideIcon } from "lucide-react-native";
 import { type PropsWithChildren, useState, useRef } from "react";
 import { colors as c, space as s, type, radius } from "@/theme/tokens";
 export function Action({
@@ -14,12 +16,16 @@ export function Action({
   primary,
   disabled,
   danger,
+  icon: Icon,
+  quiet,
 }: {
   label: string;
   onPress: () => unknown;
   primary?: boolean;
   disabled?: boolean;
   danger?: boolean;
+  icon?: LucideIcon;
+  quiet?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -42,24 +48,56 @@ export function Action({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={run}
       style={({ pressed }) => ({
-        paddingHorizontal: 12,
+        flexDirection: "row",
+        gap: 6,
+        paddingHorizontal: quiet ? 6 : 14,
         paddingVertical: 10,
         minHeight: 44,
         alignItems: "center",
         justifyContent: "center",
         borderRadius: radius.md,
-        backgroundColor: primary ? c.accent : c.accentSoft,
+        borderWidth: quiet || primary ? 0 : 1,
+        borderColor: c.border,
+        backgroundColor: primary
+          ? c.accent
+          : quiet
+            ? "transparent"
+            : c.bgSurface,
         opacity: pressed || disabled || busy ? 0.55 : 1,
       })}
     >
+      {busy ? (
+        <ActivityIndicator
+          size="small"
+          color={primary ? c.bgSurface : c.accent}
+        />
+      ) : (
+        Icon && (
+          <Icon
+            size={17}
+            strokeWidth={1.75}
+            color={primary ? c.bgSurface : c.accent}
+          />
+        )
+      )}
       <Text
         style={{
           ...type.body,
+          flexShrink: 1,
+          textAlign: "center",
           fontWeight: "600",
-          color: primary ? c.bgSurface : danger ? c.danger : c.accent,
+          color: primary
+            ? c.bgSurface
+            : danger
+              ? c.danger
+              : quiet
+                ? c.accent
+                : c.inkPrimary,
         }}
       >
         {label}

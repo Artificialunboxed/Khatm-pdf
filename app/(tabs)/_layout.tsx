@@ -1,3 +1,4 @@
+import { Brand } from "@/components/Brand";
 import { Tabs, Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,7 +34,8 @@ function Mode() {
           key={label}
           style={{
             ...type.caption,
-            padding: s.sm,
+            paddingVertical: 6,
+            paddingHorizontal: 10,
             borderRadius: radius.pill,
             backgroundColor: ai === Boolean(index) ? c.bgSurface : c.bgSubtle,
             color: ai === Boolean(index) ? c.accent : c.inkSecondary,
@@ -53,20 +55,7 @@ function tab(title: string, Icon: LucideIcon) {
       <Icon color={color} size={size} strokeWidth={1.7} />
     ),
     headerStyle: { backgroundColor: vault ? c.vaultBg : c.bgCanvas },
-    headerTitle: () => (
-      <View>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={{ ...type.title, color: vault ? c.bgCanvas : c.inkPrimary }}
-        >
-          {title}
-        </Text>
-        {!vault && (
-          <Text style={{ ...type.caption, color: c.success }}>● Offline</Text>
-        )}
-      </View>
-    ),
+    headerTitle: () => <Brand dark={vault} />,
     headerRight: () => (
       <View
         style={{
@@ -93,9 +82,11 @@ export default function TabsLayout() {
       screenOptions={{
         headerTitleAlign: "left",
         headerShadowVisible: false,
+        tabBarLabelStyle: { ...type.caption, fontSize: 11 },
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           height: 60 + bottom,
-          backgroundColor: c.bgCanvas,
+          backgroundColor: c.bgSurface,
           borderTopColor: c.border,
           borderTopWidth: 1,
           paddingTop: s.xs,

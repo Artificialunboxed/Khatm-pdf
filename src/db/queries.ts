@@ -77,6 +77,20 @@ export function library(db: Database) {
         id,
       ).changes;
     },
+    rename(id: string, value: string) {
+      const name = value
+        .trim()
+        .replace(/\.pdf$/i, "")
+        .trim();
+      if (!name || /[\\/]/.test(name))
+        throw Error("Enter a file name without slashes.");
+      return db.runSync(
+        "UPDATE documents SET title=?,updated_at=? WHERE id=?",
+        name + ".pdf",
+        Date.now(),
+        id,
+      ).changes;
+    },
     remove(id: string) {
       return db.runSync("DELETE FROM documents WHERE id = ?", id).changes;
     },

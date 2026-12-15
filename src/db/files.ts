@@ -52,7 +52,7 @@ export async function shareFiles(
     const { zip } = await import("react-native-zip-archive");
     const path = (f: File) =>
       decodeURIComponent(f.uri.replace(/^file:\/\//, ""));
-    file = new File(Paths.cache, "Vellum-" + randomUUID() + ".zip");
+    file = new File(Paths.cache, "Khatm-PDF-" + randomUUID() + ".zip");
     await zip(files.map(path), path(file));
   }
   await shareAsync(file.uri);

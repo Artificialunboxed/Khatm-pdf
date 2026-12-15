@@ -1,3 +1,14 @@
+import {
+  ChevronLeft,
+  ChevronRight,
+  Undo2,
+  Signature,
+  Stamp,
+  Type,
+  Eraser,
+  ArrowRightLeft,
+  type LucideIcon,
+} from "lucide-react-native";
 import { Assets, Presets } from "@/components/Assets";
 import { Page, styles as paperStyles } from "@/components/Paper";
 import { Review } from "@/components/Review";
@@ -45,27 +56,63 @@ function Button({
   label,
   onPress,
   disabled = false,
+  icon: Icon,
+  dock = false,
+  primary = false,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  icon?: LucideIcon;
+  dock?: boolean;
+  primary?: boolean;
 }) {
+  const color = disabled
+    ? c.inkMuted
+    : primary
+      ? c.bgSurface
+      : dock
+        ? c.inkPrimary
+        : c.accent;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       disabled={disabled}
-      style={{ padding: s.sm, minHeight: 44, justifyContent: "center" }}
       onPress={onPress}
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.55 : 1,
+        paddingHorizontal: dock ? 1 : 8,
+        flex: dock ? 1 : undefined,
+        minWidth: 44,
+        minHeight: dock ? 62 : 44,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 5,
+        backgroundColor: primary && !disabled ? c.accent : "transparent",
+        borderRadius: 12,
+      })}
     >
-      <Text
-        style={{
-          ...type.body,
-          color: disabled ? c.inkMuted : c.accent,
-          fontWeight: "600",
-        }}
-      >
-        {label}
-      </Text>
+      {Icon && (
+        <Icon
+          color={dock && !disabled ? c.accent : color}
+          size={dock ? 22 : 21}
+          strokeWidth={1.7}
+        />
+      )}
+      {(!Icon || dock) && (
+        <Text
+          style={{
+            ...(dock ? type.caption : type.body),
+            color,
+            fontWeight: dock ? "500" : "600",
+            textAlign: "center",
+          }}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -253,16 +300,23 @@ export default function Editor() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.bar}>
-        <Button label="Back" onPress={() => router.back()} disabled={busy} />
+        <Button
+          label="Back"
+          icon={ChevronLeft}
+          onPress={() => router.back()}
+          disabled={busy}
+        />
         <Text numberOfLines={1} style={{ ...type.heading, flex: 1 }}>
           {doc?.title}
         </Text>
         <Button
           label="Undo"
+          icon={Undo2}
           onPress={undo}
           disabled={busy || !history.length}
         />
         <Button
+          primary
           label="Save & Share"
           onPress={() => save(true)}
           disabled={!ready || busy}
@@ -386,6 +440,7 @@ export default function Editor() {
         <View style={styles.bar}>
           <Button
             label="Previous"
+            icon={ChevronLeft}
             disabled={!index}
             onPress={() => go(index - 1)}
           />
@@ -403,33 +458,53 @@ export default function Editor() {
           )}
           <Button
             label="Next"
+            icon={ChevronRight}
             disabled={index + 1 >= pages.length}
             onPress={() => go(index + 1)}
           />
         </View>
-        <View style={styles.bar}>
+        <View
+          style={[
+            styles.bar,
+            {
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderColor: c.border,
+              backgroundColor: c.bgSurface,
+            },
+          ]}
+        >
           <Button
             label="Sign"
+            icon={Signature}
+            dock
             disabled={!ready}
             onPress={() => setSheet("sign")}
           />
           <Button
             label="Stamp"
+            icon={Stamp}
+            dock
             disabled={!ready}
             onPress={() => setSheet("stamp")}
           />
           <Button
             label="+ Text"
+            icon={Type}
+            dock
             disabled={!ready}
             onPress={() => add("text")}
           />
           <Button
             label="Erase"
+            icon={Eraser}
+            dock
             disabled={!ready}
             onPress={() => add("erase")}
           />
           <Button
             label="Convert"
+            icon={ArrowRightLeft}
+            dock
             disabled={!ready}
             onPress={() =>
               savedAction(() =>

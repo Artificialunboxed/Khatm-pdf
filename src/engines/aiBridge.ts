@@ -5,7 +5,7 @@ import type { Database } from "@/db/schema";
 import { extract } from "./nativePdf";
 import { useAppStore } from "@/store/useAppStore";
 export const prompt =
-  "Review this PDF before I sign: 1) 3-bullet summary, 2) Key dates/amounts, 3) Red flags or edits to prepare in Vellum";
+  "Review this PDF before I sign: 1) 3-bullet summary, 2) Key dates/amounts, 3) Red flags or edits to prepare in Khatm PDF";
 export async function external(db: Database, doc: Document) {
   if (!useAppStore.getState().ai) throw Error("Enable AI mode first.");
   await setStringAsync(prompt);

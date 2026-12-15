@@ -1,4 +1,4 @@
-# Vellum
+# Khatm PDF
 
 Use Node 24 for the built-in SQLite test driver. Install with `npm ci`.
 On Node 24 behind an HTTPS proxy, set `NODE_USE_ENV_PROXY=1` so Skia can download native binaries from GitHub.
@@ -23,7 +23,7 @@ Save flattens pending blocks into the local PDF. Undo works before saving. Save 
 
 ## Release and integrations
 
-Vellum uses bundle and package ID `com.vellumpdf.app`. Rebuild the development client after native changes. The local Expo module in `modules/vellum-pdf` uses iOS PDFKit and Android PdfRenderer/PDFBox for offline conversion and text extraction. Scans require a selectable text layer for extraction. Basic HTML formatting and Markdown headings and bold are supported. Multiple files share together as a ZIP.
+Khatm PDF uses bundle and package ID `com.vellumpdf.app`. Rebuild the development client after native changes. The local Expo module in `modules/vellum-pdf` uses iOS PDFKit and Android PdfRenderer/PDFBox for offline conversion and text extraction. Scans require a selectable text layer for extraction. Basic HTML formatting and Markdown headings and bold are supported. Multiple files share together as a ZIP.
 
 Copy the names from `.env.example` into the EAS build environment. These client-visible values must contain only public SDK keys and the HTTPS review endpoint. Never place a provider secret in EXPO_PUBLIC variables.
 
@@ -33,4 +33,4 @@ Copy the names from `.env.example` into the EAS build environment. These client-
 
 ## Vault checks
 
-Use disposable fixtures. Check PIN and biometric unlock, background locking and restoration. Verify no plaintext library copy remains after a move. Vault protects the in-app file only. Source files outside Vellum, existing shares, titles and audit entries are separate. A digest or authentication failure during restoration erases the whole Vault. Five incorrect PINs trigger erasure only when explicitly armed with Pro. Keys do not transfer between devices. Keep backups outside Vault.
+Use disposable fixtures. Check PIN and biometric unlock, background locking and restoration. Verify no plaintext library copy remains after a move. Vault protects the in-app file only. Source files outside Khatm PDF, existing shares, titles and audit entries are separate. A digest or authentication failure during restoration erases the whole Vault. Five incorrect PINs trigger erasure only when explicitly armed with Pro. Keys do not transfer between devices. Keep backups outside Vault.

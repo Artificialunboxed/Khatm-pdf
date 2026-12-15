@@ -1,3 +1,4 @@
+import { Layers, ChevronRight } from "lucide-react-native";
 import { useState, useRef, useCallback } from "react";
 import { View, Text, Image, Pressable, Alert } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -22,6 +23,7 @@ const inks = {
 };
 export default function Insert() {
   const db = useSQLiteContext();
+  const [tool, setTool] = useState("Draw");
   const svg = useRef<Svg>(null),
     nameView = useRef<View>(null);
   const [path, setPath] = useState(""),
@@ -82,150 +84,271 @@ export default function Insert() {
     }
   }
   return (
-    <Page scrollEnabled={!drawing}>
-      <Action
-        primary
-        label="Batch Sign & Stamp (Up to 20 PDFs)"
+    <Page title="Insert" offline scrollEnabled={!drawing}>
+      <Pressable
+        accessibilityRole="button"
         onPress={() => router.push("/batch")}
-      />
-      <Text style={styles.label}>SIGNATURES</Text>
-      {!assets.some((a) => a.type === "signature") && (
-        <Text style={styles.body}>No saved signatures</Text>
-      )}
-      <Row>
-        {Object.entries(inks).map(([label, ink]) => (
-          <Pressable
-            key={label}
-            onPress={() => setColor(ink)}
-            style={{
-              padding: 10,
-              borderRadius: 12,
-              backgroundColor: color === ink ? c.accentSoft : c.bgSurface,
-            }}
-          >
-            <Text style={{ color: ink }}>{label}</Text>
-          </Pressable>
-        ))}
-      </Row>
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          padding: 18,
+          backgroundColor: c.accentSoft,
+          borderRadius: 16,
+          opacity: pressed ? 0.7 : 1,
+        })}
+      >
+        <Layers color={c.accent} size={24} strokeWidth={1.6} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={[styles.heading, { color: c.accent }]}>
+            Batch sign & stamp
+          </Text>
+          <Text style={styles.meta}>Up to 20 PDFs at once</Text>
+        </View>
+        <ChevronRight color={c.accent} size={18} />
+      </Pressable>
       <View
         style={{
-          height: 160,
-          backgroundColor: c.bgSurface,
-          borderRadius: 16,
-          overflow: "hidden",
+          flexDirection: "row",
+          backgroundColor: c.bgSubtle,
+          padding: 4,
+          borderRadius: 14,
         }}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={({ nativeEvent: { locationX: x, locationY: y } }) => {
-          setDrawing(true);
-          last.current = [x, y];
-          setPath((s) => s + " M " + x + " " + y);
-        }}
-        onResponderMove={({ nativeEvent: { locationX: x, locationY: y } }) => {
-          const [a, b] = last.current;
-          last.current = [x, y];
-          setPath(
-            (s) =>
-              s + " Q " + a + " " + b + " " + (x + a) / 2 + " " + (y + b) / 2,
-          );
-        }}
-        onResponderRelease={() => setDrawing(false)}
-        onResponderTerminate={() => setDrawing(false)}
       >
-        <Svg ref={svg} pointerEvents="none" width="100%" height="100%">
-          <Path
-            d={path}
-            stroke={color}
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-          />
-        </Svg>
-      </View>
-      <Row>
-        <Action label="Clear" onPress={() => setPath("")} />
-        <Action
-          label="Save signature"
-          disabled={!path.includes(" Q ")}
-          onPress={async () => {
-            const png = await new Promise<string>((resolve, reject) =>
-              svg.current
-                ? svg.current.toDataURL(resolve)
-                : reject(Error("No drawing")),
-            );
-            store(
-              "signature",
-              "Signature · " + (assets.length + 1),
-              toByteArray(png),
-            );
-            setPath("");
-          }}
-        />
-      </Row>
-      <Text style={styles.label}>HANDWRITTEN NAMES</Text>
-      <Field placeholder="Type your name" value={name} onChangeText={setName} />
-      <Row>
-        {Object.keys(handwriting).map((f) => (
-          <Action
-            key={f}
-            label={f}
-            primary={font === f}
-            onPress={() => setFont(f)}
-          />
+        {["Draw", "Type", "Stamp"].map((t) => (
+          <Pressable
+            key={t}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: t === tool }}
+            onPress={() => setTool(t)}
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              minHeight: 44,
+              borderRadius: 10,
+              backgroundColor: tool === t ? c.bgSurface : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                fontWeight: "600",
+                color: tool === t ? c.accent : c.inkSecondary,
+                textAlign: "center",
+              }}
+            >
+              {t}
+            </Text>
+          </Pressable>
         ))}
-      </Row>
-      <View
-        ref={nameView}
-        collapsable={false}
-        style={{ padding: 6, alignSelf: "flex-start" }}
-      >
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={{ fontFamily: font, fontSize: 48, color }}
-        >
-          {name || "Alex Morgan"}
-        </Text>
       </View>
-      <Action
-        label="Save name"
-        disabled={!name.trim()}
-        onPress={async () => {
-          const { makeImageFromView, ImageFormat } =
-            await import("@shopify/react-native-skia");
-          const image = await makeImageFromView(nameView);
-          if (!image) throw Error("No handwriting preview.");
-          try {
-            store(
-              "handwritten_name",
-              name,
-              image.encodeToBytes(ImageFormat.PNG),
-            );
-            setName("");
-          } finally {
-            image.dispose();
-          }
-        }}
-      />
-      <Text style={styles.label}>COMPANY STAMPS</Text>
-      <Action label="Upload stamp" onPress={upload} />
-      {photo && (
+      {tool === "Draw" && (
         <>
-          <Image
-            source={{ uri: preview }}
-            resizeMode="contain"
-            style={{ height: 140 }}
+          {!assets.some((a) => a.type === "signature") && (
+            <Text style={styles.body}>No saved signatures</Text>
+          )}
+          <Row>
+            {Object.entries(inks).map(([label, ink]) => (
+              <Pressable
+                key={label}
+                onPress={() => setColor(ink)}
+                style={{
+                  padding: 10,
+                  borderRadius: 12,
+                  backgroundColor: color === ink ? c.accentSoft : c.bgSurface,
+                }}
+              >
+                <Text style={{ color: ink }}>{label}</Text>
+              </Pressable>
+            ))}
+          </Row>
+          <View
+            style={{
+              height: 184,
+              borderWidth: 1,
+              borderColor: c.border,
+              backgroundColor: c.bgSurface,
+              borderRadius: 16,
+              overflow: "hidden",
+            }}
+            onStartShouldSetResponder={() => true}
+            onResponderGrant={({
+              nativeEvent: { locationX: x, locationY: y },
+            }) => {
+              setDrawing(true);
+              last.current = [x, y];
+              setPath((s) => s + " M " + x + " " + y);
+            }}
+            onResponderMove={({
+              nativeEvent: { locationX: x, locationY: y },
+            }) => {
+              const [a, b] = last.current;
+              last.current = [x, y];
+              setPath(
+                (s) =>
+                  s +
+                  " Q " +
+                  a +
+                  " " +
+                  b +
+                  " " +
+                  (x + a) / 2 +
+                  " " +
+                  (y + b) / 2,
+              );
+            }}
+            onResponderRelease={() => setDrawing(false)}
+            onResponderTerminate={() => setDrawing(false)}
+          >
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                left: 20,
+                right: 20,
+                bottom: 38,
+                borderBottomWidth: 1,
+                borderBottomColor: c.border,
+              }}
+            >
+              {!path && (
+                <Text style={[styles.meta, { paddingBottom: 8 }]}>
+                  Sign here
+                </Text>
+              )}
+            </View>
+            <Svg ref={svg} pointerEvents="none" width="100%" height="100%">
+              <Path
+                d={path}
+                stroke={color}
+                strokeWidth={3}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </Svg>
+          </View>
+          <Row>
+            <Action
+              quiet
+              label="Undo stroke"
+              disabled={!path}
+              onPress={() =>
+                setPath((value) => value.slice(0, value.lastIndexOf(" M ")))
+              }
+            />
+            <Action
+              quiet
+              disabled={!path}
+              label="Clear"
+              onPress={() => setPath("")}
+            />
+            <Action
+              primary
+              label="Save signature"
+              disabled={!path.includes(" Q ")}
+              onPress={async () => {
+                const png = await new Promise<string>((resolve, reject) =>
+                  svg.current
+                    ? svg.current.toDataURL(resolve)
+                    : reject(Error("No drawing")),
+                );
+                store(
+                  "signature",
+                  "Signature · " + (assets.length + 1),
+                  toByteArray(png),
+                );
+                setPath("");
+              }}
+            />
+          </Row>
+        </>
+      )}
+      {tool === "Type" && (
+        <>
+          <Field
+            placeholder="Type your name"
+            value={name}
+            onChangeText={setName}
           />
-          <Presets value={preset} choose={(p) => show(photo, p)} />
+          <Row>
+            {Object.keys(handwriting).map((f) => (
+              <Action
+                key={f}
+                label={f}
+                primary={font === f}
+                onPress={() => setFont(f)}
+              />
+            ))}
+          </Row>
+          <View
+            ref={nameView}
+            collapsable={false}
+            style={{ padding: 6, alignSelf: "flex-start" }}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ fontFamily: font, fontSize: 48, color }}
+            >
+              {name || "Alex Morgan"}
+            </Text>
+          </View>
           <Action
-            label="Save stamp"
-            onPress={() => {
-              store("company_stamp", "Stamp · " + (assets.length + 1), photo);
-              setPhoto(undefined);
+            primary
+            label="Save name"
+            disabled={!name.trim()}
+            onPress={async () => {
+              const { makeImageFromView, ImageFormat } =
+                await import("@shopify/react-native-skia");
+              const image = await makeImageFromView(nameView);
+              if (!image) throw Error("No handwriting preview.");
+              try {
+                store(
+                  "handwritten_name",
+                  name,
+                  image.encodeToBytes(ImageFormat.PNG),
+                );
+                setName("");
+              } finally {
+                image.dispose();
+              }
             }}
           />
         </>
       )}
-      <Text style={styles.label}>SAVED INK</Text>
+      {tool === "Stamp" && (
+        <>
+          {" "}
+          <Text style={styles.body}>
+            Choose a photo of your stamp on white paper. The white background
+            will be removed when you apply it.
+          </Text>
+          <Action label="Upload stamp" onPress={upload} />
+          {photo && (
+            <>
+              <Image
+                source={{ uri: preview }}
+                resizeMode="contain"
+                style={{ height: 140 }}
+              />
+              <Presets value={preset} choose={(p) => show(photo, p)} />
+              <Action
+                label="Save stamp"
+                onPress={() => {
+                  store(
+                    "company_stamp",
+                    "Stamp · " + (assets.length + 1),
+                    photo,
+                  );
+                  setPhoto(undefined);
+                }}
+              />
+            </>
+          )}
+        </>
+      )}{" "}
+      {!!assets.length && (
+        <Text style={styles.label}>SAVED INK · {assets.length}</Text>
+      )}
       {assets.map((a) => (
         <View key={a.id} style={styles.card}>
           <Image
