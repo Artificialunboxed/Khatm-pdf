@@ -5,7 +5,7 @@ import type { Database } from "./schema";
 import { inspectPages } from "@/engines/pdfEngine";
 import { library } from "./queries";
 
-export async function importPdf(db: Database, pin: boolean) {
+export async function importWithId(db: Database, pin: boolean) {
   const result = await getDocumentAsync({
     type: "application/pdf",
     copyToCacheDirectory: true,
@@ -38,7 +38,7 @@ export async function importPdf(db: Database, pin: boolean) {
       "IMPORT",
       count,
     );
-    return true;
+    return id;
   } catch (error) {
     if (target.exists) target.delete();
     throw error;
@@ -51,4 +51,7 @@ export async function importPdf(db: Database, pin: boolean) {
       }
     }
   }
+}
+export async function importPdf(db: Database, pin: boolean) {
+  return Boolean(await importWithId(db, pin));
 }

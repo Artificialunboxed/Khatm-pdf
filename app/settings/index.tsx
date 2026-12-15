@@ -63,6 +63,16 @@ export default function Settings() {
       </View>
       <View style={[styles.card, { gap: 0, paddingVertical: 0 }]}>
         <Setting
+          icon={History}
+          title="Signature requests"
+          go={() => router.push("/requests")}
+        />
+        <Setting
+          icon={ShieldCheck}
+          title="Encrypted backup"
+          go={() => router.push("/backup")}
+        />
+        <Setting
           title="Edit history"
           icon={History}
           go={() => router.push("/settings/history")}

@@ -81,7 +81,15 @@ export default function Convert() {
       files: File[] = [],
       prefix = randomUUID();
     if (ext === "txt" || ext === "md") {
-      const text = await extract(uri);
+      const text =
+        db
+          .getAllSync<{ content: string }>(
+            "SELECT content FROM ocr_pages WHERE document_id=? ORDER BY page",
+            doc.id,
+          )
+          .map((p) => p.content)
+          .join("\n\n")
+          .trim() || (await extract(uri));
       const file = new File(Paths.cache, prefix + "." + ext);
       file.create();
       file.write(ext === "md" ? "# " + doc.title + "\n\n" + text : text);

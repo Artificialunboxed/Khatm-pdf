@@ -1,3 +1,4 @@
+import { saveIndex } from "@/engines/documentTools";
 import { record } from "@/db/editor";
 import { randomUUID } from "expo-crypto";
 import { records, library } from "@/db/queries";
@@ -131,4 +132,34 @@ test("renaming keeps the same PDF and pin and normalizes the extension", () => {
   });
   expect(() => docs.rename("rename", "  .pdf ")).toThrow();
   expect(() => docs.rename("rename", "a/b")).toThrow();
+});
+test("OCR follows one document version and requests survive deletion without dangling pointers", () => {
+  const id = "scan";
+  docs.add({ ...pdf, id });
+  saveIndex(db, id, pdf.file_uri, ["one", "two"]);
+  const pages = () =>
+    db.getAllSync(
+      "SELECT content FROM ocr_pages WHERE document_id=? ORDER BY page",
+      id,
+    );
+  expect(pages()).toEqual([{ content: "one" }, { content: "two" }]);
+  db.runSync("UPDATE documents SET file_uri=? WHERE id=?", "edit.pdf", id);
+  expect(pages()).toEqual([]);
+  expect(() => saveIndex(db, id, pdf.file_uri, ["obsolete"])).toThrow();
+  saveIndex(db, id, "edit.pdf", ["updated"]);
+  db.runSync(
+    "INSERT INTO signature_requests VALUES('r',?,'a@example.com','Test',1,'pending',NULL,1)",
+    id,
+  );
+  db.runSync(
+    "UPDATE signature_requests SET status='completed',returned_id=? WHERE id='r'",
+    id,
+  );
+  docs.remove(id);
+  expect(pages()).toEqual([]);
+  expect(
+    db.getFirstSync(
+      "SELECT status,document_id,returned_id FROM signature_requests",
+    ),
+  ).toEqual({ status: "completed", document_id: null, returned_id: null });
 });

@@ -14,6 +14,7 @@ import { router, Link, useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import {
   Bookmark,
+  Camera,
   FileText,
   FolderOpen,
   Plus,
@@ -93,6 +94,16 @@ export default function Library({ quick = false }: { quick?: boolean }) {
       setError("Could not update Quick View. Try again.");
     }
   }
+  const hits = new Set(
+    query.trim()
+      ? db
+          .getAllSync<{ document_id: string }>(
+            "SELECT DISTINCT document_id FROM ocr_pages WHERE instr(lower(content),lower(?))>0",
+            query.trim(),
+          )
+          .map((r) => r.document_id)
+      : [],
+  );
   const shown = docs
     .filter(
       (d) =>
@@ -102,12 +113,21 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         (filter === "Converted" && d.source_type === "converted") ||
         (filter === "Recent" && Date.now() - d.updated_at < 7 * 86400000),
     )
-    .filter((doc) =>
-      doc.title.toLowerCase().includes(query.trim().toLowerCase()),
+    .filter(
+      (doc) =>
+        hits.has(doc.id) ||
+        doc.title.toLowerCase().includes(query.trim().toLowerCase()),
     );
   if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
   return (
     <Page title={quick ? "Quick View" : "Folder"} offline>
+      {quick && <Text style={styles.body}>Sign it. Stamp it. Done.</Text>}
+      <Action
+        primary
+        icon={Camera}
+        label="Scan document"
+        onPress={() => router.push("/scan")}
+      />
       {!docs.length &&
         (quick ? (
           <Empty icon={Bookmark} title="Your everyday PDFs">
@@ -178,7 +198,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
           <TextInput
             accessibilityLabel="Search PDFs"
             clearButtonMode="while-editing"
-            placeholder="Search PDFs"
+            placeholder="Search titles and scanned text"
             placeholderTextColor={c.inkSecondary}
             style={ui.name}
             value={query}
@@ -264,6 +284,13 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                 </Pressable>
               </View>
               <View style={ui.footer}>
+                <Action
+                  quiet
+                  label="Tools"
+                  onPress={() =>
+                    router.push({ pathname: "/tools", params: { id: doc.id } })
+                  }
+                />
                 <Action
                   quiet
                   icon={PenLine}
@@ -410,6 +437,7 @@ const ui = StyleSheet.create({
     borderRadius: radius.md,
   },
   footer: {
+    flexWrap: "wrap",
     flexDirection: "row",
     gap: s.md,
     borderTopWidth: StyleSheet.hairlineWidth,

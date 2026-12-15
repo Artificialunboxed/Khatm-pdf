@@ -1,3 +1,4 @@
+import { ProfilePanel } from "@/components/ProfilePanel";
 import {
   ChevronLeft,
   ChevronRight,
@@ -123,7 +124,7 @@ export default function Editor() {
   const db = useSQLiteContext();
   const ai = useAppStore((v) => v.ai);
   const pro = useAppStore((v) => v.pro);
-  const [sheet, setSheet] = useState<"sign" | "stamp" | "review">();
+  const [sheet, setSheet] = useState<"sign" | "stamp" | "review" | "fill">();
   const [preset, setPreset] = useState<Preset>();
   const [doc, setDoc] = useState(() => library(db).get(id));
   const [pages, setPages] = useState<PageBox[]>([]);
@@ -220,7 +221,7 @@ export default function Editor() {
       setBusy(false);
     }
   }
-  function add(kind: "erase" | "text") {
+  function add(kind: "erase" | "text", value = "Text") {
     const rect = {
       id: randomUUID(),
       pageIndex: index,
@@ -235,7 +236,7 @@ export default function Editor() {
       change("TEXT_ADD", {
         ...rect,
         kind,
-        text: "Text",
+        text: value,
         fontSize: 24,
         color: c.inkPrimary,
       });
@@ -488,6 +489,13 @@ export default function Editor() {
             onPress={() => setSheet("stamp")}
           />
           <Button
+            label="Autofill"
+            icon={Type}
+            dock
+            disabled={!ready}
+            onPress={() => setSheet("fill")}
+          />
+          <Button
             label="+ Text"
             icon={Type}
             dock
@@ -495,21 +503,21 @@ export default function Editor() {
             onPress={() => add("text")}
           />
           <Button
-            label="Erase"
+            label="Cover"
             icon={Eraser}
             dock
             disabled={!ready}
             onPress={() => add("erase")}
           />
           <Button
-            label="Convert"
+            label="More"
             icon={ArrowRightLeft}
             dock
             disabled={!ready}
             onPress={() =>
               savedAction(() =>
                 router.push({
-                  pathname: "/convert",
+                  pathname: "/tools",
                   params: { id, page: String(index + 1) },
                 }),
               )
@@ -525,7 +533,14 @@ export default function Editor() {
           <SafeAreaView style={styles.root}>
             <Button label="Close" onPress={() => setSheet(undefined)} />
             <Page>
-              {sheet === "review" ? (
+              {sheet === "fill" ? (
+                <ProfilePanel
+                  insert={(value) => {
+                    setSheet(undefined);
+                    add("text", value);
+                  }}
+                />
+              ) : sheet === "review" ? (
                 <Review doc={doc} close={() => setSheet(undefined)} />
               ) : (
                 <>

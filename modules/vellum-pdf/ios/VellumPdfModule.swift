@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import PDFKit
+import Vision
 import UIKit
 
 public class VellumPdfModule: Module {
@@ -16,6 +17,14 @@ public class VellumPdfModule: Module {
       defer { if scoped { src.stopAccessingSecurityScopedResource() } }
       guard scoped || src.pathComponents.contains("Inbox") || src.pathExtension.lowercased() == "pdf" else { throw CocoaError(.fileReadNoPermission) }
       try FileManager.default.copyItem(at: src, to: self.file(target))
+    }
+    AsyncFunction("recognize") { (uri: String) -> String in
+      let request = VNRecognizeTextRequest()
+      request.recognitionLevel = .accurate
+      request.usesLanguageCorrection = true
+      let handler = VNImageRequestHandler(url: try self.file(uri), options: [:])
+      try handler.perform([request])
+      return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
     }
     AsyncFunction("text") { (uri: String, limit: Int) -> String in
       guard let pdf = PDFDocument(url: try self.file(uri)), pdf.allowsCopying else { throw CocoaError(.fileReadNoPermission) }

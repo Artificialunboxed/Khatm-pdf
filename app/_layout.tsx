@@ -87,6 +87,18 @@ export default function Layout() {
             options={{ title: "Privacy" }}
           />
           <Stack.Screen name="settings/terms" options={{ title: "Terms" }} />
+          <Stack.Screen name="scan" options={{ title: "Scan" }} />
+          <Stack.Screen name="tools" options={{ title: "PDF tools" }} />
+          <Stack.Screen name="organize" options={{ title: "Organize pages" }} />
+          <Stack.Screen
+            name="redact"
+            options={{ title: "Permanent redaction" }}
+          />
+          <Stack.Screen
+            name="requests"
+            options={{ title: "Signature requests" }}
+          />
+          <Stack.Screen name="backup" options={{ title: "Encrypted backup" }} />
           <Stack.Screen name="batch" options={{ title: "Batch" }} />
           <Stack.Screen name="convert" options={{ title: "Convert" }} />
           <Stack.Screen name="paywall" options={{ presentation: "modal" }} />

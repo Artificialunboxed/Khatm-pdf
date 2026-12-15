@@ -11,10 +11,11 @@ export function migrate(db: Database) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > 1) throw new Error("Unsupported library version");
-  if (version === 1) return;
+  if (version > 2) throw new Error("Unsupported library version");
+  if (version === 2) return;
   try {
-    db.execSync(`
+    if (version === 0)
+      db.execSync(`
       BEGIN IMMEDIATE;
 CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY,
@@ -63,6 +64,27 @@ CREATE TABLE IF NOT EXISTS app_settings (
 );
 CREATE TABLE workspace_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       PRAGMA user_version = 1;
+      COMMIT;
+    `);
+    db.execSync(`
+      BEGIN IMMEDIATE;
+      CREATE TABLE ocr_pages(
+        document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+        page INTEGER NOT NULL, content TEXT NOT NULL,
+        PRIMARY KEY(document_id,page)
+      );
+      CREATE TRIGGER invalidate_ocr AFTER UPDATE OF file_uri ON documents
+      WHEN OLD.file_uri <> NEW.file_uri BEGIN
+        DELETE FROM ocr_pages WHERE document_id=NEW.id;
+      END;
+      CREATE TABLE signature_requests(
+        id TEXT PRIMARY KEY, document_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+        recipient TEXT NOT NULL, title TEXT NOT NULL, created INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('draft','pending','completed','cancelled')),
+        returned_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+        updated INTEGER NOT NULL
+      );
+      PRAGMA user_version=2;
       COMMIT;
     `);
   } catch (error) {

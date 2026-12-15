@@ -1,5 +1,10 @@
 package expo.modules.vellumpdf
 
+import android.graphics.BitmapFactory
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -25,6 +30,16 @@ class VellumPdfModule : Module() {
         file(target).outputStream().use { output -> input.copyTo(output) }
       }
       Unit
+    }
+    AsyncFunction("recognize") { uri: String ->
+      val bitmap = requireNotNull(BitmapFactory.decodeFile(file(uri).absolutePath))
+      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+      try {
+        Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0))).text
+      } finally {
+        recognizer.close()
+        bitmap.recycle()
+      }
     }
     AsyncFunction("text") { uri: String, limit: Int ->
       PDFBoxResourceLoader.init(requireNotNull(appContext.reactContext))
