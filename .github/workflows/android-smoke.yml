@@ -56,11 +56,12 @@ jobs:
           python3 scripts/android-tour.py 2>&1 | tee /tmp/screens.log
       - if: failure()
         run: |
-          for log in /tmp/emulator.log /tmp/install.log /tmp/screens.log; do
-            if test -f "$log"; then tail -10 "$log" | cut -c1-280 | sed 's/^/::error::/'; fi
+          for log in /tmp/screens.log /tmp/install.log /tmp/emulator.log; do
+            if test -f "$log"; then echo "::error::$log $(tail -6 "$log" | paste -sd ' ' - | cut -c1-900)"; fi
           done
-          timeout 15 adb logcat -d -b crash | head -25 | cut -c1-280 | sed 's/^/::error::/'
-          timeout 15 adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | head -15 | cut -c1-280 | sed 's/^/::error::/'
+          echo "::error::logcat $(adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | head -18 | paste -sd ' ' - | cut -c1-1700)"
+          echo "::error::crash $(adb logcat -d -b crash | head -25 | paste -sd ' ' - | cut -c1-2100)"
+          echo "::error::exit $(adb shell dumpsys activity exit-info com.vellumpdf.app | head -9 | paste -sd ' ' - | cut -c1-1000)"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -1103,3 +1103,27 @@ input[type="range"] {
     --blue: #a6bfff;
   }
 }
+.devices img {
+  cursor: zoom-in;
+}
+.screen-preview {
+  width: fit-content;
+  max-width: 95vw;
+  text-align: center;
+  padding: 14px;
+}
+.screen-preview img {
+  display: block;
+  max-height: 70vh;
+  max-width: 82vw;
+  border-radius: 12px;
+}
+.screen-preview button {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  color: var(--blue);
+}
+.screen-preview p {
+  font-size: 14px;
+  margin: 14px 0 4px;
+}

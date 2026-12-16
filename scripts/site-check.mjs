@@ -58,6 +58,9 @@ try {
   for (const path of ["/", "/demo"]) {
     await p.goto("https://khatm.test" + path);
     await p.click("#mode");
+    await p.locator(".devices img").first().click();
+    await p.locator(".screen-preview[open] img").waitFor();
+    await p.locator(".screen-preview button").click();
     await p.focus(".signature");
     for (let i = 0; i < 22; i++) await p.keyboard.press("ArrowUp");
     await p.locator("#scale").press("ArrowLeft");

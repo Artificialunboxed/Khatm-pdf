@@ -258,3 +258,27 @@
   $("#compare").oninput = (e) =>
     $(".proof").style.setProperty("--cut", e.target.value + "%");
 })();
+(() => {
+  const lightbox = document.createElement("dialog");
+  lightbox.className = "screen-preview";
+  lightbox.innerHTML =
+    '<form method="dialog"><button aria-label="Close preview">Close ×</button></form><img alt=""><p></p>';
+  document.body.append(lightbox);
+  document.querySelectorAll(".devices img").forEach((image) => {
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", "Enlarge " + image.alt);
+    image.onclick = () => {
+      lightbox.querySelector("img").src = image.src;
+      lightbox.querySelector("p").textContent = image.alt;
+      lightbox.setAttribute("aria-label", image.alt);
+      lightbox.showModal();
+    };
+    image.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        image.click();
+      }
+    };
+  });
+})();
