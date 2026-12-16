@@ -1,0 +1,27 @@
+name: Package verified simulator screenshots
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: KhatmPDF-screenshots
+          github-token: ${{ github.token }}
+          run-id: 49567204710
+          path: screenshots
+      - run: |
+          mkdir -p launch/site/screens
+          for shot in iPhone-insert iPhone-vault iPad-templates; do
+            sips -Z 1150 -s format jpeg -s formatOptions 89 "screenshots/$shot.png" --out "launch/site/screens/$shot.jpg"
+            git add "launch/site/screens/$shot.jpg"
+          done
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m 'Include clean simulator captures for the product tour'
+          git push origin HEAD:main
