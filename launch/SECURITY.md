@@ -13,7 +13,7 @@ Scope covers source review, an npm production dependency audit, local automated 
 
 ## Outstanding dependency risks
 
-The lockfile audit with `npm audit --omit=dev` reported 41 affected package entries including propagated dependencies, 6 high and 35 moderate. No critical entries were reported. Advisory counts can change. Direct advisory sources include decode-uri-component, Zod, css-what, glob and minimatch. Zod is pulled in through the Expo CLI. Keep build inputs trusted. The inbound route handler rejects malformed escapes, encoded percent signs, control characters and oversized paths before routing. This reduces exposure without resolving the underlying router dependency. Avoid untrusted SVG and build inputs. Re-audit before distribution and validate an SDK upgrade in a separate release. Forced npm fixes change Expo or router major versions or provide incompatible module formats.
+The lockfile audit with `npm audit --omit=dev` reported 44 affected package entries including propagated dependencies, 6 high and 38 moderate. No critical entries were reported. Advisory counts can change. Direct advisory sources include decode-uri-component, Zod, css-what, glob, uuid and minimatch. Zod is pulled in through the Expo CLI. Keep build inputs trusted. The inbound route handler rejects malformed escapes, encoded percent signs, control characters and oversized paths before routing. This reduces exposure without resolving the underlying router dependency. Avoid untrusted SVG and build inputs. Re-audit before distribution and validate an SDK upgrade in a separate release. Forced npm fixes change Expo or router major versions or provide incompatible module formats.
 
 ## Remaining checks
 

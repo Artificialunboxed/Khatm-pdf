@@ -3,6 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:title" content="Khatm PDF — Sign it. Stamp it. Done." />
+    <meta
+      property="og:description"
+      content="Try signing a sample PDF in your browser. Scan, fill, sign and stamp documents on iOS and Android."
+    />
+    <meta property="og:type" content="website" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "Khatm PDF",
+        "operatingSystem": "iOS, Android",
+        "applicationCategory": "BusinessApplication",
+        "description": "Scan, fill, sign, stamp and protect PDF documents."
+      }
+    </script>
     <title>Khatm PDF — Sign it. Stamp it. Done.</title>
     <meta
       name="description"
@@ -14,6 +30,10 @@
     <script defer src="demo.js"></script>
   </head>
   <body>
+    <div class="opening" aria-hidden="true">
+      <div><img src="icon.svg" alt="" width="94" height="94" /></div>
+      <b>Khatm PDF</b><span>Sign it. Stamp it. Done.</span>
+    </div>
     <svg
       aria-hidden="true"
       width="0"
@@ -55,9 +75,10 @@
       >
       <nav aria-label="Main">
         <a href="#features">Features</a><a href="privacy.html">Privacy</a
-        ><a href="#faq">FAQ</a>
+        ><a href="#plans">Plans</a>
       </nav>
-      <a class="status" href="#availability"
+      <button id="mode" aria-label="Toggle dark mode">◐</button
+      ><a class="status" href="#availability"
         ><span></span>Private beta<svg class="ico"><use href="#arrow" /></svg
       ></a>
     </header>
@@ -207,6 +228,13 @@
           <span class="sr" role="status" id="feedback"></span>
         </div>
       </section>
+      <div class="adjust wrap">
+        <label
+          >Drag a mark to move it · <span id="selected">Signature</span> size
+          <input type="range" min="55" max="145" value="100" id="scale"
+        /></label>
+        <button id="download">Download sample PDF ↓</button>
+      </div>
       <section id="features" class="wrap block">
         <div class="eyebrow"><i></i>The toolkit</div>
         <h2>One less trip to the printer.</h2>
@@ -237,6 +265,86 @@
           </article>
         </div>
       </section>
+      <section class="wrap block tour">
+        <div class="eyebrow"><i></i>Inside Khatm</div>
+        <h2>From the desk to the field.</h2>
+        <div class="devices">
+          <img
+            src="screens/iPhone-insert.jpg"
+            alt="Signature studio on iPhone"
+          /><img
+            src="screens/iPad-templates.jpg"
+            alt="Business templates on iPad"
+          /><img src="screens/iPhone-vault.jpg" alt="Locked Vault on iPhone" />
+        </div>
+        <div class="links">
+          <a href="scan.html">Scan paperwork ↗</a
+          ><a href="sign.html">Sign a PDF ↗</a
+          ><a href="stamp.html">Create a seal ↗</a
+          ><a href="compress.html">Shrink a file ↗</a>
+        </div>
+      </section>
+      <section class="wrap block compare">
+        <div>
+          <div class="eyebrow"><i></i>Illustrated workflow</div>
+          <h2>Ready to send?</h2>
+          <div class="links">
+            <button data-effect="scan">Scan</button
+            ><button data-effect="redact">Redact</button
+            ><button data-effect="compress">Compress</button>
+          </div>
+          <p id="caption"></p>
+        </div>
+        <div>
+          <div class="proof">
+            <div></div>
+            <div></div>
+          </div>
+          <label
+            >Before
+            <input
+              aria-label="Compare before and after"
+              id="compare"
+              type="range"
+              value="48"
+            />
+            After</label
+          >
+        </div>
+      </section>
+      <section class="wrap block" id="plans">
+        <div class="eyebrow"><i></i>Proposed US pricing</div>
+        <h2>Start for free.</h2>
+        <div class="grid">
+          <article>
+            <h3>Free</h3>
+            <strong>$0</strong>
+            <p>
+              Sign, stamp and share one document at a time. Keep one PDF in
+              Vault.
+            </p>
+          </article>
+          <article>
+            <h3>Pro</h3>
+            <strong>$3.99 / month</strong>
+            <p>
+              $24.99 yearly or $49.99 lifetime. Create business templates, store
+              more in Vault and process up to 20 PDFs at once.
+            </p>
+          </article>
+          <article>
+            <h3>Business</h3>
+            <strong>$4.99 / member / month</strong>
+            <p>
+              Billed annually. Share a team folder and control who can view, add
+              and delete files.
+            </p>
+          </article>
+        </div>
+        <a class="availability" href="#availability"
+          >Check beta availability →</a
+        >
+      </section>
       <section id="faq" class="wrap block questions">
         <div>
           <div class="eyebrow"><i></i>FAQ</div>
@@ -247,8 +355,8 @@
             <summary>Where does my signature go?</summary>
             <p>
               The demo uses only the sample agreement on this page. Your drawing
-              stays in this tab. Reset the sample or reload to clear it. Use a
-              practice mark here.
+              stays in this tab. Reset the sample or reload to clear it.
+              Downloaded PDFs stay on your device. Use a practice mark here.
             </p>
           </details>
           <details>

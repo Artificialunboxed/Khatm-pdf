@@ -4,6 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import re
 import sys
+import subprocess
 
 root = Path(__file__).resolve().parents[1] / "launch/site"
 output = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
@@ -14,7 +15,13 @@ def data(path, kind):
 
 css = re.sub(r"url\((fonts/[\w.-]+\.woff2)\)", lambda match:
              "url(" + data(match[1], "font/woff2") + ")", (root / "style.css").read_text())
-html = (root / "index.html").read_text().replace("icon.svg", data("icon.svg", "image/svg+xml"))
+index = (root / "index.html").read_text()
+stores = subprocess.check_output(["node", str(Path(__file__).with_name("store-links.mjs"))], text=True)
+if stores:
+    index = re.sub(r'(<details id="availability">.*?</summary>).*?</details>',
+                   lambda m: m[1]+'<div class="links">'+stores+'</div></details>',index,flags=re.S)
+    index = index.replace("Private beta","Get the app").replace("Check beta availability","Get the app")
+html = index.replace("icon.svg", data("icon.svg", "image/svg+xml"))
 html = html.replace('<link rel="stylesheet" href="style.css" />', '<style>' + css + '</style>')
 html = html.replace('<script defer src="demo.js"></script>', '')
 html = html.replace('href="index.html"', 'href="#top"').replace('<body>', '<body id="top">')
@@ -22,6 +29,13 @@ privacy = (root / "privacy.html").read_text().split("<main>")[1].split("</main>"
 html = html.replace('href="privacy.html"', 'href="#privacy"')
 html = html.replace('</main>', '</main><div id="privacy" class="legal wrap">' + privacy + '</div>')
 html = html.replace('</body>', '<script>' + (root / "demo.js").read_text() + '</script></body>')
+html = re.sub(r'src="(screens/[\w.-]+\.jpg)"', lambda m:'src="'+data(m[1],'image/jpeg')+'"',html)
+for slug in ("scan","sign","stamp","compress"):
+    guide = (root / (slug+".html")).read_text().split("<main>")[1].split("</main>")[0]
+    guide = guide.replace('index.html#sample','#sample').replace('<h1 ', '<h2 ').replace('</h1>', '</h2>')
+    html = html.replace('href="'+slug+'.html"', 'href="#'+slug+'-guide"')
+    html = html.replace('</main>', '</main><div id="'+slug+'-guide" class="legal wrap inline-guide">'+guide+'</div>')
+html = html.replace('"export.min.js"', '"'+data('export.min.js','text/javascript')+'"')
 for notice in (root / "fonts").glob('*.txt'):
     html += '<!--' + notice.read_text().replace('--','—') + '-->'
 (output / "Khatm-PDF.html").write_text(html)
@@ -29,7 +43,10 @@ archive = output / "Khatm-PDF-site.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as package:
     for path in sorted(root.rglob("*")):
         if path.is_file():
-            package.write(path, path.relative_to(root))
+            if path == root / "index.html":
+                package.writestr("index.html",index)
+            else:
+                package.write(path, path.relative_to(root))
 with ZipFile(archive) as package:
     assert package.testzip() is None
     assert set(["index.html", "style.css", "demo.js", "privacy.html"]) <= set(package.namelist())

@@ -41,8 +41,8 @@ Use disposable fixtures. Check PIN and biometric unlock, background locking and 
 ## Business workflows
 
 - Scan from Quick View or Folder. The system scanner offers edge correction and filters. Android may need to download the Google Play scanner on first use. Use Manual camera or Photos if unavailable. Saved scans are pinned.
-- Tools → Read text uses Apple Vision or bundled Latin-script ML Kit. Check results before use. Folder searches the local index, which is cleared on edits. OCR does not embed a text layer in exported PDFs.
-- Tools → Autofill previews standard empty English-named text fields. Select the matches to fill in a copy. Use Autofill in the editor for placement on flat pages.
+- Tools → Read text uses Apple Vision or bundled Latin-script ML Kit. Check results before use. Folder searches the local index, which is cleared on edits. Use Searchable PDF separately to embed a Latin text layer.
+- Tools → Autofill previews standard empty English-named text fields and unchecked boxes. Boxes require explicit selection. Select the matches to fill in a copy. Use Autofill in the editor for placement on flat pages.
 - Compare compression presets before saving. Original rewrites PDF objects. The three image presets flatten pages. Merge, split, reorder and rotate in Organize. Always keep original signed files.
 - Permanent redaction creates a fresh image-only copy from masked pixels. Check the output before sharing. The source, earlier backups and other copies still contain the original information.
 - Prepare a signature request from Tools. Confirm sending after using Mail or sharing, attach the returned file, review it and confirm completion in Settings. Attachment tracking is local. It provides no proof of delivery or identity.
@@ -59,3 +59,25 @@ The production source retains the original bundle identifiers. Configure the sig
 ## Landing page
 
 Serve `launch/site/` as a static website. All fonts and graphics are local. The signing demo uses a practice document, stores artwork in memory and makes no submission. Run `python3 scripts/site-package.py` to create a standalone HTML demo and deployment ZIP under `dist/`. The private beta link explains availability until public store URLs exist.
+
+## One-Tap and Document desk
+
+In Insert, save a signature or design a circular stamp. In the editor choose One-Tap, select marks and prepare a profile. Automatic placement uses detected labels and falls back to a footer position. Verify each page before saving. Choosing a profile also loads its saved Autofill details. Forgetting the active Autofill values leaves separately saved profiles intact. Delete those profiles in One-Tap to clear them. A compact share creates a flattened image copy, which loses searchability and interactive fields.
+
+The editor saves pending changes in local SQLite against the current file version. Drafts, collections and reminder dates are local to this installation. A reminder uses a generic message without the document name. Moving a file into Vault removes its ordinary Folder entry and draft. Save any changes you want to keep first.
+
+In PDF tools open Document desk to extract key lines, find invoice amounts, compare OCR text by page, watermark a copy or export a searchable PDF. Text comparison can miss image and layout changes. The invisible search layer uses Helvetica and covers supported Latin characters only. Check OCR and suggested sensitive lines manually.
+
+For secure export, choose an opening password or use a private PKCS#12 signing certificate. The worker processes PDFs under 25 MB locally in an isolated WebView. Certificate signing requires Web Crypto. Verify the certificate chain and output with the intended recipient. Signing does not establish issuer trust by itself.
+
+Home screen widgets and launcher shortcuts open tools. iOS also supports a Lock Screen scanner widget, Spotlight and a Siri scan shortcut. Android includes a Quick Settings tile. Voice commands require offline English speech recognition and microphone permission. Files and system share sheets support installed storage providers. The interface uses system appearance at launch. Arabic labels cover navigation and a subset of actions.
+
+## Optional office service
+
+See [team and AI configuration](signing/OFFICE.md). No account or network is required to edit a local PDF.
+
+## Website verification
+
+Run `npm run test:site` with Node 24, Python 3 and Chromium. Set `CHROME_BIN` if Chromium is outside /usr/bin/chromium. This rebuilds the browser PDF library and four static guides, packages the standalone page and site ZIP, and checks five viewport widths. The test reads both exported PDF images to confirm the signature and stamp are visible. The website uses a synthetic sample with illustrative before and after values.
+
+For a public release set `APP_STORE_URL` and/or `PLAY_STORE_URL` to verified store listings before running `python3 scripts/site-package.py`. Deploy the resulting ZIP contents. Store links and QR codes are omitted until supplied. The beta page contains proposed US prices. Confirm those against live products before publication.
