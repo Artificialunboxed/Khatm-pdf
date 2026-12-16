@@ -13,28 +13,22 @@ jobs:
         with:
           name: KhatmPDF-screenshots
           github-token: ${{ github.token }}
-          run-id: 49818009533
+          run-id: 49868081555
           path: screenshots
       - uses: actions/download-artifact@v6
         with:
           name: KhatmPDF-Android-tour
           github-token: ${{ github.token }}
-          run-id: 49855291186
+          run-id: 49866538472
           path: android-captures
       - run: |
           trap 'echo "::error::Failed at line $LINENO"' ERR
           echo "::notice::$(find android-captures -type f | paste -sd , -)"
           for f in android-captures/*.png; do cp "$f" "screenshots/Android-${f##*/}"; done
           mkdir -p launch/site/screens
-          for shot in iPhone-insert iPhone-vault iPad-templates Android-home; do
+          for shot in iPhone-insert iPhone-vault iPad-templates Android-scan; do
             sips -Z 1150 -s format jpeg -s formatOptions 89 "screenshots/$shot.png" --out "launch/site/screens/$shot.jpg"
             git add -f "launch/site/screens/$shot.jpg"
-          done
-          for name in scan vault insert folder settings; do
-            if test -f "screenshots/Android-$name.png"; then
-              sips -Z 1150 -s format jpeg -s formatOptions 89 "screenshots/Android-$name.png" --out "launch/site/screens/Android-$name.jpg"
-              git add -f "launch/site/screens/Android-$name.jpg"
-            fi
           done
           git config user.name github-actions
           git config user.email github-actions[bot]@users.noreply.github.com
