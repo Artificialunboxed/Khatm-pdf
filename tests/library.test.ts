@@ -1,3 +1,4 @@
+import { checkpoint, resume } from "@/db/work";
 import { saveIndex } from "@/engines/documentTools";
 import { record } from "@/db/editor";
 import { randomUUID } from "expo-crypto";
@@ -162,4 +163,29 @@ test("OCR follows one document version and requests survive deletion without dan
       "SELECT status,document_id,returned_id FROM signature_requests",
     ),
   ).toEqual({ status: "completed", document_id: null, returned_id: null });
+});
+test("draft restored only for same document version and removed on deletion", () => {
+  docs.add({ ...pdf, id: "draft" });
+  const d = docs.get("draft")!;
+  checkpoint(db, d, [
+    {
+      kind: "text",
+      id: "txt",
+      color: "#333333",
+      text: "Sample",
+      fontSize: 12,
+      pageIndex: 0,
+      xRatio: 0,
+      yRatio: 0,
+      wRatio: 0.3,
+      hRatio: 0.15,
+    },
+  ]);
+  expect(resume(db, d)).toHaveLength(1);
+  db.runSync("UPDATE documents SET file_uri='new.pdf' WHERE id='draft'");
+  expect(resume(db, d)).toEqual([]);
+  docs.remove("draft");
+  expect(
+    db.getFirstSync("SELECT id FROM document_work WHERE id='draft'"),
+  ).toBeNull();
 });

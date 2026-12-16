@@ -18,6 +18,19 @@ public class VellumPdfModule: Module {
       guard scoped || src.pathComponents.contains("Inbox") || src.pathExtension.lowercased() == "pdf" else { throw CocoaError(.fileReadNoPermission) }
       try FileManager.default.copyItem(at: src, to: self.file(target))
     }
+    AsyncFunction("lines") { (uri: String) -> [[String: Any]] in
+      let request = VNRecognizeTextRequest()
+      request.recognitionLevel = .accurate
+      let handler = VNImageRequestHandler(url: try self.file(uri), options: [:])
+      try handler.perform([request])
+      var lines = [[String: Any]]()
+      for observation in request.results ?? [] {
+        guard let candidate = observation.topCandidates(1).first else { continue }
+        let b = observation.boundingBox
+        lines.append(["text": candidate.string, "xRatio": Double(b.minX), "yRatio": Double(1-b.maxY), "wRatio": Double(b.width), "hRatio": Double(b.height)])
+      }
+      return lines
+    }
     AsyncFunction("recognize") { (uri: String) -> String in
       let request = VNRecognizeTextRequest()
       request.recognitionLevel = .accurate

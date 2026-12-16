@@ -12,7 +12,11 @@ import {
   type NormalizedRect,
 } from "../utils/coordinates";
 
-export type Overlay = NormalizedRect & { id: string; color: string } & (
+export type Overlay = NormalizedRect & {
+  id: string;
+  color: string;
+  opacity?: number;
+} & (
     | { kind: "text"; text: string; fontSize: number; handwritten?: boolean }
     | { kind: "erase"; manual?: boolean }
     | { kind: "image"; png: string; stamp: boolean }
@@ -88,7 +92,11 @@ export async function flattenPdf(data: Uint8Array, edits: readonly Overlay[]) {
       const image = images.get(edit.id) ?? (await pdf.embedPng(edit.png));
       images.set(edit.id, image);
       const { rotation, ...bounds } = imagePlacement(edit, box, image);
-      page.drawImage(image, { ...bounds, rotate: degrees(rotation) });
+      page.drawImage(image, {
+        opacity: edit.opacity ?? 1,
+        ...bounds,
+        rotate: degrees(rotation),
+      });
     } else if (edit.kind === "erase") {
       // Cosmetic cover only. Existing content streams remain recoverable.
       page.drawRectangle({ ...common, width, height });

@@ -31,6 +31,22 @@ class VellumPdfModule : Module() {
       }
       Unit
     }
+    AsyncFunction("lines") { uri: String ->
+      val bitmap = requireNotNull(BitmapFactory.decodeFile(file(uri).absolutePath))
+      val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+      try {
+        val text = Tasks.await(reader.process(InputImage.fromBitmap(bitmap,0)))
+        val w = bitmap.width.toDouble()
+        val h = bitmap.height.toDouble()
+        text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
+          val box = line.boundingBox ?: return@mapNotNull null
+          mapOf<String, Any>("text" to line.text, "xRatio" to box.left/w, "yRatio" to box.top/h, "wRatio" to box.width()/w, "hRatio" to box.height()/h)
+        }
+      } finally {
+        reader.close()
+        bitmap.recycle()
+      }
+    }
     AsyncFunction("recognize") { uri: String ->
       val bitmap = requireNotNull(BitmapFactory.decodeFile(file(uri).absolutePath))
       val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)

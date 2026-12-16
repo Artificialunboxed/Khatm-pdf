@@ -1,6 +1,9 @@
 import { requireNativeModule } from "expo";
 export function nativePdf() {
   return requireNativeModule<{
+    lines: (
+      uri: string,
+    ) => Promise<Omit<import("./intelligence").Line, "pageIndex">[]>;
     recognize: (uri: string) => Promise<string>;
     receive: (uri: string, target: string) => Promise<void>;
     render: (

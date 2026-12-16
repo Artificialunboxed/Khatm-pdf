@@ -10,6 +10,8 @@ import type { Database } from "@/db/schema";
 export const fields = [
   "Name",
   "Company",
+  "Tax ID",
+  "Title",
   "Address",
   "Email",
   "Phone",
@@ -25,6 +27,8 @@ export function fieldKey(name: string) {
   for (const [key, pattern] of [
     ["Email", /^(e ?mail|email address)$/],
     ["Phone", /^(mobile|phone|telephone|tel)( number)?$/],
+    ["Tax ID", /^(tax id|gstin|vat number)$/],
+    ["Title", /^(job title|position)$/],
     ["Company", /^(company|organisation|organization|business)( name)?$/],
     ["Address", /^(street |mailing |business )?address( line one)?$/],
     ["Date", /^(today s |signing |signature )?date$/],

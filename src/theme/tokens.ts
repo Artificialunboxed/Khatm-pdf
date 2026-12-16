@@ -1,3 +1,4 @@
+import { Appearance } from "react-native";
 export const tokens = {
   colors: {
     bgCanvas: "#FAF9F6", // Warm archival paper
@@ -35,7 +36,23 @@ export const tokens = {
   },
 } as const;
 
-export const { colors, spacing: space, radius, typography: type } = tokens;
+export const { spacing: space, radius, typography: type } = tokens;
+export const dark = Appearance.getColorScheme() === "dark";
+export const colors: Record<keyof typeof tokens.colors, string> = dark
+  ? {
+      ...tokens.colors,
+      bgCanvas: "#141413",
+      bgSurface: "#222220",
+      bgSubtle: "#30302C",
+      border: "#43433D",
+      inkPrimary: "#FAF9F6",
+      inkSecondary: "#C0BEB5",
+      inkMuted: "#AAA89D",
+      accent: "#A1B9FF",
+      accentSoft: "#28375B",
+      danger: "#FF9999",
+    }
+  : tokens.colors;
 export const handwriting = {
   Allura: require("../../assets/fonts/Allura.ttf"),
   Sacramento: require("../../assets/fonts/Sacramento.ttf"),

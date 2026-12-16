@@ -7,7 +7,11 @@ import Folder from "../app/(tabs)/folder";
 import Vault from "../app/(tabs)/vault";
 import Settings from "../app/settings";
 
-const mockDb = { getAllSync: jest.fn((): unknown[] => []), runSync: jest.fn() };
+const mockDb = {
+  getFirstSync: jest.fn(() => null),
+  getAllSync: jest.fn((): unknown[] => []),
+  runSync: jest.fn(),
+};
 jest.mock("expo-sqlite", () => ({ useSQLiteContext: () => mockDb }));
 jest.mock("@/db/importPdf", () => ({ importPdf: jest.fn() }));
 

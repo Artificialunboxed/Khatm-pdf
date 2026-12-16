@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import {
   ActivityIndicator,
   Pressable,
@@ -48,7 +49,7 @@ export function Action({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={run}
@@ -100,7 +101,7 @@ export function Action({
                 : c.inkPrimary,
         }}
       >
-        {label}
+        {tr(label)}
       </Text>
     </Pressable>
   );

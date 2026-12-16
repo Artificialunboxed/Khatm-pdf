@@ -14,7 +14,11 @@ export function migrate(db: Database) {
     "PRAGMA user_version",
   )!.user_version;
   if (version > 2) throw new Error("Unsupported library version");
-  if (version === 2) return;
+  function tools() {
+    db.execSync(`CREATE TABLE IF NOT EXISTS document_work(id TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE,version TEXT,draft TEXT,opened INTEGER,collection TEXT,expiry TEXT,notification TEXT);
+ CREATE TRIGGER IF NOT EXISTS expire_work AFTER UPDATE OF file_uri ON documents WHEN OLD.file_uri<>NEW.file_uri BEGIN UPDATE document_work SET draft=NULL,version=NEW.file_uri WHERE id=NEW.id; END;`);
+  }
+  if (version === 2) return tools();
   try {
     if (version === 0)
       db.execSync(`
@@ -93,4 +97,5 @@ CREATE TABLE workspace_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     db.execSync("ROLLBACK");
     throw error;
   }
+  tools();
 }

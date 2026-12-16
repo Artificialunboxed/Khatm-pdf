@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { PropsWithChildren } from "react";
 import type { LucideIcon } from "lucide-react-native";
@@ -26,12 +27,12 @@ export function Page({
       {title && (
         <View style={styles.head}>
           <Text accessibilityRole="header" style={styles.title}>
-            {title}
+            {tr(title)}
           </Text>
           {offline && (
             <View style={styles.badge}>
               <View style={styles.dot} />
-              <Text style={styles.meta}>Offline</Text>
+              <Text style={styles.meta}>{tr("Offline")}</Text>
             </View>
           )}
         </View>
@@ -91,7 +92,7 @@ export function Empty({
         </View>
       </View>
       <Text style={[styles.title, { fontSize: 26, textAlign: "center" }]}>
-        {title}
+        {tr(title)}
       </Text>
       <Text style={[styles.body, { textAlign: "center" }]}>{children}</Text>
     </View>

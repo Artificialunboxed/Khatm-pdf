@@ -1,8 +1,16 @@
+import { tr } from "@/theme/locale";
+import { Voice } from "@/components/Voice";
+import { OneTap } from "@/components/OneTap";
+import { Thumbnail } from "@/components/Thumbnail";
+import { checkpoint, resume } from "@/db/work";
+import { compress } from "@/engines/raster";
+import * as Haptics from "expo-haptics";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import {
   ChevronLeft,
   ChevronRight,
   Undo2,
+  Redo2,
   Signature,
   Stamp,
   Type,
@@ -24,6 +32,7 @@ import {
   Pressable,
   StyleSheet,
   TextInput,
+  ScrollView,
   Modal,
   Alert,
   KeyboardAvoidingView,
@@ -78,7 +87,7 @@ function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -111,7 +120,7 @@ function Button({
             textAlign: "center",
           }}
         >
-          {label}
+          {tr(label)}
         </Text>
       )}
     </Pressable>
@@ -119,19 +128,36 @@ function Button({
 }
 
 export default function Editor() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, one } = useLocalSearchParams<{ id: string; one?: string }>();
   const navigation = useNavigation();
   const db = useSQLiteContext();
   const ai = useAppStore((v) => v.ai);
   const pro = useAppStore((v) => v.pro);
-  const [sheet, setSheet] = useState<"sign" | "stamp" | "review" | "fill">();
+  const [sheet, setSheet] = useState<
+    "sign" | "stamp" | "review" | "fill" | "one" | "pages" | undefined
+  >(one === "1" ? "one" : undefined);
   const [preset, setPreset] = useState<Preset>();
   const [doc, setDoc] = useState(() => library(db).get(id));
   const [pages, setPages] = useState<PageBox[]>([]);
   const [zoom, setZoom] = useState(1);
   const [index, setIndex] = useState(0);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
-  const [items, setItems] = useState<Overlay[]>([]);
+  const [items, setItems] = useState<Overlay[]>(() =>
+    doc ? resume(db, doc) : [],
+  );
+  const [future, redoStack] = useState<Overlay[][]>([]),
+    [original, compare] = useState(false),
+    [compact, compactShare] = useState(false);
+  const [storageError, warn] = useState(false);
+  useEffect(() => {
+    if (doc)
+      try {
+        checkpoint(db, doc, items);
+        warn(false);
+      } catch {
+        warn(true);
+      }
+  }, [doc, items, db]);
   const [history, setHistory] = useState<Overlay[][]>([]);
   const [selected, select] = useState<string>();
   const deselect = useCallback(() => select(undefined), []);
@@ -162,14 +188,31 @@ export default function Editor() {
   }, [uri]);
   usePreventRemove(busy || items.length > 0, ({ data }) => {
     if (!busy)
-      Alert.alert("Discard unsaved edits?", undefined, [
-        { text: "Keep editing", style: "cancel" },
-        {
-          text: "Discard",
-          style: "destructive",
-          onPress: () => navigation.dispatch(data.action),
-        },
-      ]);
+      Alert.alert(
+        "Leave the editor?",
+        storageError
+          ? "Draft storage failed. Save before leaving."
+          : "Your draft can be reopened from Quick View.",
+        [
+          { text: "Keep editing", style: "cancel" },
+          ...(!storageError
+            ? [
+                {
+                  text: "Keep draft",
+                  onPress: () => navigation.dispatch(data.action),
+                },
+              ]
+            : []),
+          {
+            text: "Discard",
+            style: "destructive",
+            onPress: () => {
+              if (doc) checkpoint(db, doc, []);
+              navigation.dispatch(data.action);
+            },
+          },
+        ],
+      );
   });
   const active = items.find((i) => i.id === selected);
   const page = pages[index] ? displaySize(pages[index]) : null;
@@ -205,6 +248,8 @@ export default function Editor() {
       }
       const exists = items.some((i) => i.id === item.id);
       record(db, doc, action, item);
+      redoStack([]);
+      void Haptics.selectionAsync().catch(() => {});
       setHistory([...history, items]);
       setItems(
         remove
@@ -231,20 +276,21 @@ export default function Editor() {
       hRatio: 0.1,
     };
     if (kind === "erase")
-      change("TEXT_REMOVE", { ...rect, kind, color: c.bgSurface });
+      change("TEXT_REMOVE", { ...rect, kind, color: "#FFFFFF" });
     else
       change("TEXT_ADD", {
         ...rect,
         kind,
         text: value,
         fontSize: 24,
-        color: c.inkPrimary,
+        color: "#171715",
       });
   }
   function undo() {
     if (!doc || !history.length) return;
     try {
       record(db, doc, "UNDO");
+      redoStack([...future, items]);
       setItems(history[history.length - 1]);
       setHistory(history.slice(0, -1));
       select(undefined);
@@ -262,13 +308,26 @@ export default function Editor() {
         setReady(false);
         setDoc(saved);
         setHistory([]);
+        redoStack([]);
         setItems([]);
         select(undefined);
       }
       if (share) {
         sharing = true;
         if (!(await isAvailableAsync())) throw Error();
-        await shareAsync(new File(Paths.document, saved.file_uri).uri, {
+        let target = new File(Paths.document, saved.file_uri);
+        if (compact) {
+          const data = await compress(saved, "Balanced", () => {});
+          if (data.length < target.size) {
+            target = new File(
+              Paths.cache,
+              "Khatm-export-" + randomUUID() + ".pdf",
+            );
+            target.create();
+            target.write(data);
+          }
+        }
+        await shareAsync(target.uri, {
           mimeType: "application/pdf",
           UTI: "com.adobe.pdf",
         });
@@ -317,11 +376,97 @@ export default function Editor() {
           disabled={busy || !history.length}
         />
         <Button
+          label="Redo"
+          icon={Redo2}
+          disabled={!future.length || busy}
+          onPress={() => {
+            if (!doc || !future.length) return;
+            record(db, doc, "REDO");
+            setHistory([...history, items]);
+            setItems(future[future.length - 1]);
+            redoStack(future.slice(0, -1));
+            select(undefined);
+          }}
+        />
+        <Button
           primary
           label="Save & Share"
           onPress={() => save(true)}
           disabled={!ready || busy}
         />
+      </View>
+      {storageError && (
+        <Text style={styles.note}>Draft unavailable. Save before leaving.</Text>
+      )}
+      <View style={{ maxHeight: 50, backgroundColor: c.bgSurface }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingHorizontal: 8,
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
+          <Button
+            label="Khatm"
+            primary
+            disabled={!ready || busy}
+            onPress={() => setSheet("one")}
+          />
+          <Voice
+            onCommand={(text) => {
+              if (!ready || busy) return;
+              if (text.includes("last")) go(pages.length - 1);
+              else if (text.includes("first")) go(0);
+              if (
+                text.includes("khatm") ||
+                text.includes("every") ||
+                (text.includes("sign") && text.includes("stamp"))
+              )
+                setSheet("one");
+              else if (text.includes("sign")) setSheet("sign");
+              else if (text.includes("stamp")) setSheet("stamp");
+              else if (text.includes("date"))
+                add("text", new Date().toISOString().slice(0, 10));
+              else if (text.includes("undo")) undo();
+              else if (!/first|last/.test(text))
+                Alert.alert(
+                  "Try a command",
+                  "Say sign, stamp, date, undo, first page or last page.",
+                );
+            }}
+          />
+          <Button
+            label="Pages"
+            disabled={!ready}
+            onPress={() => setSheet("pages")}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPressIn={() => compare(true)}
+            onPressOut={() => compare(false)}
+            style={{ padding: 12 }}
+          >
+            <Text style={{ color: c.accent }}>Hold for original</Text>
+          </Pressable>
+          <Button
+            label="Date"
+            disabled={!ready}
+            onPress={() => add("text", new Date().toISOString().slice(0, 10))}
+          />
+          <Button
+            label="Time"
+            disabled={!ready}
+            onPress={() => add("text", new Date().toTimeString().slice(0, 5))}
+          />
+          {compact && (
+            <Button
+              label="Compact share ✓"
+              onPress={() => compactShare(false)}
+            />
+          )}
+        </ScrollView>
       </View>
       {ai && (
         <Button
@@ -367,24 +512,25 @@ export default function Editor() {
               />
             </View>
 
-            {items
-              .filter((item) => item.pageIndex === index)
-              .map((item) => (
-                <EditBlock
-                  zoom={zoom}
-                  key={item.id}
-                  item={item}
-                  page={page}
-                  view={view}
-                  selected={selected === item.id}
-                  select={() => select(item.id)}
-                  edit={() => {
-                    if (item.kind === "text") setDraft(item);
-                  }}
-                  remove={() => change("DELETE_BLOCK", item, true)}
-                  commit={(next, action) => change(action, next)}
-                />
-              ))}
+            {!original &&
+              items
+                .filter((item) => item.pageIndex === index)
+                .map((item) => (
+                  <EditBlock
+                    zoom={zoom}
+                    key={item.id}
+                    item={item}
+                    page={page}
+                    view={view}
+                    selected={selected === item.id}
+                    select={() => select(item.id)}
+                    edit={() => {
+                      if (item.kind === "text") setDraft(item);
+                    }}
+                    remove={() => change("DELETE_BLOCK", item, true)}
+                    commit={(next, action) => change(action, next)}
+                  />
+                ))}
           </PageZoom>
         ) : (
           <Text>Opening PDF…</Text>
@@ -407,6 +553,66 @@ export default function Editor() {
         </View>
       </View>
       <View pointerEvents={busy ? "none" : "auto"}>
+        {active && active.kind !== "erase" && (
+          <View
+            style={{
+              position: "absolute",
+              top: 6,
+              alignSelf: "center",
+              borderRadius: 16,
+              backgroundColor: c.bgSurface,
+              elevation: 4,
+              shadowOpacity: 0.13,
+              shadowRadius: 12,
+              maxWidth: "98%",
+            }}
+          >
+            <ScrollView horizontal>
+              <Button
+                label="Duplicate"
+                onPress={() =>
+                  change("DUPLICATE", {
+                    ...active,
+                    id: randomUUID(),
+                    yRatio:
+                      active.yRatio > 0.55
+                        ? Math.max(0, active.yRatio - 0.08)
+                        : Math.min(1 - active.hRatio, active.yRatio + 0.08),
+                  })
+                }
+              />
+              {active.kind === "image" && (
+                <>
+                  <Button
+                    label="Rotate"
+                    onPress={() =>
+                      change("ROTATE", {
+                        ...active,
+                        rotationDeg: ((active.rotationDeg ?? 0) + 15) % 360,
+                      })
+                    }
+                  />
+                  <Button
+                    label={
+                      "Ink " + Math.round((active.opacity ?? 1) * 100) + "%"
+                    }
+                    onPress={() =>
+                      change("OPACITY", {
+                        ...active,
+                        opacity:
+                          (active.opacity ?? 1) <= 0.4
+                            ? 1
+                            : Math.round(((active.opacity ?? 1) - 0.2) * 10) /
+                              10,
+                      })
+                    }
+                  />
+                </>
+              )}
+              <Button label="3×" onPress={() => setZoom(zoom === 3 ? 1 : 3)} />
+            </ScrollView>
+          </View>
+        )}
         {active?.kind === "erase" && (
           <Text style={styles.note}>
             Visual cover only. Underlying text remains recoverable.
@@ -414,7 +620,7 @@ export default function Editor() {
         )}
         {active?.kind === "erase" && (
           <View style={styles.bar}>
-            {[c.bgSurface, c.bgCanvas].map((color, i) => (
+            {["#FFFFFF", "#FAF9F6"].map((color, i) => (
               <Button
                 key={color}
                 label={i ? "Warm paper" : "White"}
@@ -533,7 +739,39 @@ export default function Editor() {
           <SafeAreaView style={styles.root}>
             <Button label="Close" onPress={() => setSheet(undefined)} />
             <Page>
-              {sheet === "fill" ? (
+              {sheet === "one" ? (
+                <OneTap
+                  doc={doc}
+                  commit={(edits, small) => {
+                    for (const item of edits) record(db, doc, "ONE_TAP", item);
+                    setHistory([...history, items]);
+                    redoStack([]);
+                    setItems([...items, ...edits]);
+                    compactShare(small);
+                    setSheet(undefined);
+                    if (edits[0].pageIndex !== index) go(edits[0].pageIndex);
+                    select(edits[0].id);
+                  }}
+                />
+              ) : sheet === "pages" ? (
+                <View
+                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}
+                >
+                  {pages.map((_, i) => (
+                    <Pressable
+                      key={i}
+                      accessibilityLabel={"Page " + (i + 1)}
+                      onPress={() => {
+                        setSheet(undefined);
+                        if (index !== i) go(i);
+                      }}
+                    >
+                      <Thumbnail doc={doc} index={i} width={100} />
+                      <Text style={paperStyles.meta}>Page {i + 1}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : sheet === "fill" ? (
                 <ProfilePanel
                   insert={(value) => {
                     setSheet(undefined);

@@ -1,3 +1,5 @@
+import { detect } from "@/engines/vision";
+import { box, sensitive } from "@/engines/intelligence";
 import { useEffect, useRef, useState } from "react";
 import { Image, Text, View, useWindowDimensions } from "react-native";
 import { File, Paths } from "expo-file-system";
@@ -76,7 +78,7 @@ export default function Redact() {
         every edge before export.
       </Text>
       {image && view ? (
-        <View style={{ ...view, alignSelf: "center" }}>
+        <View style={{ ...view, alignSelf: "center", direction: "ltr" }}>
           <Image source={{ uri: image }} resizeMode="stretch" style={view} />
           {blocks
             .filter((b) => b.pageIndex === index)
@@ -142,6 +144,28 @@ export default function Redact() {
           }}
         />
         <Action label="Done" onPress={() => select("")} />
+        <Action
+          label="Suggest sensitive lines"
+          disabled={!image}
+          onPress={async () => {
+            const matches = (await detect(doc, index)).filter((l) =>
+              sensitive.test(l.text),
+            );
+            if (!matches.length)
+              throw Error("No obvious identifiers found. Check manually.");
+            change((old) => [
+              ...old,
+              ...matches.map((l) => ({
+                ...box(l),
+                id: randomUUID(),
+                kind: "erase" as const,
+                manual: true,
+                color: "#000000",
+              })),
+            ]);
+            select("");
+          }}
+        />
       </Row>
       <Text style={styles.meta}>
         The copy permanently replaces marked pixels and converts all pages to

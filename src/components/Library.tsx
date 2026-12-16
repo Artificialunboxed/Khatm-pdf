@@ -1,3 +1,5 @@
+import { tr } from "@/theme/locale";
+import { Thumbnail } from "./Thumbnail";
 import { Action, Row, Field } from "./Controls";
 import { useAppStore } from "@/store/useAppStore";
 import { local, persist, shareFiles } from "@/db/files";
@@ -7,6 +9,7 @@ import {
   Pressable,
   Text,
   TextInput,
+  ScrollView,
   View,
   StyleSheet,
 } from "react-native";
@@ -15,7 +18,6 @@ import { useSQLiteContext } from "expo-sqlite";
 import {
   Bookmark,
   Camera,
-  FileText,
   FolderOpen,
   Plus,
   PenLine,
@@ -32,7 +34,23 @@ import { Empty, Page, styles } from "./Paper";
 
 export default function Library({ quick = false }: { quick?: boolean }) {
   const db = useSQLiteContext();
-  const docs = useAppStore((v) => v.docs).filter((d) => !quick || d.is_pinned);
+  const all = useAppStore((v) => v.docs);
+  const docs = all.filter((d) => !quick || d.is_pinned);
+  const work = db.getAllSync<{
+    id: string;
+    editing: number;
+    collection: string;
+    expiry: string;
+    opened: number;
+  }>(
+    "SELECT id,opened,collection,expiry,draft IS NOT NULL AS editing FROM document_work ORDER BY editing DESC,opened DESC",
+  );
+  const recent = work
+    .filter((r) => r.opened)
+    .map((w) => all.find((d) => d.id === w.id))
+    .filter((d): d is Document => !!d)
+    .slice(0, 8);
+  const [collection, group] = useState("");
   const pro = useAppStore((v) => v.pro);
   const [menu, setMenu] = useState("");
   const [rename, setRename] = useState<string>();
@@ -107,6 +125,11 @@ export default function Library({ quick = false }: { quick?: boolean }) {
   const shown = docs
     .filter(
       (d) =>
+        !collection ||
+        work.find((w) => w.id === d.id)?.collection === collection,
+    )
+    .filter(
+      (d) =>
         quick ||
         filter === "All" ||
         (filter === "Signed" && d.is_signed) ||
@@ -121,7 +144,9 @@ export default function Library({ quick = false }: { quick?: boolean }) {
   if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
   return (
     <Page title={quick ? "Quick View" : "Folder"} offline>
-      {quick && <Text style={styles.body}>Sign it. Stamp it. Done.</Text>}
+      {quick && (
+        <Text style={styles.body}>{tr("Sign it. Stamp it. Done.")}</Text>
+      )}
       <Action
         primary
         icon={Camera}
@@ -134,6 +159,44 @@ export default function Library({ quick = false }: { quick?: boolean }) {
           label="Business templates"
           onPress={() => router.push("/templates")}
         />
+      )}
+      {quick && !!recent.length && (
+        <>
+          <Text style={styles.heading}>{tr("Continue working")}</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 14 }}
+          >
+            {recent.map((d) => (
+              <Pressable
+                key={d.id}
+                onPress={() => open(d)}
+                style={{ width: 112, gap: 6 }}
+              >
+                <Thumbnail doc={d} width={106} />
+                <Text numberOfLines={2} style={styles.meta}>
+                  {work.find((w) => w.id === d.id)?.editing ? "Draft · " : ""}
+                  {d.title}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      )}
+      {!quick && (
+        <Row>
+          {Array.from(
+            new Set(work.map((w) => w.collection).filter(Boolean)),
+          ).map((name) => (
+            <Action
+              key={name}
+              quiet={collection !== name}
+              label={name}
+              onPress={() => group(name === collection ? "" : name)}
+            />
+          ))}
+        </Row>
       )}
       {!docs.length &&
         (quick ? (
@@ -246,10 +309,11 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                   href={{ pathname: "/editor/[id]", params: { id: doc.id } }}
                   asChild
                 >
-                  <Pressable style={ui.file}>
-                    <View style={ui.fileIcon}>
-                      <FileText size={23} strokeWidth={1.6} color={c.accent} />
-                    </View>
+                  <Pressable
+                    style={ui.file}
+                    onLongPress={() => setMenu(doc.id)}
+                  >
+                    <Thumbnail doc={doc} />
                     <View style={{ flex: 1, gap: 4 }}>
                       <Text
                         numberOfLines={2}
@@ -262,6 +326,15 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                         {doc.title}
                       </Text>
                       <Text style={styles.meta}>
+                        {work.find((w) => w.id === doc.id)?.collection
+                          ? work.find((w) => w.id === doc.id)?.collection +
+                            " · "
+                          : ""}
+                        {work.find((w) => w.id === doc.id)?.expiry
+                          ? "Due " +
+                            work.find((w) => w.id === doc.id)?.expiry +
+                            " · "
+                          : ""}
                         {doc.page_count === 1
                           ? "1 page"
                           : doc.page_count + " pages"}{" "}

@@ -1,3 +1,4 @@
+import { GlassIcon } from "./Launch";
 import { useState } from "react";
 import { Modal, Text, View } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -11,12 +12,12 @@ import { Action } from "./Controls";
 const slides = [
   [
     ScanLine,
-    "Turn paper into a PDF.",
+    "Sign it. Stamp it. Done.",
     "Scan a receipt or import a document. Recognize text offline to find it again in Folder.",
   ],
   [
     Signature,
-    "Sign it. Stamp it. Done.",
+    "Your signature, ready.",
     "Save your signature and company stamp in Insert. Tap once to move a mark, then drag its corner to resize.",
   ],
   [
@@ -57,18 +58,22 @@ export function Welcome() {
               paddingVertical: 36,
             }}
           >
-            <View
-              style={{
-                backgroundColor: c.accentSoft,
-                borderRadius: 48,
-                width: 96,
-                height: 96,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Icon color={c.accent} size={46} strokeWidth={1.4} />
-            </View>
+            {index === 0 ? (
+              <GlassIcon />
+            ) : (
+              <View
+                style={{
+                  backgroundColor: c.accentSoft,
+                  borderRadius: 48,
+                  width: 96,
+                  height: 96,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icon color={c.accent} size={46} strokeWidth={1.4} />
+              </View>
+            )}
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.body}>{body}</Text>
           </View>

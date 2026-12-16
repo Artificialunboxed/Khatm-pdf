@@ -95,7 +95,7 @@ export function PageZoom({
     );
   }, [width, height, vw, vh, deselect, setZoom, x, y, scale]);
   return (
-    <Animated.View style={[view, animated]}>
+    <Animated.View style={[view, animated, { direction: "ltr" }]}>
       <GestureDetector gesture={gesture}>
         <Animated.View collapsable={false} style={StyleSheet.absoluteFill} />
       </GestureDetector>

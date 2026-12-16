@@ -35,3 +35,12 @@ for (const lang of ["hin", "ara", "spa"]) {
 }
 config.resolver.assetExts.push("bin");
 module.exports = config;
+const worker = require("esbuild").buildSync({
+  entryPoints: [path.join(__dirname, "scripts/worker/protect.mjs")],
+  bundle: true,
+  platform: "browser",
+  target: "es2022",
+  minify: true,
+  write: false,
+});
+asset("protect", Buffer.from(worker.outputFiles[0].contents));

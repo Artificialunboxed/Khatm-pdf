@@ -103,6 +103,12 @@ export default function Settings() {
       </View>
       <View style={styles.card}>
         <Text style={styles.heading}>Team workspace</Text>
+        {process.env.EXPO_PUBLIC_TEAM_URL && (
+          <Action
+            label="Open shared folder"
+            onPress={() => router.push("/workspace")}
+          />
+        )}
         <Text style={styles.body}>
           The first sign-in creates a seat on this device. Accounts stay local
           and domains are unverified.

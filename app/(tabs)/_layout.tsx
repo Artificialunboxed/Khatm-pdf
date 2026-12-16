@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { Brand } from "@/components/Brand";
 import { Tabs, Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -50,7 +51,7 @@ function Mode() {
 function tab(title: string, Icon: LucideIcon) {
   const vault = title === "Vault";
   return {
-    title,
+    title: tr(title),
     tabBarIcon: ({ color, size }: { color: string; size: number }) => (
       <Icon color={color} size={size} strokeWidth={1.7} />
     ),

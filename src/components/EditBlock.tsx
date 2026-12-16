@@ -41,10 +41,17 @@ export function EditBlock(props: Props) {
       [false, true].map((resize) => {
         function moved(dx: number, dy: number) {
           const { item, view, zoom } = latest.current;
-          return {
+          const next = {
             ...item,
             ...transform(item, view, dx / zoom, dy / zoom, resize),
           };
+          if (!resize && item.kind !== "erase") {
+            if (Math.abs(next.xRatio + next.wRatio / 2 - 0.5) < 0.009)
+              next.xRatio = 0.5 - next.wRatio / 2;
+            if (Math.abs(next.yRatio + next.hRatio / 2 - 0.5) < 0.009)
+              next.yRatio = 0.5 - next.hRatio / 2;
+          }
+          return next;
         }
         return PanResponder.create({
           onStartShouldSetPanResponder: () => true,
@@ -83,6 +90,36 @@ export function EditBlock(props: Props) {
         height: box.height + 24,
       }}
     >
+      {preview &&
+        item.kind !== "erase" &&
+        Math.abs(preview.xRatio + preview.wRatio / 2 - 0.5) < 0.0001 && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: "50%",
+              width: 1,
+              top: -100,
+              bottom: -100,
+              backgroundColor: c.accent,
+            }}
+          />
+        )}
+      {preview &&
+        item.kind !== "erase" &&
+        Math.abs(preview.yRatio + preview.hRatio / 2 - 0.5) < 0.0001 && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: "50%",
+              height: 1,
+              left: -100,
+              right: -100,
+              backgroundColor: c.accent,
+            }}
+          />
+        )}
       <View
         {...drag}
         accessibilityLabel={
@@ -108,6 +145,7 @@ export function EditBlock(props: Props) {
             style={{
               width: "100%",
               height: "100%",
+              opacity: item.opacity ?? 1,
               transform: [{ rotate: (item.rotationDeg ?? 0) + "deg" }],
             }}
             source={{ uri: "data:image/png;base64," + item.png }}

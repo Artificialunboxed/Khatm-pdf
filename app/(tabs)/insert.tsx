@@ -1,3 +1,4 @@
+import { SealStudio } from "@/components/SealStudio";
 import { Layers, ChevronRight } from "lucide-react-native";
 import { useState, useRef, useCallback } from "react";
 import { View, Text, Image, Pressable, Alert } from "react-native";
@@ -17,8 +18,8 @@ import { records, type Stamp } from "@/db/queries";
 import { useAppStore } from "@/store/useAppStore";
 import { renderInk, type Preset } from "@/engines/inkRealism";
 const inks = {
-  Charcoal: c.inkPrimary,
-  "Royal Blue": c.accent,
+  Charcoal: "#171715",
+  "Royal Blue": "#1e40af",
   "Ballpoint Ink": "#1C3578",
 };
 export default function Insert() {
@@ -28,8 +29,13 @@ export default function Insert() {
     nameView = useRef<View>(null);
   const [path, setPath] = useState(""),
     [drawing, setDrawing] = useState(false);
+  const [pen, stylePen] = useState("Fountain"),
+    [strokes, setStrokes] = useState<
+      { d: string; width: number; start: number }[]
+    >([]),
+    [fav, favorite] = useState("");
   const last = useRef([0, 0]);
-  const [color, setColor] = useState<string>(c.inkPrimary);
+  const [color, setColor] = useState<string>("#171715");
   const [name, setName] = useState(""),
     [font, setFont] = useState("Allura");
   const [preset, setPreset] = useState<Preset>("Natural Press");
@@ -37,6 +43,7 @@ export default function Insert() {
     [preview, setPreview] = useState("");
   const assets = useAppStore((v) => v.assets);
   const refresh = useCallback(() => {
+    favorite(records(db).setting("favoriteInk") || "");
     useAppStore.setState({ assets: records(db).assets() });
   }, [db]);
   useFocusEffect(refresh);
@@ -147,6 +154,16 @@ export default function Insert() {
             <Text style={styles.body}>No saved signatures</Text>
           )}
           <Row>
+            {["Fountain", "Ballpoint", "Gel"].map((v) => (
+              <Action
+                key={v}
+                label={v}
+                primary={pen === v}
+                onPress={() => stylePen(v)}
+              />
+            ))}
+          </Row>
+          <Row>
             {Object.entries(inks).map(([label, ink]) => (
               <Pressable
                 key={label}
@@ -178,9 +195,31 @@ export default function Insert() {
               last.current = [x, y];
               setPath((s) => s + " M " + x + " " + y);
             }}
-            onResponderMove={({
-              nativeEvent: { locationX: x, locationY: y },
-            }) => {
+            onResponderMove={({ nativeEvent }) => {
+              const { locationX: x, locationY: y, force } = nativeEvent;
+              const pressure = force && force > 0 ? Math.min(1, force) : 0.5;
+              const width =
+                pen === "Fountain"
+                  ? 1.3 + pressure * 4
+                  : pen === "Gel"
+                    ? 2.6 + pressure
+                    : 1.5;
+              setStrokes((old) => [
+                ...old,
+                {
+                  d:
+                    "M " +
+                    last.current[0] +
+                    " " +
+                    last.current[1] +
+                    " L " +
+                    x +
+                    " " +
+                    y,
+                  width,
+                  start: path.lastIndexOf(" M "),
+                },
+              ]);
               const [a, b] = last.current;
               last.current = [x, y];
               setPath(
@@ -217,13 +256,16 @@ export default function Insert() {
               )}
             </View>
             <Svg ref={svg} pointerEvents="none" width="100%" height="100%">
-              <Path
-                d={path}
-                stroke={color}
-                strokeWidth={3}
-                strokeLinecap="round"
-                fill="none"
-              />
+              {strokes.map((stroke, i) => (
+                <Path
+                  key={i}
+                  d={stroke.d}
+                  stroke={color}
+                  strokeWidth={stroke.width}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              ))}
             </Svg>
           </View>
           <Row>
@@ -231,15 +273,23 @@ export default function Insert() {
               quiet
               label="Undo stroke"
               disabled={!path}
-              onPress={() =>
-                setPath((value) => value.slice(0, value.lastIndexOf(" M ")))
-              }
+              onPress={() => {
+                setStrokes((old) =>
+                  old.filter(
+                    (stroke) => stroke.start < path.lastIndexOf(" M "),
+                  ),
+                );
+                setPath((value) => value.slice(0, value.lastIndexOf(" M ")));
+              }}
             />
             <Action
               quiet
               disabled={!path}
               label="Clear"
-              onPress={() => setPath("")}
+              onPress={() => {
+                setPath("");
+                setStrokes([]);
+              }}
             />
             <Action
               primary
@@ -257,6 +307,7 @@ export default function Insert() {
                   toByteArray(png),
                 );
                 setPath("");
+                setStrokes([]);
               }}
             />
           </Row>
@@ -322,6 +373,9 @@ export default function Insert() {
             Choose a photo of your stamp on white paper. The white background
             will be removed when you apply it.
           </Text>
+          <SealStudio
+            save={(label, bytes) => store("company_stamp", label, bytes)}
+          />
           <Action label="Upload stamp" onPress={upload} />
           {photo && (
             <>
@@ -349,34 +403,44 @@ export default function Insert() {
       {!!assets.length && (
         <Text style={styles.label}>SAVED INK · {assets.length}</Text>
       )}
-      {assets.map((a) => (
-        <View key={a.id} style={styles.card}>
-          <Image
-            source={{ uri: new File(Paths.document, a.image_uri).uri }}
-            resizeMode="contain"
-            style={{ height: 72 }}
-          />
-          <Text>{a.label}</Text>
-          <Action
-            danger
-            label="Delete"
-            onPress={() =>
-              Alert.alert("Delete saved ink?", a.label, [
-                { text: "Cancel" },
-                {
-                  text: "Delete",
-                  style: "destructive",
-                  onPress: () => {
-                    records(db).removeAsset(a.id);
-                    new File(Paths.document, a.image_uri).delete();
-                    refresh();
+      {[...assets]
+        .sort((a, b) => Number(b.id === fav) - Number(a.id === fav))
+        .map((a) => (
+          <View key={a.id} style={styles.card}>
+            <Image
+              source={{ uri: new File(Paths.document, a.image_uri).uri }}
+              resizeMode="contain"
+              style={{ height: 72 }}
+            />
+            <Text style={styles.body}>{a.label}</Text>
+            <Action
+              quiet
+              label={fav === a.id ? "★ Favorite" : "☆ Make favorite"}
+              onPress={() => {
+                records(db).set("favoriteInk", fav === a.id ? "" : a.id);
+                favorite(fav === a.id ? "" : a.id);
+              }}
+            />
+            <Action
+              danger
+              label="Delete"
+              onPress={() =>
+                Alert.alert("Delete saved ink?", a.label, [
+                  { text: "Cancel" },
+                  {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: () => {
+                      records(db).removeAsset(a.id);
+                      new File(Paths.document, a.image_uri).delete();
+                      refresh();
+                    },
                   },
-                },
-              ])
-            }
-          />
-        </View>
-      ))}
+                ])
+              }
+            />
+          </View>
+        ))}
     </Page>
   );
 }

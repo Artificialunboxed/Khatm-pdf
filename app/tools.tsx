@@ -1,3 +1,4 @@
+import { DocumentDesk } from "@/components/DocumentDesk";
 import {
   languages,
   useReader,
@@ -65,6 +66,14 @@ export default function Tools() {
   return (
     <Page title={doc.title} offline>
       {worker}
+      <Action
+        primary
+        label="Khatm One-Tap"
+        onPress={() =>
+          router.push({ pathname: "/editor/[id]", params: { id, one: "1" } })
+        }
+      />
+      <DocumentDesk doc={doc} save={save} />
       <Text style={styles.meta}>
         {doc.page_count} pages · {size(src.size)} · Originals stay intact
       </Text>

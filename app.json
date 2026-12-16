@@ -2,9 +2,12 @@
   "expo": {
     "name": "Khatm PDF",
     "slug": "khatm-pdf",
-    "scheme": ["khatmpdf", "vellum"],
+    "scheme": [
+      "khatmpdf",
+      "vellum"
+    ],
     "version": "1.0.0",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "experiments": {
       "typedRoutes": true
     },
@@ -17,7 +20,9 @@
             "CFBundleTypeName": "PDF",
             "CFBundleTypeRole": "Viewer",
             "LSHandlerRank": "Alternate",
-            "LSItemContentTypes": ["com.adobe.pdf"]
+            "LSItemContentTypes": [
+              "com.adobe.pdf"
+            ]
           }
         ],
         "ITSAppUsesNonExemptEncryption": true,
@@ -25,7 +30,11 @@
         "NSCameraUsageDescription": "Capture a document with your camera.",
         "NSPhotoLibraryUsageDescription": "Choose images for your documents.",
         "LSSupportsOpeningDocumentsInPlace": true,
-        "UIFileSharingEnabled": true
+        "UIFileSharingEnabled": true,
+        "CFBundleLocalizations": [
+          "en",
+          "ar"
+        ]
       }
     },
     "android": {
@@ -34,7 +43,9 @@
       "intentFilters": [
         {
           "action": "VIEW",
-          "category": ["DEFAULT"],
+          "category": [
+            "DEFAULT"
+          ],
           "data": [
             {
               "scheme": "content",
@@ -47,7 +58,12 @@
           ]
         }
       ],
-      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT", "CAMERA"]
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "CAMERA"
+      ],
+      "predictiveBackGestureEnabled": true
     },
     "plugins": [
       "expo-router",
@@ -66,7 +82,7 @@
         {
           "photosPermission": "Choose images for your documents.",
           "cameraPermission": "Capture a document with your camera.",
-          "microphonePermission": false
+          "microphonePermission": "Speak an editing command when you tap Voice."
         }
       ],
       "expo-asset",
@@ -78,8 +94,43 @@
           }
         }
       ],
-      "expo-mail-composer"
+      "expo-mail-composer",
+      "expo-notifications",
+      "expo-quick-actions",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Speak an editing command when you tap Voice.",
+          "speechRecognitionPermission": "Recognize spoken editing commands on this device."
+        }
+      ],
+      "./plugins/quick",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "activationRule": {
+              "supportsFileWithMaxCount": 20
+            }
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "application/pdf"
+            ],
+            "multipleShareMimeTypes": [
+              "application/pdf"
+            ]
+          }
+        }
+      ],
+      "@bacons/apple-targets",
+      "./plugins/apple"
     ],
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "extra": {
+      "supportsRTL": true
+    }
   }
 }
