@@ -31,7 +31,7 @@ def verify(screen, label):
             continue
         if any(label in text for text in labels):
             print('Verified', screen)
-            return
+            return labels
     raise RuntimeError(f'{screen}: {list(labels)[:12]}')
 
 def start():
@@ -39,7 +39,18 @@ def start():
     print('::notice::'+output.decode().replace('\n',' '))
 start()
 sleep(12)
-verify('home','scan document')
-for route, text in [('scan','start scanner'),('insert','signature'),('folder','folder'),('vault','locked'),('settings','ai mode')]:
-    adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///'+route,app)
-    verify(route,text)
+labels = verify('home','scan document')
+def tap(title):
+    matches=[bounds for name,bounds in labels.items() if name == title or name.startswith(title+',')]
+    if not matches:
+        raise RuntimeError(f'Missing {title}: {list(labels)[-16:]}')
+    x,y,r,b = map(int,re.findall(r'\d+',matches[-1]))
+    adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+
+tap('scan document')
+verify('scan','start scanner')
+adb('shell','input','keyevent','4')
+labels=verify('home','scan document')
+for route, text in [('insert','draw'),('folder','your folder is empty'),('vault','vault is locked'),('settings','edit history')]:
+    tap(route)
+    labels=verify(route,text)
