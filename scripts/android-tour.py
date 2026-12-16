@@ -21,6 +21,10 @@ def verify(screen, label):
             for key in ('text','content-desc'):
                 if value := node.get(key):
                     labels[value.lower()] = node.get('bounds')
+        if "pixel launcher isn't responding" in labels and "wait" in labels:
+            x,y,r,b = map(int,re.findall(r'\d+',labels['wait']))
+            adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+            continue
         Path(f'screens/{screen}.png').write_bytes(adb('exec-out','screencap','-p'))
         if 'khatm pdf' in labels and 'gmail' in labels and screen == 'home' and _ == 0:
             start()
