@@ -32,21 +32,32 @@ jobs:
           image='system-images;android-35;google_apis;x86_64'
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           sdkmanager "emulator" "$image" >/dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          adb start-server
           echo no | avdmanager create avd -n test -k "$image" --device pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >/tmp/emulator.log 2>&1 &
-          timeout 240 adb wait-for-device
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics -memory 3072 -cores 2 >/tmp/emulator.log 2>&1 &
+          emulator_pid=$!
+          for i in {1..45}; do
+            kill -0 "$emulator_pid" || exit 1
+            if adb devices | grep -q 'emulator.*device$'; then break; fi
+            sleep 2
+          done
+          timeout 10 adb wait-for-device
           for i in {1..90}; do
             if adb shell getprop sys.boot_completed | grep -q '1'; then break; fi
             sleep 3
           done
           adb shell input keyevent 82
           adb shell getprop ro.product.cpu.abilist
-          adb install KhatmPDF-android.apk
-          python3 scripts/android-tour.py
+          adb install KhatmPDF-android.apk 2>&1 | tee /tmp/install.log
+          python3 scripts/android-tour.py 2>&1 | tee /tmp/screens.log
       - if: failure()
         run: |
-          tail /tmp/emulator.log || true
-          adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -25
+          for log in /tmp/emulator.log /tmp/install.log /tmp/screens.log; do
+            if test -f "$log"; then tail -10 "$log" | cut -c1-280 | sed 's/^/::error::/'; fi
+          done
+          timeout 10 adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -25
       - uses: actions/upload-artifact@v6
         if: always()
         with:
