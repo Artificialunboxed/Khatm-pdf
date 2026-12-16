@@ -51,6 +51,7 @@ jobs:
           done
           adb shell input keyevent 82
           adb shell getprop ro.product.cpu.abilist
+          adb logcat -c
           adb install KhatmPDF-android.apk 2>&1 | tee /tmp/install.log
           python3 scripts/android-tour.py 2>&1 | tee /tmp/screens.log
       - if: failure()
@@ -58,7 +59,8 @@ jobs:
           for log in /tmp/emulator.log /tmp/install.log /tmp/screens.log; do
             if test -f "$log"; then tail -10 "$log" | cut -c1-280 | sed 's/^/::error::/'; fi
           done
-          timeout 10 adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -25
+          timeout 15 adb logcat -d -b crash | head -25 | cut -c1-280 | sed 's/^/::error::/'
+          timeout 15 adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | head -15 | cut -c1-280 | sed 's/^/::error::/'
       - uses: actions/upload-artifact@v6
         if: always()
         with:
