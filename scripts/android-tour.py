@@ -12,7 +12,7 @@ def adb(*args):
     return check_output(['adb', *args], timeout=60)
 
 def verify(screen, label):
-    for _ in range(8):
+    for _ in range(12):
         sleep(3)
         adb('shell','uiautomator','dump','/sdcard/current.xml')
         root = ElementTree.fromstring(adb('exec-out','cat','/sdcard/current.xml'))
@@ -30,6 +30,9 @@ def verify(screen, label):
             start()
             continue
         if 'skip' in labels:
+            if _ % 2:
+                adb('shell','input','keyevent','4')
+                continue
             x,y,r,b = map(int,re.findall(r'\d+',labels['skip']))
             adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
             continue
