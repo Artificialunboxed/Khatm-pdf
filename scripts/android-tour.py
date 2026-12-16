@@ -39,7 +39,7 @@ def start():
     print('::notice::'+output.decode().replace('\n',' '))
 start()
 sleep(12)
-labels = verify('home','scan document')
+labels = verify('home','quick view')
 def tap(title):
     matches=[bounds for name,bounds in labels.items() if name == title or name.startswith(title+',')]
     if not matches:
@@ -48,9 +48,13 @@ def tap(title):
     adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
 
 tap('scan document')
-verify('scan','start scanner')
-adb('shell','input','keyevent','4')
-labels=verify('home','scan document')
+labels=verify('scan','start scanner')
+tap('navigate up')
+labels=verify('home','quick view')
 for route, text in [('insert','draw'),('folder','your folder is empty'),('vault','vault is locked'),('settings','edit history')]:
     tap(route)
     labels=verify(route,text)
+
+intent=adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///scan','-n',app+'/.MainActivity')
+print('::notice::'+intent.decode().replace('\n',' '))
+verify('shortcut','start scanner')
