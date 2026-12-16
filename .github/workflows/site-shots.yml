@@ -13,15 +13,23 @@ jobs:
         with:
           name: KhatmPDF-screenshots
           github-token: ${{ github.token }}
-          run-id: 49567204710
+          run-id: 49818009533
           path: screenshots
+      - uses: actions/download-artifact@v6
+        with:
+          name: KhatmPDF-Android-tour
+          github-token: ${{ github.token }}
+          run-id: 49855291186
+          path: android-captures
       - run: |
+          cp android-captures/scan.png screenshots/Android-scan.png
           mkdir -p launch/site/screens
-          for shot in iPhone-insert iPhone-vault iPad-templates; do
+          for shot in iPhone-insert iPhone-vault iPad-templates Android-scan; do
             sips -Z 1150 -s format jpeg -s formatOptions 89 "screenshots/$shot.png" --out "launch/site/screens/$shot.jpg"
             git add "launch/site/screens/$shot.jpg"
           done
           git config user.name github-actions
           git config user.email github-actions[bot]@users.noreply.github.com
+          git diff --cached --quiet && exit 0
           git commit -m 'Include clean simulator captures for the product tour'
           git push origin HEAD:main
