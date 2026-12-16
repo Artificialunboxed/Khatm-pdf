@@ -22,6 +22,9 @@ def verify(screen, label):
                 if value := node.get(key):
                     labels[value.lower()] = node.get('bounds')
         Path(f'screens/{screen}.png').write_bytes(adb('exec-out','screencap','-p'))
+        if 'khatm pdf' in labels and 'gmail' in labels and screen == 'home' and _ == 0:
+            start()
+            continue
         if 'skip' in labels:
             x,y,r,b = map(int,re.findall(r'\d+',labels['skip']))
             adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
@@ -31,7 +34,10 @@ def verify(screen, label):
             return
     raise RuntimeError(f'{screen}: {list(labels)[:12]}')
 
-adb('shell','am','start','-n',app+'/.MainActivity')
+def start():
+    output=adb('shell','am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',app+'/.MainActivity')
+    print('::notice::'+output.decode().replace('\n',' '))
+start()
 sleep(12)
 verify('home','scan document')
 for route, text in [('scan','start scanner'),('insert','signature'),('folder','folder'),('vault','locked'),('settings','ai mode')]:

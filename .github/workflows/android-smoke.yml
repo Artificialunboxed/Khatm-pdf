@@ -53,15 +53,14 @@ jobs:
           adb shell getprop ro.product.cpu.abilist
           adb logcat -c
           adb install KhatmPDF-android.apk 2>&1 | tee /tmp/install.log
-          python3 scripts/android-tour.py 2>&1 | tee /tmp/screens.log
-      - if: failure()
-        run: |
+          if python3 -u scripts/android-tour.py 2>&1 | tee /tmp/screens.log; then exit 0; fi
           for log in /tmp/screens.log /tmp/install.log /tmp/emulator.log; do
             if test -f "$log"; then echo "::error::$log $(tail -6 "$log" | paste -sd ' ' - | cut -c1-900)"; fi
           done
           echo "::error::logcat $(adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | head -18 | paste -sd ' ' - | cut -c1-1700)"
           echo "::error::crash $(adb logcat -d -b crash | head -25 | paste -sd ' ' - | cut -c1-2100)"
           echo "::error::exit $(adb shell dumpsys activity exit-info com.vellumpdf.app | head -9 | paste -sd ' ' - | cut -c1-1000)"
+          exit 1
       - uses: actions/upload-artifact@v6
         if: always()
         with:
