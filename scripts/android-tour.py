@@ -58,3 +58,6 @@ for route, text in [('insert','draw'),('folder','your folder is empty'),('vault'
 intent=adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///scan','-n',app+'/.MainActivity')
 print('::notice::'+intent.decode().replace('\n',' '))
 verify('shortcut','start scanner')
+adb('shell','am','force-stop',app)
+adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///scan','-n',app+'/.MainActivity')
+verify('cold-scan','start scanner')

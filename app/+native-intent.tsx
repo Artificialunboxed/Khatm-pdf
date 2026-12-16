@@ -1,5 +1,7 @@
+import { shortcutDestination } from "@/utils/shortcut";
 export function redirectSystemPath({
   path,
+  initial,
 }: {
   path: string;
   initial: boolean;
@@ -8,6 +10,9 @@ export function redirectSystemPath({
   // escapes before the router's permissive query decoder can retry them.
   if (!path || path.length > 2048 || /^(content|file):/i.test(path)) return "/";
   if (path.endsWith("://expo-sharing") || path === "/expo-sharing") return "/";
+  // Warm shortcuts are handled once by the native URL listener in Incoming.
+  const destination = shortcutDestination(path);
+  if (destination) return initial ? destination : null;
   try {
     const decoded = decodeURIComponent(path);
     if (

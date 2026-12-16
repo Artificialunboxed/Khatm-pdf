@@ -1,3 +1,4 @@
+import { shortcutDestination } from "@/utils/shortcut";
 import { IncomingShare } from "@/components/IncomingShare";
 import {
   initial as launchAction,
@@ -46,7 +47,13 @@ function Incoming() {
     });
     let alive = true;
     async function receive(url: string | null) {
-      if (!url || !alive || !/^(file|content):\/\//i.test(url)) return;
+      if (!url || !alive) return;
+      const destination = shortcutDestination(url);
+      if (destination) {
+        router.navigate(destination);
+        return;
+      }
+      if (!/^(file|content):\/\//i.test(url)) return;
       const tmp = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".pdf");
       try {
         await nativePdf().receive(url, tmp.uri);

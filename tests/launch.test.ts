@@ -41,3 +41,9 @@ test("rejects malformed and excessive inbound route data while allowing normal n
     expect(route(s)).toBe("/");
   expect(route("khatmpdf:///templates")).toBe("khatmpdf:///templates");
 });
+test.each(["scan", "folder", "insert"])("routes %s shortcuts once for a cold or active app", (tool) => {
+  for (const path of ["khatmpdf:///" + tool, "khatmpdf://" + tool]) {
+    expect(redirectSystemPath({ path, initial: true })).toBe("/" + tool);
+    expect(redirectSystemPath({ path, initial: false })).toBeNull();
+  }
+});

@@ -5,7 +5,7 @@ on:
       emulator:
         type: boolean
         default: false
-        description: Build x86_64 Android for emulator testing
+        description: Include x86_64 alongside the Android phone ABI
       platform:
         type: choice
         options: [both, ios, android]
@@ -48,7 +48,7 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          ./gradlew --stacktrace --console plain :app:assembleRelease --max-workers 2 -PreactNativeArchitectures=${{ inputs.emulator && 'x86_64' || 'arm64-v8a' }} 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew --stacktrace --console plain :app:assembleRelease --max-workers 2 -PreactNativeArchitectures=${{ inputs.emulator && 'arm64-v8a,x86_64' || 'arm64-v8a' }} 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/release/app-release.apk ../KhatmPDF-android.apk
       - name: Build iOS Simulator app
         if: matrix.platform == 'ios'
