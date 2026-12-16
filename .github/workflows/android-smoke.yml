@@ -1,0 +1,55 @@
+name: Android simulator tour
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify app origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.run }}
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" | jq -e '.path == ".github/workflows/native.yml" and .head_branch == "main" and .event == "workflow_dispatch"'
+      - uses: actions/download-artifact@v6
+        with:
+          name: KhatmPDF-android
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+      - name: Boot a clean Android device
+        run: |
+          sudo chmod 666 /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager "emulator" "$image" >/dev/null
+          echo no | avdmanager create avd -n test -k "$image" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >/tmp/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          for i in {1..90}; do
+            if adb shell getprop sys.boot_completed | grep -q '1'; then break; fi
+            sleep 3
+          done
+          adb shell input keyevent 82
+          adb shell getprop ro.product.cpu.abilist
+          adb install KhatmPDF-android.apk
+          python3 scripts/android-tour.py
+      - if: failure()
+        run: |
+          tail /tmp/emulator.log || true
+          adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | tail -25
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: KhatmPDF-Android-tour
+          path: screens/*.png
+          retention-days: 14
