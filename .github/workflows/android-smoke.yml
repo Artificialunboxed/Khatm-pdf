@@ -28,6 +28,7 @@ jobs:
           run-id: ${{ inputs.run }}
       - name: Boot a clean Android device
         run: |
+          set -o pipefail
           sudo chmod 666 /dev/kvm
           image='system-images;android-35;google_apis;x86_64'
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
