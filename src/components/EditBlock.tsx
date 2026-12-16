@@ -17,6 +17,7 @@ import type { Overlay } from "@/engines/pdfEngine";
 import { colors as c } from "@/theme/tokens";
 
 type Props = {
+  loupe?: string;
   zoom: number;
   item: Overlay;
   selected: boolean;
@@ -79,6 +80,11 @@ export function EditBlock(props: Props) {
     [],
   );
   const box = screenRect(current, view);
+  const diameter = 100 / props.zoom,
+    half = diameter / 2;
+  const anchorX = box.left + box.width / 2,
+    anchorY = box.top + box.height;
+  const mag = 2.5;
   return (
     <View
       pointerEvents="box-none"
@@ -90,6 +96,57 @@ export function EditBlock(props: Props) {
         height: box.height + 24,
       }}
     >
+      {!!props.loupe && preview && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            zIndex: 10,
+            overflow: "hidden",
+            width: diameter,
+            height: diameter,
+            borderRadius: half,
+            borderColor: c.accent,
+            borderWidth: 1,
+            backgroundColor: "#fff",
+            left:
+              12 +
+              Math.max(0, Math.min(view.width - diameter, anchorX - half)) -
+              box.left,
+            top: box.top > diameter + 16 ? -diameter : box.height + 24,
+          }}
+        >
+          <Image
+            source={{ uri: props.loupe }}
+            resizeMode="stretch"
+            style={{
+              position: "absolute",
+              width: view.width * mag,
+              height: view.height * mag,
+              left: half - anchorX * mag,
+              top: half - anchorY * mag,
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              width: diameter,
+              height: 1,
+              top: half,
+              backgroundColor: c.accent,
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              height: diameter,
+              width: 1,
+              left: half,
+              backgroundColor: c.accent,
+            }}
+          />
+        </View>
+      )}
       {preview &&
         item.kind !== "erase" &&
         Math.abs(preview.xRatio + preview.wRatio / 2 - 0.5) < 0.0001 && (

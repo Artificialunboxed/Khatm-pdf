@@ -92,7 +92,19 @@ export function library(db: Database) {
       ).changes;
     },
     remove(id: string) {
-      return db.runSync("DELETE FROM documents WHERE id = ?", id).changes;
+      const token = db.getFirstSync<{ notification: string | null }>(
+        "SELECT notification FROM document_work WHERE id=?",
+        id,
+      )?.notification;
+      const count = db.runSync(
+        "DELETE FROM documents WHERE id = ?",
+        id,
+      ).changes;
+      if (token && count)
+        void import("expo-notifications")
+          .then((n) => n.cancelScheduledNotificationAsync(token))
+          .catch(() => {});
+      return count;
     },
   };
 }

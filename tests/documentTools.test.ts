@@ -122,3 +122,20 @@ test("archive authenticates all files before restore, rejects wrong passphrase a
   await expect(restore(pass)).rejects.toThrow();
   expect(save).not.toHaveBeenCalled();
 }, 90000);
+test("PDF checkbox consent requires explicit approval and skips locked fields", async () => {
+  const pdf = await PDFDocument.create(),
+    page = pdf.addPage(),
+    form = pdf.getForm();
+  for (const key of ["consent", "locked", "checked"])
+    form.createCheckBox(key).addToPage(page);
+  form.getCheckBox("locked").enableReadOnly();
+  form.getCheckBox("checked").check();
+  const bytes = await pdf.save();
+  expect((await fillForm(bytes, {})).matches).toEqual([
+    { name: "consent", value: "Check box", checkbox: true },
+  ]);
+  const { data } = await fillForm(bytes, {}, ["consent", "locked"]);
+  const result = (await PDFDocument.load(data!)).getForm();
+  expect(result.getCheckBox("consent").isChecked()).toBe(true);
+  expect(result.getCheckBox("locked").isChecked()).toBe(false);
+});

@@ -17,7 +17,7 @@ struct ScanIntent: AppIntent {
   static var title: LocalizedStringResource = "Scan document"
   static var openAppWhenRun: Bool = true
   @MainActor func perform() async throws -> some IntentResult {
-    UIApplication.shared.open(URL(string:"khatmpdf:///scan")!)
+    _ = await UIApplication.shared.open(URL(string:"khatmpdf:///scan")!)
     return .result()
   }
 }

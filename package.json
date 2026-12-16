@@ -9,8 +9,9 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "jest --runInBand && node --test signing/check.mjs",
-    "release:beta": "eas build --platform all --profile production --auto-submit --non-interactive"
+    "test": "jest --runInBand && node --test signing/check.mjs signing/office-check.mjs",
+    "release:beta": "eas build --platform all --profile production --auto-submit --non-interactive",
+    "site": "esbuild scripts/sample.mjs --bundle --minify --outfile=launch/site/export.min.js"
   },
   "dependencies": {
     "@bacons/apple-targets": "5.0.0",
@@ -79,6 +80,7 @@
     "@types/react": "~19.2.2",
     "eslint": "^9",
     "eslint-config-expo": "^55",
+    "html2canvas": "^1.4.1",
     "jest": "^29",
     "jest-expo": "~55.0.22",
     "react-test-renderer": "19.2.0",

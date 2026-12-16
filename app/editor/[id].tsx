@@ -1,7 +1,7 @@
 import { tr } from "@/theme/locale";
 import { Voice } from "@/components/Voice";
 import { OneTap } from "@/components/OneTap";
-import { Thumbnail } from "@/components/Thumbnail";
+import { Thumbnail, usePagePreview } from "@/components/Thumbnail";
 import { checkpoint, resume } from "@/db/work";
 import { compress } from "@/engines/raster";
 import * as Haptics from "expo-haptics";
@@ -160,6 +160,11 @@ export default function Editor() {
   }, [doc, items, db]);
   const [history, setHistory] = useState<Overlay[][]>([]);
   const [selected, select] = useState<string>();
+  const loupe = usePagePreview(
+    selected ? doc?.file_uri : undefined,
+    index,
+    1536,
+  );
   const deselect = useCallback(() => select(undefined), []);
   const [draft, setDraft] = useState<Extract<Overlay, { kind: "text" }>>();
   const [busy, setBusy] = useState(false);
@@ -517,6 +522,7 @@ export default function Editor() {
                 .filter((item) => item.pageIndex === index)
                 .map((item) => (
                   <EditBlock
+                    loupe={loupe}
                     zoom={zoom}
                     key={item.id}
                     item={item}

@@ -1,4 +1,4 @@
-import { PDFDocument, PDFTextField, degrees } from "pdf-lib";
+import { PDFDocument, PDFCheckBox, PDFTextField, degrees } from "pdf-lib";
 import {
   displaySize,
   type NormalizedRect,
@@ -42,8 +42,16 @@ export async function fillForm(
   approved?: string[],
 ) {
   const pdf = await PDFDocument.load(bytes);
-  const matches: { name: string; value: string }[] = [];
+  const matches: { name: string; value: string; checkbox?: boolean }[] = [];
   for (const field of pdf.getForm().getFields()) {
+    if (field instanceof PDFCheckBox) {
+      if (!field.isReadOnly() && !field.isChecked()) {
+        const name = field.getName();
+        matches.push({ name, value: "Check box", checkbox: true });
+        if (approved?.includes(name)) field.check();
+      }
+      continue;
+    }
     if (
       !(field instanceof PDFTextField) ||
       field.isReadOnly() ||

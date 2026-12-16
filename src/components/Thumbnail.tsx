@@ -16,39 +16,7 @@ export function Thumbnail({
   index?: number;
   width?: number;
 }) {
-  const [image, show] = useState("");
-  const path = doc.file_uri;
-  useEffect(() => {
-    let live = true;
-    if (!path) return;
-    const target = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".jpg");
-    queue = queue
-      .then(async () => {
-        if (!live) return;
-        try {
-          await nativePdf().render(
-            new File(Paths.document, path).uri,
-            index,
-            target.uri,
-            true,
-            512,
-            76,
-          );
-          if (live) show(target.uri);
-        } finally {
-          if (!live && target.exists) target.delete();
-        }
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-      try {
-        if (target.exists) target.delete();
-      } catch {
-        /* OS cache cleanup */
-      }
-    };
-  }, [index, path]);
+  const image = usePagePreview(doc.file_uri, index, 512);
   return (
     <View
       style={{
@@ -74,4 +42,49 @@ export function Thumbnail({
       )}
     </View>
   );
+}
+
+export function usePagePreview(
+  path: string | undefined,
+  index: number,
+  resolution: number,
+) {
+  const [image, show] = useState("");
+  const [source, identify] = useState("");
+  const key = path + ":" + index;
+  useEffect(() => {
+    let live = true;
+    if (!path) return;
+    const target = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".jpg");
+    queue = queue
+      .then(async () => {
+        if (!live) return;
+        try {
+          await nativePdf().render(
+            new File(Paths.document, path).uri,
+            index,
+            target.uri,
+            true,
+            resolution,
+            76,
+          );
+          if (live) {
+            show(target.uri);
+            identify(key);
+          }
+        } finally {
+          if (!live && target.exists) target.delete();
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      try {
+        if (target.exists) target.delete();
+      } catch {
+        /* OS cache cleanup */
+      }
+    };
+  }, [index, path, key, resolution]);
+  return source === key ? image : "";
 }

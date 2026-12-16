@@ -1,3 +1,4 @@
+import { reviewHeaders } from "@/engines/reviewAccess";
 import { setStringAsync } from "expo-clipboard";
 import { shareFiles, local } from "@/db/files";
 import { records, type Document } from "@/db/queries";
@@ -29,7 +30,8 @@ export async function review(db: Database, doc: Document) {
     if (!useAppStore.getState().ai) throw Error();
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await reviewHeaders(),
+      redirect: "error",
       body: JSON.stringify({ text }),
       signal: controller.signal,
     });

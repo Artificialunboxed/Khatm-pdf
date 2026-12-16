@@ -1,3 +1,5 @@
+import { accessKey } from "@/engines/reviewAccess";
+import * as Secure from "expo-secure-store";
 import {
   History,
   ShieldCheck,
@@ -37,6 +39,7 @@ function Setting({
 }
 export default function Settings() {
   const { ai, toggle, workspace, pro, team } = useAppStore();
+  const [member, setMember] = useState("");
   const [domain, setDomain] = useState(""),
     [user, setUser] = useState(""),
     [password, setPassword] = useState("");
@@ -102,6 +105,30 @@ export default function Settings() {
         </View>
       </View>
       <View style={styles.card}>
+        {ai && process.env.EXPO_PUBLIC_AI_MEMBER_ACCESS === "1" && (
+          <>
+            <Text style={styles.heading}>Private AI review</Text>
+            <Field
+              accessibilityLabel="Review member key"
+              placeholder="Review member key"
+              secureTextEntry
+              autoCapitalize="none"
+              value={member}
+              onChangeText={setMember}
+            />
+            <Action
+              label={member.trim() ? "Save review key" : "Forget review key"}
+              onPress={async () => {
+                if (member.trim())
+                  await Secure.setItemAsync(accessKey, member.trim(), {
+                    keychainAccessible: Secure.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+                  });
+                else await Secure.deleteItemAsync(accessKey);
+                setMember("");
+              }}
+            />
+          </>
+        )}
         <Text style={styles.heading}>Team workspace</Text>
         {process.env.EXPO_PUBLIC_TEAM_URL && (
           <Action

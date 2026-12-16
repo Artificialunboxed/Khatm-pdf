@@ -1,3 +1,4 @@
+import { reviewHeaders } from "@/engines/reviewAccess";
 import { useState } from "react";
 import { View, Text, Alert } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -112,11 +113,12 @@ export function DocumentDesk({
       throw Error("Enable AI in Settings and configure a review service.");
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await reviewHeaders(),
+      redirect: "error",
       body: JSON.stringify({
         task,
         question,
-        pages: undefined,
+
         text: pages
           .map((p, i) => "[Page " + (i + 1) + "] " + p)
           .join("\n")

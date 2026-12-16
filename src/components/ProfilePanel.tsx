@@ -88,7 +88,7 @@ export function ProfilePanel({
             show(
               (await fillForm(await read(), profile)).matches.map((m) => ({
                 ...m,
-                include: true,
+                include: !m.checkbox,
               })),
             )
           }
