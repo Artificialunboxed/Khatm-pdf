@@ -282,3 +282,32 @@
     };
   });
 })();
+(() => {
+  const prices = {
+    month: ["$3.99", "/ month", "Pay monthly and cancel through your store."],
+    year: [
+      "$24.99",
+      "/ year",
+      "Save $22.89 compared with 12 monthly payments.",
+    ],
+    lifetime: [
+      "$49.99",
+      "once",
+      "One purchase for lifetime Pro access. No renewal.",
+    ],
+  };
+  const buttons = document.querySelectorAll("[data-cycle]");
+  buttons.forEach(
+    (button) =>
+      (button.onclick = () => {
+        buttons.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === button)),
+        );
+        const choice = prices[button.dataset.cycle];
+        ["price", "period", "value"].forEach(
+          (key, index) =>
+            (document.getElementById(key).textContent = choice[index]),
+        );
+      }),
+  );
+})();

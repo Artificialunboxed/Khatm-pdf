@@ -13,11 +13,11 @@ Run `npm run typecheck && npm run lint && npm test`. The route tests use the Exp
 
 ## Device checks
 
-Launch offline. Import a PDF in Folder, tap its bookmark and open it from Quick View. Restart and check that the pin and PDF persist. Unpin it and confirm it remains in Folder. An import from Quick View pins automatically. Try cancelling the picker and opening Settings from each tab.
+Launch offline. Import a PDF in Folder, tap its bookmark and open it from Quick Edit. Restart and check that the pin and PDF persist. Unpin it and confirm it remains in Folder. An import from Quick Edit pins automatically. Try cancelling the picker and opening Settings from each tab.
 
 ## PDF editing
 
-Open a file from Folder or Quick View. Tap **+ Text**, then double-tap the block or choose **Edit** to type. Drag the block to move it and use the lower-right handle to resize. Cycle zoom with the magnification button and drag the page background to pan.
+With Pro, open a file from Edit or choose Full editor in Quick Edit. Tap **+ Text**, then double-tap the block or choose **Edit** to type. Drag the block to move it and use the lower-right handle to resize. Cycle zoom with the magnification button and drag the page background to pan.
 
 **Cover is cosmetic.** It samples nearby pixels and draws an opaque rectangle. The original content remains extractable. Never rely on it to redact sensitive information.
 
@@ -38,9 +38,13 @@ Copy the names from `.env.example` into the EAS build environment. These client-
 Use disposable fixtures. Check PIN and biometric unlock, background locking and restoration. Verify no plaintext library copy remains after a move. Vault protects the in-app file only. Source files outside Khatm PDF, existing shares, titles and audit entries are separate. A digest or authentication failure blocks restoration of the affected file. Five incorrect PINs trigger erasure only when explicitly armed with Pro. Keys do not transfer between devices. Keep backups outside Vault.
 
 
+## Plans
+
+Free covers Folder, a signature or typed name, one stamp, conversion, scanning, merge and split. A local counter shows a dismissible Pro promotion at each ten new library records, including saved copies. There is no document cap. Pro includes full editing, QR placement, AI, batch work, password protection, compression and Vault. Previously protected files can still be recovered after expiry. Team adds workspace access. Store offerings determine actual prices.
+
 ## Business workflows
 
-- Scan from Quick View or Folder. The system scanner offers edge correction and filters. Android may need to download the Google Play scanner on first use. Use Manual camera or Photos if unavailable. Saved scans are pinned.
+- Scan from Quick Edit or Folder. The system scanner offers edge correction and filters. Android may need to download the Google Play scanner on first use. Use Manual camera or Photos if unavailable. Saved scans are pinned.
 - Tools → Read text uses Apple Vision or bundled Latin-script ML Kit. Check results before use. Folder searches the local index, which is cleared on edits. Use Searchable PDF separately to embed a Latin text layer.
 - Tools → Autofill previews standard empty English-named text fields and unchecked boxes. Boxes require explicit selection. Select the matches to fill in a copy. Use Autofill in the editor for placement on flat pages.
 - Compare compression presets before saving. Original rewrites PDF objects. The three image presets flatten pages. Merge, split, reorder and rotate in Organize. Always keep original signed files.
@@ -62,7 +66,7 @@ Serve `launch/site/` as a static website. All fonts and graphics are local. The 
 
 ## One-Tap and Document desk
 
-In Insert, save a signature or design a circular stamp. In the editor choose One-Tap, select marks and prepare a profile. Automatic placement uses detected labels and falls back to a footer position. Verify each page before saving. Choosing a profile also loads its saved Autofill details. Forgetting the active Autofill values leaves separately saved profiles intact. Delete those profiles in One-Tap to clear them. A compact share creates a flattened image copy, which loses searchability and interactive fields.
+In Edit, save a signature or design a circular stamp. In the editor choose One-Tap, select marks and prepare a profile. Automatic placement uses detected labels and falls back to a footer position. Verify each page before saving. Choosing a profile also loads its saved Autofill details. Forgetting the active Autofill values leaves separately saved profiles intact. Delete those profiles in One-Tap to clear them. A compact share creates a flattened image copy, which loses searchability and interactive fields.
 
 The editor saves pending changes in local SQLite against the current file version. Drafts, collections and reminder dates are local to this installation. A reminder uses a generic message without the document name. Moving a file into Vault removes its ordinary Folder entry and draft. Save any changes you want to keep first.
 
@@ -70,7 +74,7 @@ In PDF tools open Document desk to extract key lines, find invoice amounts, comp
 
 For secure export, choose an opening password or use a private PKCS#12 signing certificate. The worker processes PDFs under 25 MB locally in an isolated WebView. Certificate signing requires Web Crypto. Verify the certificate chain and output with the intended recipient. Signing does not establish issuer trust by itself.
 
-Home screen widgets and launcher shortcuts open tools. iOS also supports a Lock Screen scanner widget, Spotlight and a Siri scan shortcut. Android includes a Quick Settings tile. Voice commands require offline English speech recognition and microphone permission. Files and system share sheets support installed storage providers. The interface uses system appearance at launch. Arabic labels cover navigation and a subset of actions.
+Home screen widgets and launcher shortcuts open tools. iOS also supports a Lock Screen scanner widget, Spotlight and a Siri scan shortcut. Android includes a Quick Settings tile. Voice commands require offline English speech recognition and microphone permission. Files and system share sheets support installed storage providers. The interface uses system appearance at launch. Choose Arabic or English in Settings and relaunch to apply the layout direction. Voice commands require English.
 
 ## Optional office service
 

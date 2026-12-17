@@ -1127,3 +1127,94 @@ input[type="range"] {
   font-size: 14px;
   margin: 14px 0 4px;
 }
+.billing {
+  display: inline-flex;
+  gap: 3px;
+  background: var(--line);
+  border-radius: 30px;
+  padding: 4px;
+  margin: 36px 0;
+}
+.billing button {
+  min-height: 44px;
+  border-radius: 23px;
+  padding: 0 clamp(9px, 2vw, 25px);
+  font-size: 14px;
+}
+.billing button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 5px #0001;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.tiers article {
+  border: 1px solid var(--line);
+  padding: clamp(22px, 2.5vw, 36px);
+  border-radius: 23px;
+}
+.tiers h3 {
+  font-size: 48px;
+  margin: 15px 0;
+}
+.tiers strong {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.tiers p {
+  font-size: 16px;
+  min-height: 4.5em;
+  width: 100%;
+}
+.tiers ul {
+  list-style: none;
+  padding: 18px 0 0;
+  margin: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.tiers li {
+  position: relative;
+  padding: 5px 0 5px 23px;
+  font-size: 15px;
+}
+.tiers li:before {
+  position: absolute;
+  left: 0;
+  content: "✓";
+  color: var(--blue);
+}
+.tiers .pro-plan {
+  --line: #ffffff42;
+  --blue: #fff;
+  --muted: #e3ecff;
+  color: white;
+  background:
+    radial-gradient(ellipse at top right, #4d73dc, transparent 58%),
+    linear-gradient(150deg, #2347bc, #0e2772);
+  box-shadow:
+    0 12px 32px #16389b21,
+    inset 0 1px 3px #fff6;
+}
+.try-plan {
+  color: var(--blue);
+  font-weight: 600;
+  padding: 10px 0;
+}
+.plan-note {
+  font-size: 14px;
+  max-width: 740px;
+  margin-top: 26px;
+}
+@media (max-width: 900px) {
+  .tiers {
+    grid-template-columns: 1fr;
+  }
+  .tiers p {
+    min-height: 0;
+  }
+  .tiers h3 {
+    font-size: 40px;
+  }
+}

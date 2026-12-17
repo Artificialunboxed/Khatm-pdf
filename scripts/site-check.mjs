@@ -35,6 +35,14 @@ try {
       await p.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    for (const [period, price] of [
+      ["month", "$3.99"],
+      ["lifetime", "$49.99"],
+      ["year", "$24.99"],
+    ]) {
+      await p.click("[data-cycle=" + period + "]");
+      assert.equal(await p.innerText("#price"), price);
+    }
     await p.locator(".intro button").click();
     const pad = await p.locator("canvas").boundingBox();
     await p.mouse.move(pad.x + 22, pad.y + 41);

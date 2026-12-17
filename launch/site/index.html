@@ -243,24 +243,27 @@
             <svg class="ico"><use href="#scan" /></svg>
             <h3>Scan &amp; search</h3>
             <p>
-              Turn a stack of pages into a PDF. Recognize printed text offline,
-              with dedicated Arabic, Hindi and Spanish options.
+              Scan a stack of pages and browse folders on your device. Use the
+              app in English or Arabic. Pro also recognizes printed text
+              offline.
             </p>
           </article>
           <article>
             <svg class="ico"><use href="#pen" /></svg>
             <h3>Fill &amp; sign</h3>
             <p>
-              Reuse saved business details, place your signature and add a
-              company stamp. Adjust each mark with a fingertip.
+              Draw or upload a signature. Quick Edit removes white backgrounds
+              and lets you position, resize and tilt each mark directly on the
+              page.
             </p>
           </article>
           <article>
             <svg class="ico"><use href="#lock" /></svg>
             <h3>Protect &amp; share</h3>
             <p>
-              Redact private details in a separate copy. Compare file sizes
-              before sending, or keep the original in your encrypted Vault.
+              With Pro, redact a copy, add a QR code or password, and compare
+              file sizes before sending. Store sensitive documents in your
+              encrypted Vault.
             </p>
           </article>
         </div>
@@ -273,9 +276,12 @@
             src="screens/iPhone-insert.jpg"
             alt="Signature studio on iPhone"
           /><img
-            src="screens/iPad-templates.jpg"
-            alt="Business templates on iPad"
-          /><img src="screens/Android-scan.jpg" alt="Document scanner on Android" />
+            src="screens/iPad-folder.jpg"
+            alt="Device folders on iPad"
+          /><img
+            src="screens/Android-scan.jpg"
+            alt="Document scanner on Android"
+          />
         </div>
         <div class="links">
           <a href="scan.html">Scan paperwork ↗</a
@@ -315,32 +321,55 @@
       <section class="wrap block" id="plans">
         <div class="eyebrow"><i></i>Proposed US pricing</div>
         <h2>Start for free.</h2>
-        <div class="grid">
+        <div class="billing" role="group" aria-label="Pro billing period">
+          <button data-cycle="month" aria-pressed="false">Monthly</button>
+          <button data-cycle="year" aria-pressed="true">Yearly</button>
+          <button data-cycle="lifetime" aria-pressed="false">Lifetime</button>
+        </div>
+        <div class="tiers">
           <article>
+            <span class="eyebrow">Everyday</span>
             <h3>Free</h3>
             <strong>$0</strong>
-            <p>
-              Sign, stamp and share one document at a time. Keep one PDF in
-              Vault.
-            </p>
+            <p>Unlimited files. One saved signature and one stamp.</p>
+            <ul>
+              <li>Sign, stamp and share</li>
+              <li>Convert files, merge and split PDFs</li>
+              <li>Browse and filter device folders</li>
+            </ul>
+            <button data-sign class="try-plan">Try the sample →</button>
           </article>
-          <article>
+          <article class="pro-plan">
+            <span class="eyebrow">For professionals</span>
             <h3>Pro</h3>
-            <strong>$3.99 / month</strong>
-            <p>
-              $24.99 yearly or $49.99 lifetime. Create business templates, store
-              more in Vault and process up to 20 PDFs at once.
-            </p>
+            <div aria-live="polite">
+              <strong id="price">$24.99</strong> <span id="period">/ year</span>
+              <p id="value">Save $22.89 compared with 12 monthly payments.</p>
+            </div>
+            <ul>
+              <li>Full editor and unlimited marks</li>
+              <li>Sign up to 20 PDFs at once</li>
+              <li>QR codes, compression and passwords</li>
+              <li>Encrypted Vault and optional AI review</li>
+            </ul>
           </article>
           <article>
+            <span class="eyebrow">For a business</span>
             <h3>Team</h3>
-            <strong>$49 / year</strong>
-            <p>
-              Up to 10 seats. Share a team folder and control who can view, add
-              and delete files.
-            </p>
+            <strong>$49</strong> / year
+            <p>One annual plan for up to 10 seats.</p>
+            <ul>
+              <li>All Pro tools</li>
+              <li>Company domain login</li>
+              <li>Shared folder with member roles when configured</li>
+            </ul>
           </article>
         </div>
+        <p class="plan-note">
+          Pro is $3.99 monthly, $24.99 yearly or $49.99 for lifetime access.
+          Subscriptions renew until cancelled. Prices are estimates in US
+          dollars. Your store shows the final price before purchase.
+        </p>
         <a class="availability" href="#availability"
           >Check beta availability →</a
         >
@@ -370,9 +399,9 @@
           <details>
             <summary>What’s included for free?</summary>
             <p>
-              Core single-file editing, signing, sharing and one Vault file are
-              free. Pro adds business templates, batch processing and more Vault
-              files.
+              Keep one signature and one stamp. You can sign, share, convert,
+              merge and split files without a document limit. A dismissible Pro
+              offer appears every ten PDFs saved to your library.
             </p>
           </details>
           <details id="availability">
