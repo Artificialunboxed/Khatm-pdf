@@ -70,3 +70,19 @@ test("reordering clears an outdated split point", async () => {
   await fireEventAsync.press(screen.getAllByText("Down")[0]);
   expect(screen.getByText("Save copy")).toBeTruthy();
 });
+test.each(["tools", "redact", "requests", "backup"])(
+  "free users cannot bypass %s by deep link",
+  async (route) => {
+    useAppStore.setState({ pro: false });
+    renderRouter(routes, { initialUrl: "/" + route + "?id=one" });
+    expect(await screen.findByText("View Pro plans")).toBeTruthy();
+  },
+);
+test("free organizer keeps split and merge and hides advanced controls", async () => {
+  useAppStore.setState({ pro: false });
+  renderRouter(routes, { initialUrl: "/organize?id=one" });
+  expect(await screen.findByText("Split here")).toBeTruthy();
+  expect(screen.getByText("Append PDF")).toBeTruthy();
+  expect(screen.queryByText("Rotate")).toBeNull();
+  expect(screen.queryByText("Remove")).toBeNull();
+});

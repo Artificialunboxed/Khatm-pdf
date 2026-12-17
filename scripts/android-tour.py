@@ -61,6 +61,19 @@ labels=verify('home','quick edit')
 for route, text in [('insert','draw'),('folder','your folder is empty'),('vault','view pro plans'),('settings','edit history')]:
     tap('edit' if route=='insert' else route)
     labels=verify(route,text)
+    if route == "insert":
+        # The baseline label sits just above the bottom of the signature pad.
+        sign_box = labels.get("sign here")
+        if sign_box:
+            x,y,r,b = map(int,re.findall(r'\d+',sign_box))
+            mid = y - 90
+            adb('shell','input','swipe','200',str(mid),'860',str(mid),'1300')
+            sleep(2)
+            Path('screens/ink.png').write_bytes(adb('exec-out','screencap','-p'))
+            check_output(['java','scripts/VerifyStroke.java','200','860',str(mid)],timeout=30)
+            print('::notice::Continuous signature verified')
+        else:
+            print('::warning::Drawing surface not visible at current viewport')
 
 intent=adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///scan','-n',app+'/.MainActivity')
 print('::notice::'+intent.decode().replace('\n',' '))
@@ -68,3 +81,17 @@ verify('shortcut','start scanner')
 adb('shell','am','force-stop',app)
 adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','khatmpdf:///scan','-n',app+'/.MainActivity')
 verify('cold-scan','start scanner')
+
+# Switch languages from Settings and verify the persisted Arabic tab after relaunch.
+adb('shell','am','force-stop',app)
+start()
+labels=verify('before-language','quick edit')
+tap('settings')
+labels=verify('language-settings','edit history')
+tap('العربية / english')
+labels=verify('language-choice','restart the app')
+tap('العربية')
+sleep(2)
+adb('shell','am','force-stop',app)
+start()
+labels=verify('arabic','تعديل سريع')

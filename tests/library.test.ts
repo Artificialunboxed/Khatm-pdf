@@ -189,3 +189,13 @@ test("draft restored only for same document version and removed on deletion", ()
     db.getFirstSync("SELECT id FROM document_work WHERE id='draft'"),
   ).toBeNull();
 });
+test("promotion count persists after deletion and excludes rolled-back inserts", () => {
+  const prefs = records(db);
+  const before = Number(prefs.setting("processedPDFs") || 0);
+  const added = { ...pdf, id: "counter" };
+  docs.add(added);
+  docs.remove(added.id);
+  expect(() => docs.add(added)).toThrow();
+  migrate(db);
+  expect(Number(prefs.setting("processedPDFs"))).toBe(before + 1);
+});
