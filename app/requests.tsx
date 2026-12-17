@@ -1,3 +1,6 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
+import { useAppStore } from "@/store/useAppStore";
 import { fromByteArray } from "base64-js";
 import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex } from "@noble/hashes/utils";
@@ -24,6 +27,10 @@ type Request = {
   updated: number;
 };
 export default function Requests() {
+  const pro = useAppStore((v) => v.pro);
+  return pro ? <Unlocked /> : <ProGate />;
+}
+function Unlocked() {
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id?: string }>(),
     docs = library(db),
@@ -94,11 +101,11 @@ export default function Requests() {
     <Page>
       {endpoint && (
         <>
-          <Text style={styles.heading}>Private signing links</Text>
+          <Text style={styles.heading}>{tr("Private signing links")}</Text>
           <Text style={styles.meta}>
-            Sending a link uploads the PDF and recipient to your signing
-            service. Anyone with the link can sign once. Download the result
-            here within seven days. The service records consent and file hashes.
+            {tr(
+              "Sending a link uploads the PDF and recipient to your signing service. Anyone with the link can sign once. Download the result here within seven days. The service records consent and file hashes.",
+            )}
           </Text>
           <Field
             secureTextEntry
@@ -109,9 +116,9 @@ export default function Requests() {
         </>
       )}
       <Text style={styles.body}>
-        For manual tracking, send a PDF attachment. Confirm sending here, then
-        attach and review their reply. Tracking is manual and does not verify
-        identity or delivery.
+        {tr(
+          "For manual tracking, send a PDF attachment. Confirm sending here, then attach and review their reply. Tracking is manual and does not verify identity or delivery.",
+        )}
       </Text>
       {doc ? (
         <>
@@ -186,7 +193,7 @@ export default function Requests() {
         </>
       ) : (
         <Text style={styles.meta}>
-          Start a request from Tools on any PDF in Folder.
+          {tr("Start a request from Tools on any PDF in Folder.")}
         </Text>
       )}
       {rows.map((r) => (

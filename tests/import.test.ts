@@ -50,7 +50,7 @@ beforeEach(() => {
     assets: [{ uri: "cache/source.pdf", name: "contract.pdf" }],
   });
 });
-test("copies to durable storage and pins a Quick View import", async () => {
+test("copies to durable storage and pins a Quick Edit import", async () => {
   await expect(importPdf(db, true)).resolves.toBe(true);
   expect(mockCopy).toHaveBeenCalledWith(
     expect.objectContaining({ uri: "files", filename: "uuid.pdf" }),

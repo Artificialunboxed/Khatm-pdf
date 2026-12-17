@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { Circle, CircleCheck } from "lucide-react-native";
 import { useState, useEffect } from "react";
 import { Text, Pressable, View, Alert } from "react-native";
@@ -42,12 +43,12 @@ export default function Paywall() {
     <Page>
       <Stack.Screen
         options={{
-          title: "Khatm PDF Pro",
+          title: tr("Khatm PDF Pro"),
           headerLeft: () => (
             <Pressable
               onPress={() => router.back()}
               hitSlop={14}
-              accessibilityLabel="Close"
+              accessibilityLabel={tr("Close")}
             >
               <Text style={styles.heading}>×</Text>
             </Pressable>
@@ -55,20 +56,17 @@ export default function Paywall() {
         }}
       />
       <Text style={styles.title}>
-        {team ? "Team" : pro ? "Pro" : "Free forever · ₹0 / $0"}
+        {team ? tr("Team") : pro ? tr("Pro") : tr("Free forever · ₹0 / $0")}
       </Text>
       <Text style={styles.body}>
-        Offline-first. Zero ads. Cancel anytime — no surprise charges.
+        {tr(
+          "Free includes signing, stamping, conversion, Folder, merging and splitting. Save one signature and one stamp. A Pro promotion appears every 10 PDFs. No file cap.",
+        )}
       </Text>
       <Text style={styles.body}>
-        Free includes single-file editing, signing, sharing, photo conversion,
-        one Vault item and external AI handoff.
-      </Text>
-      <Text style={styles.body}>
-        Pro adds batches of 20, ink presets, templates, unlimited Vault and
-        auto-wipe, two-way conversion, history export and 30 in-app reviews per
-        month with a configured service. Team adds workspace login for ten
-        seats.
+        {tr(
+          "Pro includes full editing, unlimited marks, batch signing up to 20 PDFs, QR codes, compression, passwords, Vault and AI. Includes 30 monthly online reviews when configured. Team adds 10 seats.",
+        )}
       </Text>
       {plans.map(([id, title, price], i) => (
         <Pressable
@@ -91,7 +89,7 @@ export default function Paywall() {
               justifyContent: "space-between",
             }}
           >
-            <Text style={styles.heading}>{title}</Text>
+            <Text style={styles.heading}>{tr(title)}</Text>
             {i === choice ? (
               <CircleCheck color={c.accent} size={20} />
             ) : (
@@ -101,16 +99,18 @@ export default function Paywall() {
           <Text style={styles.body}>
             {find(i)?.product.priceString
               ? find(i)?.product.priceString +
-                [" per month", " per year", " once", " per year"][i]
+                " " +
+                tr(["per month", "per year", "once", "per year"][i])
               : devPlans
                 ? price
-                : "Unavailable"}
+                : tr("Unavailable")}
           </Text>
         </Pressable>
       ))}
       <Text style={styles.body}>
-        Monthly and annual plans renew automatically until cancelled in store
-        settings. Lifetime is a single purchase.
+        {tr(
+          "Monthly and annual plans renew automatically until cancelled in store settings. Lifetime is a single purchase.",
+        )}
       </Text>
       <Action
         primary

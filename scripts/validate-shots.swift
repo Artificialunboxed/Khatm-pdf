@@ -4,7 +4,7 @@ import ImageIO
 
 let expected = [
     "home": "scan document", "insert": "signature", "scan": "start scanner",
-    "templates": "invoice", "vault": "locked"
+    "folder": "folder", "vault": "vault"
 ]
 var failures = 0
 for family in ["iPhone", "iPad"] {

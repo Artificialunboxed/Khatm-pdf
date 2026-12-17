@@ -40,7 +40,7 @@ for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
   sqlite3 "$db" "INSERT OR REPLACE INTO app_settings VALUES('intro','done');"
   sim launch "$id" "$app"
   sleep 6
-  for route in home scan insert templates vault; do
+  for route in home scan insert folder vault; do
     if [[ "$route" != home ]]; then
       sim terminate "$id" "$app"
       sqlite3 "$db" "INSERT OR REPLACE INTO app_settings VALUES('captureRoute','$route');"

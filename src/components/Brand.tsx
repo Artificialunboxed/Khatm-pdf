@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { colors as c } from "@/theme/tokens";
 
@@ -15,7 +16,7 @@ export function Brand({ dark = false }: { dark?: boolean }) {
         adjustsFontSizeToFit
         style={[styles.word, { color: dark ? c.bgCanvas : c.inkPrimary }]}
       >
-        Khatm PDF
+        {tr("Khatm PDF")}
       </Text>
     </View>
   );

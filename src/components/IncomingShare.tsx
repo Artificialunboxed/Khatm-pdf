@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useEffect, useRef } from "react";
 import { Alert } from "react-native";
 import { useIncomingShare } from "expo-sharing";
@@ -41,8 +42,10 @@ export function IncomingShare() {
     importAll()
       .catch(() =>
         Alert.alert(
-          "Could not import all files",
-          "Check Folder for any saved copies and choose up to 20 readable PDFs.",
+          tr("Could not import all files"),
+          tr(
+            "Check Folder for any saved copies and choose up to 20 readable PDFs.",
+          ),
         ),
       )
       .finally(() => {

@@ -94,7 +94,9 @@ export function Empty({
       <Text style={[styles.title, { fontSize: 26, textAlign: "center" }]}>
         {tr(title)}
       </Text>
-      <Text style={[styles.body, { textAlign: "center" }]}>{children}</Text>
+      <Text style={[styles.body, { textAlign: "center" }]}>
+        {typeof children === "string" ? tr(children) : children}
+      </Text>
     </View>
   );
 }

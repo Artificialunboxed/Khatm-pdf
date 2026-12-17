@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import {
   languages,
   useReader,
@@ -95,8 +96,8 @@ export default function Scan() {
         return;
       } catch {
         Alert.alert(
-          "Automatic scanning unavailable",
-          "Use the camera to crop each page manually.",
+          tr("Automatic scanning unavailable"),
+          tr("Use the camera to crop each page manually."),
         );
         return;
       }
@@ -128,8 +129,8 @@ export default function Scan() {
           await recognize(db, doc, (p) => status("Reading page " + p), reader);
         } catch {
           Alert.alert(
-            "PDF saved without text",
-            "Try OCR again from PDF tools.",
+            tr("PDF saved without text"),
+            tr("Try OCR again from PDF tools."),
           );
         }
       router.replace({ pathname: "/editor/[id]", params: { id: doc.id } });
@@ -141,8 +142,9 @@ export default function Scan() {
     <Page title="Scan document">
       {worker}
       <Text style={styles.body}>
-        Use automatic edge detection, perspective correction and filters in the
-        system scanner.
+        {tr(
+          "Use automatic edge detection, perspective correction and filters in the system scanner.",
+        )}
       </Text>
       {busy ? (
         <Text style={styles.heading}>{busy}</Text>
@@ -165,17 +167,17 @@ export default function Scan() {
             <>
               {ocr && languageOptions}
               <Field
-                accessibilityLabel="Document name"
+                accessibilityLabel={tr("Document name")}
                 value={name}
                 onChangeText={title}
               />
               <Row>
                 <Switch
-                  accessibilityLabel="Recognize text"
+                  accessibilityLabel={tr("Recognize text")}
                   value={ocr}
                   onValueChange={toggle}
                 />
-                <Text style={styles.body}>Recognize text offline</Text>
+                <Text style={styles.body}>{tr("Recognize text offline")}</Text>
               </Row>
               <Action
                 primary

@@ -1,3 +1,6 @@
+import { tr } from "@/theme/locale";
+import { freeMarks } from "@/engines/access";
+import { Crown } from "lucide-react-native";
 import { Image, Text, View } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { router } from "expo-router";
@@ -21,6 +24,7 @@ export function Presets({
       {presets.map((p) => (
         <Action
           key={p}
+          icon={p !== "Natural Press" && !pro ? Crown : undefined}
           label={p}
           primary={value === p}
           onPress={() =>
@@ -41,15 +45,19 @@ export function Assets({
   selected?: string[];
 }) {
   const db = useSQLiteContext();
-  const list = records(db)
-    .assets()
-    .filter(
-      (a) => !kind || (a.type === "company_stamp") === (kind === "stamp"),
-    );
+  const pro = useAppStore((v) => v.pro);
+  const list = freeMarks(records(db).assets(), pro).filter(
+    (a) => !kind || (a.type === "company_stamp") === (kind === "stamp"),
+  );
+  const preferred = (a: Stamp) =>
+    records(db).setting("default:" + a.type) === a.id;
+  list.sort((a, b) => Number(preferred(b)) - Number(preferred(a)));
   return (
     <View style={{ gap: 12 }}>
       {!list.length && (
-        <Text style={styles.body}>Save an asset in Insert first.</Text>
+        <Text style={styles.body}>
+          {tr("Create your signature or stamp in Edit.")}
+        </Text>
       )}
       {list.map((a) => (
         <View key={a.id} style={styles.card}>
@@ -60,7 +68,7 @@ export function Assets({
           />
           <Action
             primary={selected.includes(a.id)}
-            label={a.label}
+            label={(preferred(a) ? "★ " : "") + a.label}
             onPress={() => onPick(a)}
           />
         </View>

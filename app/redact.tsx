@@ -1,3 +1,6 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
+import { useAppStore } from "@/store/useAppStore";
 import { detect } from "@/engines/vision";
 import { box, sensitive } from "@/engines/intelligence";
 import { useEffect, useRef, useState } from "react";
@@ -18,6 +21,10 @@ import { redact } from "@/engines/raster";
 import type { Overlay } from "@/engines/pdfEngine";
 
 export default function Redact() {
+  const pro = useAppStore((v) => v.pro);
+  return pro ? <Unlocked /> : <ProGate />;
+}
+function Unlocked() {
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),
     doc = library(db).get(id);
@@ -74,8 +81,9 @@ export default function Redact() {
   return (
     <Page scrollEnabled={!selected}>
       <Text style={styles.body}>
-        Drag a black box and resize from its corner. Tap Done to scroll. Check
-        every edge before export.
+        {tr(
+          "Drag a black box and resize from its corner. Tap Done to scroll. Check every edge before export.",
+        )}
       </Text>
       {image && view ? (
         <View style={{ ...view, alignSelf: "center", direction: "ltr" }}>
@@ -103,7 +111,7 @@ export default function Redact() {
             ))}
         </View>
       ) : (
-        <Text>Rendering…</Text>
+        <Text>{tr("Rendering…")}</Text>
       )}
       <Row>
         <Action
@@ -168,8 +176,9 @@ export default function Redact() {
         />
       </Row>
       <Text style={styles.meta}>
-        The copy permanently replaces marked pixels and converts all pages to
-        images. The original and its search index stay in Folder.
+        {tr(
+          "The copy permanently replaces marked pixels and converts all pages to images. The original and its search index stay in Folder.",
+        )}
       </Text>
       <Action
         primary

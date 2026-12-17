@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useRef, useState, useEffect } from "react";
 import { View, Text, Alert } from "react-native";
 import WebView from "react-native-webview";
@@ -26,7 +27,7 @@ export function Protect({ doc }: { doc: Document }) {
       const t = setTimeout(() => {
         set(undefined);
         output.current = "";
-        Alert.alert("Export timed out");
+        Alert.alert(tr("Export timed out"));
       }, 120000);
       return () => clearTimeout(t);
     }
@@ -74,9 +75,9 @@ export function Protect({ doc }: { doc: Document }) {
     return (
       <>
         <Text style={styles.meta}>
-          Export a separate copy. Protect it with an opening password, or choose
-          your own .p12 or .pfx certificate and enter its password to sign. Sign
-          last. Subsequent edits can break digital signatures.
+          {tr(
+            "Export a separate copy. Protect it with an opening password, or choose your own .p12 or .pfx certificate and enter its password to sign. Sign last. Subsequent edits can break digital signatures.",
+          )}
         </Text>
         <Field
           secureTextEntry
@@ -96,16 +97,18 @@ export function Protect({ doc }: { doc: Document }) {
           onPress={() => start(false)}
         />
         <Text style={styles.meta}>
-          Use at least eight characters for encryption. The certificate option
-          uses only the first field and requires a device with Web Crypto
-          support.
+          {tr(
+            "Use at least eight characters for encryption. The certificate option uses only the first field and requires a device with Web Crypto support.",
+          )}
         </Text>
         <Action label="Choose certificate & sign" onPress={() => start(true)} />
       </>
     );
   return (
     <>
-      <Text style={styles.body}>Processing securely on this device…</Text>
+      <Text style={styles.body}>
+        {tr("Processing securely on this device…")}
+      </Text>
       <Action
         quiet
         label="Cancel"
@@ -158,8 +161,10 @@ export function Protect({ doc }: { doc: Document }) {
               output.current = "";
               set(undefined);
               Alert.alert(
-                "Secure export failed",
-                "Check your password, file, certificate and device support.",
+                tr("Secure export failed"),
+                tr(
+                  "Check your password, file, certificate and device support.",
+                ),
               );
             }
           }}

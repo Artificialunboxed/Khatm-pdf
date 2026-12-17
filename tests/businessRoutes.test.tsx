@@ -1,3 +1,4 @@
+import { useAppStore } from "@/store/useAppStore";
 import { fireEventAsync } from "@testing-library/react-native";
 import { renderRouter, screen } from "expo-router/testing-library";
 import scan from "../app/scan";
@@ -6,6 +7,9 @@ import organize from "../app/organize";
 import requests from "../app/requests";
 import backup from "../app/backup";
 import redact from "../app/redact";
+beforeEach(() => {
+  useAppStore.setState({ pro: true });
+});
 jest.mock("react-native-webview", () => ({
   __esModule: true,
   default: "WebView",

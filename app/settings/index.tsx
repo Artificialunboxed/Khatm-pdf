@@ -1,3 +1,13 @@
+import { records } from "@/db/queries";
+import {
+  Alert,
+  I18nManager,
+  Text,
+  View,
+  Switch,
+  Pressable,
+} from "react-native";
+import { tr } from "@/theme/locale";
 import { accessKey } from "@/engines/reviewAccess";
 import * as Secure from "expo-secure-store";
 import {
@@ -10,7 +20,6 @@ import {
 import { Brand } from "@/components/Brand";
 import { colors as c } from "@/theme/tokens";
 import { useState } from "react";
-import { Text, View, Switch, Pressable } from "react-native";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useAppStore } from "@/store/useAppStore";
@@ -31,7 +40,7 @@ function Setting({
     <Pressable accessibilityRole="button" style={styles.row} onPress={go}>
       <Icon size={20} color={c.accent} />
       <Text style={[styles.body, { flex: 1, color: c.inkPrimary }]}>
-        {title}
+        {tr(title)}
       </Text>
       <ChevronRight size={17} color={c.inkMuted} />
     </Pressable>
@@ -56,9 +65,25 @@ export default function Settings() {
         >
           <Brand />
           <Text style={[styles.label, { color: c.accent }]}>
-            {team ? "TEAM" : pro ? "PRO" : "FREE"}
+            {team ? tr("TEAM") : pro ? tr("PRO") : tr("FREE")}
           </Text>
         </View>
+        <Action
+          label="العربية / English"
+          onPress={() =>
+            Alert.alert(tr("Language"), tr("Restart the app to apply."), [
+              ...(["ar", "en"] as const).map((lang) => ({
+                text: lang === "ar" ? "العربية" : "English",
+                onPress: () => {
+                  records(db).set("language", lang);
+                  I18nManager.allowRTL(lang === "ar");
+                  I18nManager.forceRTL(lang === "ar");
+                },
+              })),
+              { text: tr("Cancel"), style: "cancel" },
+            ])
+          }
+        />
         <Action
           label="Plans & purchases"
           onPress={() => router.push("/paywall")}
@@ -93,13 +118,15 @@ export default function Settings() {
         <View style={[styles.row, { borderBottomWidth: 0 }]}>
           <Sparkles size={20} color={c.accent} />
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={[styles.body, { color: c.inkPrimary }]}>AI mode</Text>
-            <Text style={styles.meta}>Review only when you ask</Text>
+            <Text style={[styles.body, { color: c.inkPrimary }]}>
+              {tr("AI mode")}
+            </Text>
+            <Text style={styles.meta}>{tr("Review only when you ask")}</Text>
           </View>
           <Switch
-            accessibilityLabel="AI mode"
+            accessibilityLabel={tr("AI mode")}
             value={ai}
-            onValueChange={toggle}
+            onValueChange={() => (pro ? toggle() : router.push("/paywall"))}
             trackColor={{ true: c.accent, false: c.border }}
           />
         </View>
@@ -107,9 +134,9 @@ export default function Settings() {
       <View style={styles.card}>
         {ai && process.env.EXPO_PUBLIC_AI_MEMBER_ACCESS === "1" && (
           <>
-            <Text style={styles.heading}>Private AI review</Text>
+            <Text style={styles.heading}>{tr("Private AI review")}</Text>
             <Field
-              accessibilityLabel="Review member key"
+              accessibilityLabel={tr("Review member key")}
               placeholder="Review member key"
               secureTextEntry
               autoCapitalize="none"
@@ -129,7 +156,7 @@ export default function Settings() {
             />
           </>
         )}
-        <Text style={styles.heading}>Team workspace</Text>
+        <Text style={styles.heading}>{tr("Team workspace")}</Text>
         {process.env.EXPO_PUBLIC_TEAM_URL && (
           <Action
             label="Open shared folder"
@@ -137,8 +164,9 @@ export default function Settings() {
           />
         )}
         <Text style={styles.body}>
-          The first sign-in creates a seat on this device. Accounts stay local
-          and domains are unverified.
+          {tr(
+            "The first sign-in creates a seat on this device. Accounts stay local and domains are unverified.",
+          )}
         </Text>
         {!team ? (
           <Action

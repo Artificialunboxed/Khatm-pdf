@@ -1,3 +1,5 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -30,6 +32,10 @@ const places = [
 ];
 type Input = { title: string; uri: string };
 export default function Batch() {
+  const pro = useAppStore((v) => v.pro);
+  return pro ? <Unlocked /> : <ProGate />;
+}
+function Unlocked() {
   const db = useSQLiteContext(),
     pro = useAppStore((v) => v.pro);
   const [files, setFiles] = useState<Input[]>([]),
@@ -81,8 +87,7 @@ export default function Batch() {
           const edits: Overlay[] = [];
           for (let i = place === 2 ? 0 : count - 1; i < count; i++)
             ink.forEach((item, j) => {
-              const { xRatio, yRatio, wRatio, hRatio } =
-                place === 3 ? preview[j] : item;
+              const { xRatio, yRatio, wRatio, hRatio } = preview[j];
               edits.push({
                 ...item,
                 xRatio,
@@ -115,11 +120,15 @@ export default function Batch() {
     <Page title="Sign & stamp">
       {progress > 0 ? (
         <Text style={styles.heading}>
-          Signing {progress} / {files.length}…
+          {tr("Signing")}
+          {progress} / {files.length}…
         </Text>
       ) : (
         <>
-          <Text style={styles.label}>1 · {files.length} / 20 selected</Text>
+          <Text style={styles.label}>
+            1 · {files.length}
+            {tr("/ 20 selected")}
+          </Text>
           <Action
             label="Choose PDFs from Files"
             onPress={async () => {
@@ -154,7 +163,7 @@ export default function Batch() {
                 />
               );
             })}
-          <Text style={styles.label}>2 · Choose up to two marks</Text>
+          <Text style={styles.label}>{tr("2 · Choose up to two marks")}</Text>
           <Assets
             selected={assets.map((a) => a.id)}
             onPick={(a) => {
@@ -172,21 +181,24 @@ export default function Batch() {
               setPreview([]);
             }}
           />
-          <Text style={styles.label}>3 · Placement</Text>
+          <Text style={styles.label}>{tr("3 · Placement")}</Text>
           <Row>
             {places.map((p, i) => (
               <Action
                 key={p}
                 label={p}
                 primary={place === i}
-                onPress={() => setPlace(i)}
+                onPress={() => {
+                  setPlace(i);
+                  setPreview([]);
+                }}
               />
             ))}
           </Row>
-          {place === 3 && (
+          {
             <>
               <Action
-                label="Preview last page"
+                label="Preview placement on first PDF"
                 disabled={!files.length || !assets.length}
                 onPress={custom}
               />
@@ -224,20 +236,19 @@ export default function Batch() {
                 </View>
               )}
             </>
-          )}
+          }
           <Action
             primary
             label={"Sign " + files.length + " PDFs"}
-            disabled={
-              !files.length ||
-              !assets.length ||
-              (place === 3 && !preview.length)
-            }
+            disabled={!files.length || !assets.length || !preview.length}
             onPress={run}
           />
           {!!outputs.length && (
             <>
-              <Text style={styles.heading}>{outputs.length} saved</Text>
+              <Text style={styles.heading}>
+                {outputs.length}
+                {tr("saved")}
+              </Text>
               <Action
                 label="Share All"
                 onPress={() => shareFiles(db, outputs)}

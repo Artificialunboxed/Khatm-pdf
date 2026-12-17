@@ -1,3 +1,5 @@
+import { qrPng } from "@/engines/qr";
+import { Field as QRField, Action as QRAction } from "@/components/Controls";
 import { tr } from "@/theme/locale";
 import { Voice } from "@/components/Voice";
 import { OneTap } from "@/components/OneTap";
@@ -51,7 +53,8 @@ import {
   ColorType,
   AlphaType,
 } from "@shopify/react-native-skia";
-import { library } from "@/db/queries";
+import { freeMarks } from "@/engines/access";
+import { records, library } from "@/db/queries";
 import { record, saveEdits } from "@/db/editor";
 import { EditBlock } from "@/components/EditBlock";
 import {
@@ -128,14 +131,20 @@ function Button({
 }
 
 export default function Editor() {
-  const { id, one } = useLocalSearchParams<{ id: string; one?: string }>();
+  const { id, one, quick } = useLocalSearchParams<{
+    id: string;
+    one?: string;
+    quick?: string;
+  }>();
   const navigation = useNavigation();
   const db = useSQLiteContext();
   const ai = useAppStore((v) => v.ai);
   const pro = useAppStore((v) => v.pro);
+  const basic = !pro || quick === "1";
+  const [qrText, writeQR] = useState("");
   const [sheet, setSheet] = useState<
-    "sign" | "stamp" | "review" | "fill" | "one" | "pages" | undefined
-  >(one === "1" ? "one" : undefined);
+    "sign" | "stamp" | "review" | "fill" | "one" | "pages" | "qr" | undefined
+  >(!basic && one === "1" ? "one" : undefined);
   const [preset, setPreset] = useState<Preset>();
   const [doc, setDoc] = useState(() => library(db).get(id));
   const [pages, setPages] = useState<PageBox[]>([]);
@@ -194,10 +203,10 @@ export default function Editor() {
   usePreventRemove(busy || items.length > 0, ({ data }) => {
     if (!busy)
       Alert.alert(
-        "Leave the editor?",
+        tr("Leave the editor?"),
         storageError
           ? "Draft storage failed. Save before leaving."
-          : "Your draft can be reopened from Quick View.",
+          : "Your draft can be reopened from Quick Edit.",
         [
           { text: "Keep editing", style: "cancel" },
           ...(!storageError
@@ -266,9 +275,34 @@ export default function Editor() {
       select(remove ? undefined : item.id);
       setDraft(undefined);
     } catch {
-      Alert.alert("Edit failed", "Could not record the edit.");
+      Alert.alert(tr("Edit failed"), tr("Could not record the edit."));
     } finally {
       setBusy(false);
+    }
+  }
+  async function pickMark(which: "sign" | "stamp") {
+    if (!basic) return setSheet(which);
+    const ink = records(db);
+    const saved = freeMarks(ink.assets(), pro).filter(
+      (a) => (a.type === "company_stamp") === (which === "stamp"),
+    );
+    const selectedMark =
+      saved.find((a) => ink.setting("default:" + a.type) === a.id) ?? saved[0];
+    if (!selectedMark)
+      return router.navigate({
+        pathname: "/insert",
+        params: { setup: which === "sign" ? "signature" : "stamp" },
+      });
+    try {
+      const image = await mark(
+        selectedMark,
+        id + index + selectedMark.id,
+        index,
+        pro ? undefined : "Natural Press",
+      );
+      await change(which === "sign" ? "SIGN" : "STAMP", image);
+    } catch {
+      Alert.alert(tr("Edit failed"));
     }
   }
   function add(kind: "erase" | "text", value = "Text") {
@@ -300,7 +334,7 @@ export default function Editor() {
       setHistory(history.slice(0, -1));
       select(undefined);
     } catch {
-      Alert.alert("Could not record undo");
+      Alert.alert(tr("Could not record undo"));
     }
   }
   async function save(share: boolean) {
@@ -343,7 +377,7 @@ export default function Editor() {
         sharing
           ? "PDF saved. Sharing or history logging failed."
           : "Could not save PDF",
-        "Check storage and use text supported by Helvetica.",
+        tr("Check storage and use text supported by Helvetica."),
       );
     } finally {
       setBusy(false);
@@ -351,7 +385,10 @@ export default function Editor() {
   }
   function savedAction(callback: () => void) {
     if (items.length) {
-      Alert.alert("Save edits first", "Tap Save to include your changes.");
+      Alert.alert(
+        tr("Save edits first"),
+        tr("Tap Save to include your changes."),
+      );
       return;
     }
     callback();
@@ -401,7 +438,9 @@ export default function Editor() {
         />
       </View>
       {storageError && (
-        <Text style={styles.note}>Draft unavailable. Save before leaving.</Text>
+        <Text style={styles.note}>
+          {tr("Draft unavailable. Save before leaving.")}
+        </Text>
       )}
       <View style={{ maxHeight: 50, backgroundColor: c.bgSurface }}>
         <ScrollView
@@ -413,35 +452,55 @@ export default function Editor() {
             gap: 4,
           }}
         >
-          <Button
-            label="Khatm"
-            primary
-            disabled={!ready || busy}
-            onPress={() => setSheet("one")}
-          />
-          <Voice
-            onCommand={(text) => {
-              if (!ready || busy) return;
-              if (text.includes("last")) go(pages.length - 1);
-              else if (text.includes("first")) go(0);
-              if (
-                text.includes("khatm") ||
-                text.includes("every") ||
-                (text.includes("sign") && text.includes("stamp"))
-              )
-                setSheet("one");
-              else if (text.includes("sign")) setSheet("sign");
-              else if (text.includes("stamp")) setSheet("stamp");
-              else if (text.includes("date"))
-                add("text", new Date().toISOString().slice(0, 10));
-              else if (text.includes("undo")) undo();
-              else if (!/first|last/.test(text))
-                Alert.alert(
-                  "Try a command",
-                  "Say sign, stamp, date, undo, first page or last page.",
-                );
-            }}
-          />
+          {!basic && (
+            <>
+              {" "}
+              <Button
+                label="Khatm"
+                primary
+                disabled={!ready || busy}
+                onPress={() => setSheet("one")}
+              />
+              <Voice
+                onCommand={(text) => {
+                  if (!ready || busy) return;
+                  if (text.includes("last")) go(pages.length - 1);
+                  else if (text.includes("first")) go(0);
+                  if (
+                    text.includes("khatm") ||
+                    text.includes("every") ||
+                    (text.includes("sign") && text.includes("stamp"))
+                  )
+                    setSheet("one");
+                  else if (text.includes("sign")) setSheet("sign");
+                  else if (text.includes("stamp")) setSheet("stamp");
+                  else if (text.includes("date"))
+                    add("text", new Date().toISOString().slice(0, 10));
+                  else if (text.includes("undo")) undo();
+                  else if (!/first|last/.test(text))
+                    Alert.alert(
+                      tr("Try a command"),
+                      tr(
+                        "Say sign, stamp, date, undo, first page or last page.",
+                      ),
+                    );
+                }}
+              />
+              <Button
+                label="QR code"
+                disabled={!ready}
+                onPress={() => setSheet("qr")}
+              />
+            </>
+          )}
+          {basic && (
+            <Button
+              label={pro ? "Full editor" : "Full editor · Pro"}
+              onPress={() =>
+                pro ? router.setParams({ quick: "0" }) : router.push("/paywall")
+              }
+            />
+          )}
           <Button
             label="Pages"
             disabled={!ready}
@@ -453,18 +512,26 @@ export default function Editor() {
             onPressOut={() => compare(false)}
             style={{ padding: 12 }}
           >
-            <Text style={{ color: c.accent }}>Hold for original</Text>
+            <Text style={{ color: c.accent }}>{tr("Hold for original")}</Text>
           </Pressable>
-          <Button
-            label="Date"
-            disabled={!ready}
-            onPress={() => add("text", new Date().toISOString().slice(0, 10))}
-          />
-          <Button
-            label="Time"
-            disabled={!ready}
-            onPress={() => add("text", new Date().toTimeString().slice(0, 5))}
-          />
+          {!basic && (
+            <>
+              <Button
+                label="Date"
+                disabled={!ready}
+                onPress={() =>
+                  add("text", new Date().toISOString().slice(0, 10))
+                }
+              />
+              <Button
+                label="Time"
+                disabled={!ready}
+                onPress={() =>
+                  add("text", new Date().toTimeString().slice(0, 5))
+                }
+              />
+            </>
+          )}
           {compact && (
             <Button
               label="Compact share ✓"
@@ -473,7 +540,7 @@ export default function Editor() {
           )}
         </ScrollView>
       </View>
-      {ai && (
+      {!basic && ai && (
         <Button
           label="AI Review"
           disabled={!ready || busy}
@@ -488,7 +555,7 @@ export default function Editor() {
         }
       >
         {!doc || failed ? (
-          <Text>This PDF could not be opened.</Text>
+          <Text>{tr("This PDF could not be opened.")}</Text>
         ) : page && view && view.width > 0 ? (
           <PageZoom
             key={index + ":" + view.width}
@@ -539,7 +606,7 @@ export default function Editor() {
                 ))}
           </PageZoom>
         ) : (
-          <Text>Opening PDF…</Text>
+          <Text>{tr("Opening PDF…")}</Text>
         )}
         <View
           pointerEvents="none"
@@ -590,11 +657,26 @@ export default function Editor() {
               {active.kind === "image" && (
                 <>
                   <Button
-                    label="Rotate"
+                    label="−5°"
                     onPress={() =>
                       change("ROTATE", {
                         ...active,
-                        rotationDeg: ((active.rotationDeg ?? 0) + 15) % 360,
+                        rotationDeg: ((active.rotationDeg ?? 0) - 5) % 360,
+                      })
+                    }
+                  />
+                  <Button
+                    label={Math.round(active.rotationDeg ?? 0) + "° · Reset"}
+                    onPress={() =>
+                      change("ROTATE", { ...active, rotationDeg: 0 })
+                    }
+                  />
+                  <Button
+                    label="+5°"
+                    onPress={() =>
+                      change("ROTATE", {
+                        ...active,
+                        rotationDeg: ((active.rotationDeg ?? 0) + 5) % 360,
                       })
                     }
                   />
@@ -621,7 +703,7 @@ export default function Editor() {
         )}
         {active?.kind === "erase" && (
           <Text style={styles.note}>
-            Visual cover only. Underlying text remains recoverable.
+            {tr("Visual cover only. Underlying text remains recoverable.")}
           </Text>
         )}
         {active?.kind === "erase" && (
@@ -691,50 +773,68 @@ export default function Editor() {
             icon={Signature}
             dock
             disabled={!ready}
-            onPress={() => setSheet("sign")}
+            onPress={() => pickMark("sign")}
           />
           <Button
             label="Stamp"
             icon={Stamp}
             dock
             disabled={!ready}
-            onPress={() => setSheet("stamp")}
+            onPress={() => pickMark("stamp")}
           />
-          <Button
-            label="Autofill"
-            icon={Type}
-            dock
-            disabled={!ready}
-            onPress={() => setSheet("fill")}
-          />
-          <Button
-            label="+ Text"
-            icon={Type}
-            dock
-            disabled={!ready}
-            onPress={() => add("text")}
-          />
-          <Button
-            label="Cover"
-            icon={Eraser}
-            dock
-            disabled={!ready}
-            onPress={() => add("erase")}
-          />
-          <Button
-            label="More"
-            icon={ArrowRightLeft}
-            dock
-            disabled={!ready}
-            onPress={() =>
-              savedAction(() =>
-                router.push({
-                  pathname: "/tools",
-                  params: { id, page: String(index + 1) },
-                }),
-              )
-            }
-          />
+          {!basic && (
+            <>
+              <Button
+                label="Autofill"
+                icon={Type}
+                dock
+                disabled={!ready}
+                onPress={() => setSheet("fill")}
+              />
+              <Button
+                label="+ Text"
+                icon={Type}
+                dock
+                disabled={!ready}
+                onPress={() => add("text")}
+              />
+              <Button
+                label="Cover"
+                icon={Eraser}
+                dock
+                disabled={!ready}
+                onPress={() => add("erase")}
+              />
+            </>
+          )}
+          {basic && (
+            <Button
+              dock
+              icon={ArrowRightLeft}
+              label="Convert"
+              onPress={() =>
+                savedAction(() =>
+                  router.push({ pathname: "/convert", params: { id } }),
+                )
+              }
+            />
+          )}
+          {pro && (
+            <Button
+              label="More"
+              icon={ArrowRightLeft}
+              dock
+              disabled={!ready}
+              onPress={() =>
+                savedAction(() =>
+                  router.push({
+                    pathname: "/tools",
+                    params: { id, page: String(index + 1) },
+                  }),
+                )
+              }
+            />
+          )}
         </View>
       </View>
       {sheet && doc && (
@@ -745,7 +845,46 @@ export default function Editor() {
           <SafeAreaView style={styles.root}>
             <Button label="Close" onPress={() => setSheet(undefined)} />
             <Page>
-              {sheet === "one" ? (
+              {sheet === "qr" ? (
+                <>
+                  <Text style={paperStyles.heading}>{tr("QR code")}</Text>
+                  <Text style={paperStyles.body}>
+                    {tr(
+                      "Anyone who scans the code can read this text or link.",
+                    )}
+                  </Text>
+                  <QRField
+                    placeholder="Text or URL"
+                    value={qrText}
+                    onChangeText={writeQR}
+                  />
+                  <QRAction
+                    label="Place QR code"
+                    primary
+                    disabled={!qrText.trim()}
+                    onPress={async () => {
+                      if (!view) return;
+                      const png = await qrPng(qrText);
+                      const side = Math.min(view.width, view.height) * 0.23;
+                      await change("QR_ADD", {
+                        kind: "image",
+                        id: randomUUID(),
+                        pageIndex: index,
+                        xRatio: 0.38,
+                        yRatio: 0.4,
+                        wRatio: side / view.width,
+                        hRatio: side / view.height,
+                        color: "#000000",
+                        stamp: false,
+                        qr: true,
+                        png,
+                      });
+                      writeQR("");
+                      setSheet(undefined);
+                    }}
+                  />
+                </>
+              ) : sheet === "one" ? (
                 <OneTap
                   doc={doc}
                   commit={(edits, small) => {
@@ -773,7 +912,10 @@ export default function Editor() {
                       }}
                     >
                       <Thumbnail doc={doc} index={i} width={100} />
-                      <Text style={paperStyles.meta}>Page {i + 1}</Text>
+                      <Text style={paperStyles.meta}>
+                        {tr("Page")}
+                        {i + 1}
+                      </Text>
                     </Pressable>
                   ))}
                 </View>
@@ -789,12 +931,16 @@ export default function Editor() {
               ) : (
                 <>
                   <Text style={paperStyles.heading}>
-                    {sheet === "sign" ? "Choose signature" : "Choose stamp"}
+                    {sheet === "sign"
+                      ? tr("Choose signature")
+                      : tr("Choose stamp")}
                   </Text>
-                  <Presets
-                    value={preset ?? "Natural Press"}
-                    choose={(p) => setPreset(p)}
-                  />
+                  {!basic && (
+                    <Presets
+                      value={preset ?? "Natural Press"}
+                      choose={(p) => setPreset(p)}
+                    />
+                  )}
                   <Assets
                     kind={sheet}
                     onPick={async (a) => {
@@ -827,7 +973,7 @@ export default function Editor() {
               <TextInput
                 autoFocus
                 selectTextOnFocus
-                accessibilityLabel="Edit text"
+                accessibilityLabel={tr("Edit text")}
                 value={draft.text}
                 onChangeText={(text) => setDraft({ ...draft, text })}
                 style={{
@@ -849,7 +995,10 @@ export default function Editor() {
                     })
                   }
                 />
-                <Text>{draft.fontSize} pt</Text>
+                <Text>
+                  {draft.fontSize}
+                  {tr("pt")}
+                </Text>
                 <Button
                   label="+"
                   onPress={() =>

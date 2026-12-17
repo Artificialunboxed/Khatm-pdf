@@ -1,3 +1,5 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
 import { useCallback, useState, useRef, useEffect } from "react";
 import { View, Text, AppState, ScrollView, Alert } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -82,6 +84,8 @@ export default function Vault() {
     }
   }
   const vault = records(db);
+  if (!pro && (!vault.vault().length || move))
+    return <ProGate title="Vault · Pro" />;
   const items = opened ? vault.vault() : [];
   const armed = pro && opened && vault.setting("wipe") === "on";
   const copy = { ...type.body, color: c.bgCanvas };
@@ -120,7 +124,7 @@ export default function Vault() {
           color: c.bgSurface,
         }}
       >
-        {opened ? "Private Vault" : "Vault is locked"}
+        {opened ? tr("Private Vault") : tr("Vault is locked")}
       </Text>
       {!opened ? (
         <>
@@ -131,8 +135,10 @@ export default function Vault() {
             ]}
           >
             {hasPin
-              ? "Unlock with your six-digit PIN or biometrics."
-              : "Create a six-digit PIN. Keep a backup elsewhere. Files that fail integrity checks cannot be restored."}
+              ? tr("Unlock with your six-digit PIN or biometrics.")
+              : tr(
+                  "Create a six-digit PIN. Keep a backup elsewhere. Files that fail integrity checks cannot be restored.",
+                )}
           </Text>
           <Field
             secureTextEntry
@@ -188,7 +194,7 @@ export default function Vault() {
             <Action
               label="Lock a PDF"
               onPress={() =>
-                !pro && items.length
+                !pro
                   ? router.push("/paywall")
                   : (router.setParams({ move: "" }), setPicking(!picking))
               }
@@ -204,8 +210,10 @@ export default function Vault() {
                 return;
               }
               Alert.alert(
-                "Permanently erase all Vault files?",
-                "After five consecutive incorrect PINs every Vault file and its key will be destroyed. This cannot be undone.",
+                tr("Permanently erase all Vault files?"),
+                tr(
+                  "After five consecutive incorrect PINs every Vault file and its key will be destroyed. This cannot be undone.",
+                ),
                 [
                   { text: "Cancel", style: "cancel" },
                   {
@@ -222,7 +230,8 @@ export default function Vault() {
               );
             }}
           />
-          {picking &&
+          {pro &&
+            picking &&
             library(db)
               .list()
               .filter((doc) => !move || doc.id === move)
@@ -232,7 +241,7 @@ export default function Vault() {
                   label={"Move to Vault · " + doc.title}
                   onPress={async () => {
                     if (key.current) {
-                      if (!pro && items.length) return router.push("/paywall");
+                      if (!pro) return router.push("/paywall");
                       await lockFile(db, doc, key.current, pro);
                       router.setParams({ move: "" });
                       lock();
@@ -240,7 +249,9 @@ export default function Vault() {
                   }}
                 />
               ))}
-          {!items.length && <Text style={copy}>No encrypted files yet.</Text>}
+          {!items.length && (
+            <Text style={copy}>{tr("No encrypted files yet.")}</Text>
+          )}
           {items.map((item) => (
             <View
               key={item.id}

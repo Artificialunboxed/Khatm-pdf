@@ -19,7 +19,7 @@ test.each([
   ["/", "Open Your First PDF"],
   ["/insert", "No saved signatures"],
   ["/folder", "Your folder is empty"],
-  ["/vault", "Vault is locked"],
+  ["/vault", "Vault · Pro"],
   ["/settings", "Team workspace"],
 ])("renders %s", async (initialUrl, label) => {
   renderRouter(
@@ -36,7 +36,7 @@ test.each([
   expect(await screen.findByText(label)).toBeTruthy();
 });
 
-test("pinning in Folder makes the document visible in Quick View", async () => {
+test("pinning in Folder makes the document visible in Quick Edit", async () => {
   const doc = { id: "1", title: "Lease.pdf", is_pinned: 0 };
   mockDb.getAllSync.mockImplementation((_sql?: string, pinned?: number) =>
     pinned && !doc.is_pinned ? [] : [doc],
@@ -57,9 +57,9 @@ test("pinning in Folder makes the document visible in Quick View", async () => {
     },
     { initialUrl: "/folder" },
   );
-  fireEvent.press(await screen.findByLabelText("Pin to Quick View"));
+  fireEvent.press(await screen.findByLabelText("Pin to Quick Edit"));
   expect(doc.is_pinned).toBe(1);
-  fireEvent.press(screen.getByText("Quick View"));
+  fireEvent.press(screen.getByText("Quick Edit"));
   expect(await screen.findByText("Lease.pdf")).toBeTruthy();
   expect(navigation.getPathname()).toBe("/");
 });

@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState } from "react";
 import { Text, Switch, View } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -132,11 +133,11 @@ export function OneTap({
   }
   return (
     <>
-      <Text style={styles.title}>Khatm One-Tap</Text>
+      <Text style={styles.title}>{tr("Khatm One-Tap")}</Text>
       <Text style={styles.body}>
-        Prepare a draft, then check every page in the editor. Auto looks for a
-        signature label and falls back to the footer. Your selected marks,
-        placement and remembered Autofill details are saved with this profile.
+        {tr(
+          "Prepare a draft, then check every page in the editor. Auto looks for a signature label and falls back to the footer. Your selected marks, placement and remembered Autofill details are saved with this profile.",
+        )}
       </Text>
       <Row>
         {profiles.map((p) => (
@@ -188,7 +189,7 @@ export function OneTap({
           />
         </View>
       ))}
-      <Text style={styles.heading}>Signature</Text>
+      <Text style={styles.heading}>{tr("Signature")}</Text>
       <Assets
         kind="sign"
         selected={[recipe.signature]}
@@ -196,7 +197,7 @@ export function OneTap({
           patch({ signature: a.id === recipe.signature ? "" : a.id })
         }
       />
-      <Text style={styles.heading}>Stamp</Text>
+      <Text style={styles.heading}>{tr("Stamp")}</Text>
       <Assets
         kind="stamp"
         selected={[recipe.stamp]}

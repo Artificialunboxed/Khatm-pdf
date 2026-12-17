@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import {
@@ -18,8 +19,8 @@ export function Voice({ onCommand }: { onCommand: (value: string) => void }) {
   useSpeechRecognitionEvent("error", (e) => {
     if (e.error !== "aborted")
       Alert.alert(
-        "Offline speech unavailable",
-        "Check permissions and installed speech languages.",
+        tr("Offline speech unavailable"),
+        tr("Check permissions and installed speech languages."),
       );
   });
   useSpeechRecognitionEvent("result", (e) => {

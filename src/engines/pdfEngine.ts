@@ -19,7 +19,7 @@ export type Overlay = NormalizedRect & {
 } & (
     | { kind: "text"; text: string; fontSize: number; handwritten?: boolean }
     | { kind: "erase"; manual?: boolean }
-    | { kind: "image"; png: string; stamp: boolean }
+    | { kind: "image"; png: string; stamp: boolean; qr?: boolean }
   );
 
 function pageBox(page: PDFPage) {

@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState, useEffect, useRef } from "react";
 import {
   Animated,
@@ -66,10 +67,10 @@ export function Launch() {
             marginTop: 26,
           }}
         >
-          Khatm PDF
+          {tr("Khatm PDF")}
         </Text>
         <Text style={{ fontSize: 16, color: "#1E40AF", marginTop: 10 }}>
-          Sign it. Stamp it. Done.
+          {tr("Sign it. Stamp it. Done.")}
         </Text>
       </LinearGradient>
     </Animated.View>

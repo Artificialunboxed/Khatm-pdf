@@ -1,3 +1,6 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
+import { useAppStore } from "@/store/useAppStore";
 import { useState } from "react";
 import { Text, Alert } from "react-native";
 import { File, Paths } from "expo-file-system";
@@ -12,6 +15,10 @@ import { local, persist } from "@/db/files";
 import { pack, unpack } from "@/engines/archive";
 import { record } from "@/db/editor";
 export default function Backup() {
+  const pro = useAppStore((v) => v.pro);
+  return pro ? <Unlocked /> : <ProGate />;
+}
+function Unlocked() {
   const db = useSQLiteContext(),
     docs = library(db).list();
   const [password, set] = useState(""),
@@ -80,7 +87,7 @@ export default function Backup() {
       } finally {
         handle.close();
       }
-      Alert.alert("Restored to Folder", total + " PDFs added.");
+      Alert.alert(tr("Restored to Folder"), total + " PDFs added.");
     } catch {
       throw Error(
         total
@@ -98,14 +105,16 @@ export default function Backup() {
   return (
     <Page title="Encrypted backup">
       <Text style={styles.body}>
-        Save all {docs.length} Folder PDFs and pins to Files, iCloud Drive or
-        another cloud app using the share sheet. This manual snapshot excludes
-        Vault, signatures, stamps, profile details, OCR and history.
+        {tr("Save all")}
+        {docs.length}
+        {tr(
+          "Folder PDFs and pins to Files, iCloud Drive or another cloud app using the share sheet. This manual snapshot excludes Vault, signatures, stamps, profile details, OCR and history.",
+        )}
       </Text>
       <Text style={styles.meta}>
-        AES-256-GCM · Keep the passphrase separately. It cannot be recovered.
-        Delete local backup copies from share destinations when no longer
-        needed.
+        {tr(
+          "AES-256-GCM · Keep the passphrase separately. It cannot be recovered. Delete local backup copies from share destinations when no longer needed.",
+        )}
       </Text>
       {busy ? (
         <Text style={styles.heading}>{busy}</Text>
@@ -132,8 +141,9 @@ export default function Backup() {
             onPress={backup}
           />
           <Text style={styles.meta}>
-            To restore, enter only the original passphrase and choose a .khatm
-            file. Each PDF is added as a new copy.
+            {tr(
+              "To restore, enter only the original passphrase and choose a .khatm file. Each PDF is added as a new copy.",
+            )}
           </Text>
           <Action
             disabled={password.length < 12}

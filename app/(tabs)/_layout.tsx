@@ -1,7 +1,7 @@
 import { tr } from "@/theme/locale";
 import { Brand } from "@/components/Brand";
 import { Tabs, Link } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Star,
@@ -11,43 +11,8 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react-native";
-import { colors as c, space as s, type, radius } from "@/theme/tokens";
-import { useMode } from "@/mode";
+import { colors as c, space as s, type } from "@/theme/tokens";
 
-function Mode() {
-  const { ai, toggle } = useMode();
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel="AI mode"
-      accessibilityState={{ checked: ai }}
-      onPress={toggle}
-      hitSlop={6}
-      style={{
-        flexDirection: "row",
-        padding: s.xs,
-        borderRadius: radius.pill,
-        backgroundColor: c.bgSubtle,
-      }}
-    >
-      {["Normal", "AI"].map((label, index) => (
-        <Text
-          key={label}
-          style={{
-            ...type.caption,
-            paddingVertical: 6,
-            paddingHorizontal: 10,
-            borderRadius: radius.pill,
-            backgroundColor: ai === Boolean(index) ? c.bgSurface : c.bgSubtle,
-            color: ai === Boolean(index) ? c.accent : c.inkSecondary,
-          }}
-        >
-          {label}
-        </Text>
-      ))}
-    </Pressable>
-  );
-}
 function tab(title: string, Icon: LucideIcon) {
   const vault = title === "Vault";
   return {
@@ -66,9 +31,8 @@ function tab(title: string, Icon: LucideIcon) {
           marginRight: s.md,
         }}
       >
-        {!vault && <Mode />}
         <Link href="/settings" asChild>
-          <Pressable accessibilityLabel="Settings" hitSlop={10}>
+          <Pressable accessibilityLabel={tr("Settings")} hitSlop={10}>
             <Settings color={vault ? c.bgCanvas : c.inkPrimary} size={22} />
           </Pressable>
         </Link>
@@ -97,8 +61,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.bgCanvas },
       }}
     >
-      <Tabs.Screen name="index" options={tab("Quick View", Star)} />
-      <Tabs.Screen name="insert" options={tab("Insert", PenTool)} />
+      <Tabs.Screen name="index" options={tab("Quick Edit", Star)} />
+      <Tabs.Screen name="insert" options={tab("Edit", PenTool)} />
       <Tabs.Screen name="folder" options={tab("Folder", Folder)} />
       <Tabs.Screen name="vault" options={tab("Vault", Shield)} />
     </Tabs>

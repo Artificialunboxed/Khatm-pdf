@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState } from "react";
 import { Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -11,7 +12,7 @@ import { extract, nativePdf } from "@/engines/nativePdf";
 import { library } from "@/db/queries";
 import { record } from "@/db/editor";
 import { shareFiles, persist, local } from "@/db/files";
-import { useAppStore } from "@/store/useAppStore";
+
 import { Action, Row, Field } from "@/components/Controls";
 import { Page, styles } from "@/components/Paper";
 
@@ -37,8 +38,7 @@ function format(note: string) {
 }
 export default function Convert() {
   const { id, page } = useLocalSearchParams<{ id?: string; page?: string }>();
-  const db = useSQLiteContext(),
-    pro = useAppStore((v) => v.pro);
+  const db = useSQLiteContext();
   const doc = id ? library(db).get(id) : null;
   const [note, setNote] = useState(""),
     [title, setTitle] = useState("");
@@ -55,7 +55,6 @@ export default function Convert() {
       if (result.canceled) return;
       data = await imagesToPdf(result.assets.map((a) => a.uri));
     } else {
-      if (!pro) return router.push("/paywall");
       const tmp = new File(
         (await printToFileAsync({ html: format(note) })).uri,
       );
@@ -76,7 +75,7 @@ export default function Convert() {
   }
   async function exportFile(ext: "png" | "jpg" | "txt" | "md") {
     if (!doc) return;
-    if (!pro) return router.push("/paywall");
+
     const uri = local(doc).uri,
       files: File[] = [],
       prefix = "Khatm-export-" + randomUUID();
@@ -146,12 +145,13 @@ export default function Convert() {
             ))}
           </Row>
           <Text style={styles.body}>
-            Text exports include the entire selectable text layer, including
-            visually covered content. Multiple images share as a ZIP.
+            {tr(
+              "Text exports include the entire selectable text layer, including visually covered content. Multiple images share as a ZIP.",
+            )}
           </Text>
         </>
       )}
-      <Text style={styles.heading}>Create PDF</Text>
+      <Text style={styles.heading}>{tr("Create PDF")}</Text>
       <Field placeholder="File name" value={title} onChangeText={setTitle} />
       <Action
         primary

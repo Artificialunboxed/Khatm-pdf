@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import { File, Paths } from "expo-file-system";
@@ -74,7 +75,7 @@ export default function History() {
       />
       {!shown.length && (
         <Text style={styles.body}>
-          {events.length ? "No matching activity" : "No activity yet"}
+          {events.length ? tr("No matching activity") : tr("No activity yet")}
         </Text>
       )}
       <View>

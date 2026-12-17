@@ -16,6 +16,9 @@ export function migrate(db: Database) {
   if (version > 2) throw new Error("Unsupported library version");
   function tools() {
     db.execSync(`CREATE TABLE IF NOT EXISTS document_work(id TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE,version TEXT,draft TEXT,opened INTEGER,collection TEXT,expiry TEXT,notification TEXT);
+ CREATE TRIGGER IF NOT EXISTS count_pdfs AFTER INSERT ON documents BEGIN
+ INSERT INTO app_settings(key,value) VALUES('processedPDFs','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1;
+ END;
  CREATE TRIGGER IF NOT EXISTS expire_work AFTER UPDATE OF file_uri ON documents WHEN OLD.file_uri<>NEW.file_uri BEGIN UPDATE document_work SET draft=NULL,version=NEW.file_uri WHERE id=NEW.id; END;`);
   }
   if (version === 2) return tools();

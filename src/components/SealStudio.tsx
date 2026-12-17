@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useRef, useState } from "react";
 import { View, Text } from "react-native";
 import Svg, { Circle, Text as Ink, Line } from "react-native-svg";
@@ -16,7 +17,7 @@ export function SealStudio({
   const svg = useRef<Svg>(null);
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Company seal</Text>
+      <Text style={styles.heading}>{tr("Company seal")}</Text>
       <Field
         placeholder="Business name"
         maxLength={23}

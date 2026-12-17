@@ -129,10 +129,9 @@ export async function lockFile(
   key: Uint8Array,
   pro: boolean,
 ) {
+  if (!pro) throw Error("Vault requires Pro.");
   const src = new File(Paths.document, doc.file_uri);
   const bytes = src.bytesSync();
-  if (!pro && records(db).vault().length)
-    throw Error("Upgrade to Pro for more than one protected PDF.");
   const { ciphertext, ...meta } = encrypt(bytes, key);
   bytes.fill(0);
   const dir = folder();

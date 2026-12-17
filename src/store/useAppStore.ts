@@ -11,7 +11,7 @@ type State = {
 };
 export const useAppStore = create<State>((set) => ({
   ai: false,
-  toggle: () => set((v) => ({ ai: !v.ai })),
+  toggle: () => set((v) => ({ ai: v.pro && !v.ai })),
   pro: false,
   team: false,
   docs: [],

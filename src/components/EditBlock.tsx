@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useRef, useState, useMemo, useLayoutEffect } from "react";
 import {
   Image,
@@ -227,7 +228,7 @@ export function EditBlock(props: Props) {
         <>
           <View pointerEvents="none" style={[styles.inner, styles.outline]} />
           <Pressable
-            accessibilityLabel="Delete block"
+            accessibilityLabel={tr("Delete block")}
             hitSlop={6}
             style={[styles.handle, { top: 1 }]}
             onPress={remove}
@@ -235,7 +236,7 @@ export function EditBlock(props: Props) {
             <Text style={{ color: c.bgSurface }}>×</Text>
           </Pressable>
           <View
-            accessibilityLabel="Resize block"
+            accessibilityLabel={tr("Resize block")}
             {...resizeHandle}
             style={[styles.handle, { bottom: 1, right: 1 }]}
           >

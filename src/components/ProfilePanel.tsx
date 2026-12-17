@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState, useEffect } from "react";
 import { Text, View, Alert } from "react-native";
 import * as Secure from "expo-secure-store";
@@ -22,24 +23,26 @@ export function ProfilePanel({
   useEffect(() => {
     Secure.getItemAsync(key)
       .then((v) => set({ ...JSON.parse(v || "{}"), Date: today() }))
-      .catch(() => Alert.alert("Profile unavailable"))
+      .catch(() => Alert.alert(tr("Profile unavailable")))
       .finally(() => enable(true));
   }, []);
   return (
     <>
-      <Text style={styles.heading}>Autofill</Text>
+      <Text style={styles.heading}>{tr("Autofill")}</Text>
       <Text style={styles.meta}>
         {insert
-          ? "Tap a value to place it on this page."
-          : "Preview matches for empty PDF form fields. For scans, use Autofill in the editor."}{" "}
-        Only saved details stay on this device. The date resets daily.
+          ? tr("Tap a value to place it on this page.")
+          : tr(
+              "Preview matches for empty PDF form fields. For scans, use Autofill in the editor.",
+            )}{" "}
+        {tr("Only saved details stay on this device. The date resets daily.")}
       </Text>
       {fields.map((k) => (
         <View key={k} style={{ gap: 5 }}>
-          <Text style={styles.meta}>{k}</Text>
+          <Text style={styles.meta}>{tr(k)}</Text>
           <Field
             editable={ready}
-            accessibilityLabel={k}
+            accessibilityLabel={tr(k)}
             value={profile[k] ?? ""}
             maxLength={180}
             onChangeText={(v) => {
@@ -50,7 +53,7 @@ export function ProfilePanel({
           {insert && !!profile[k]?.trim() && (
             <Action
               quiet
-              label={"Insert " + k.toLowerCase()}
+              label={tr("Insert") + " " + tr(k)}
               onPress={() => insert(profile[k]!.trim())}
             />
           )}
@@ -66,7 +69,7 @@ export function ProfilePanel({
               JSON.stringify({ ...profile, Date: undefined }),
               { keychainAccessible: Secure.WHEN_UNLOCKED_THIS_DEVICE_ONLY },
             );
-            Alert.alert("Details saved");
+            Alert.alert(tr("Details saved"));
           }}
         />
         <Action
@@ -95,7 +98,7 @@ export function ProfilePanel({
         />
       )}
       {matches?.length === 0 && (
-        <Text style={styles.body}>No matching empty fields.</Text>
+        <Text style={styles.body}>{tr("No matching empty fields.")}</Text>
       )}
       {matches?.map((m) => (
         <Action

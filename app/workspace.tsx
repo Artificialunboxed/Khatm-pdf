@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState } from "react";
 import { Text, View, Alert } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -64,12 +65,13 @@ export default function Workspace() {
   return (
     <Page title="Shared folder">
       <Text style={styles.body}>
-        Upload only documents all workspace members may read. Each download
-        creates an independent copy on this device.
+        {tr(
+          "Upload only documents all workspace members may read. Each download creates an independent copy on this device.",
+        )}
       </Text>
       {!origin ? (
         <Text style={styles.meta}>
-          This build has no connected team service.
+          {tr("This build has no connected team service.")}
         </Text>
       ) : (
         <>
@@ -115,7 +117,7 @@ export default function Workspace() {
                         "imported",
                         "TEAM_DOWNLOAD",
                       );
-                      Alert.alert("Saved to Folder");
+                      Alert.alert(tr("Saved to Folder"));
                     }}
                   />
                   {status.role === "owner" && (
@@ -123,14 +125,14 @@ export default function Workspace() {
                       danger
                       label="Remove shared copy"
                       onPress={() =>
-                        Alert.alert("Remove for everyone?", f.title, [
+                        Alert.alert(tr("Remove for everyone?"), f.title, [
                           { text: "Cancel" },
                           {
                             text: "Remove",
                             style: "destructive",
                             onPress: () =>
                               send("delete", { id: f.id }).catch(() =>
-                                Alert.alert("Removal failed"),
+                                Alert.alert(tr("Removal failed")),
                               ),
                           },
                         ])
@@ -141,7 +143,7 @@ export default function Workspace() {
               ))}
               {status.role !== "viewer" && (
                 <>
-                  <Text style={styles.heading}>Share with team</Text>
+                  <Text style={styles.heading}>{tr("Share with team")}</Text>
                   {library(db)
                     .list()
                     .map((doc) => (

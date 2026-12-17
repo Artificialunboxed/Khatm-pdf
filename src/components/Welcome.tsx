@@ -1,3 +1,5 @@
+import { tr } from "@/theme/locale";
+import { router } from "expo-router";
 import { GlassIcon } from "./Launch";
 import { useState } from "react";
 import { Modal, Text, View } from "react-native";
@@ -18,7 +20,7 @@ const slides = [
   [
     Signature,
     "Your signature, ready.",
-    "Save your signature and company stamp in Insert. Tap once to move a mark, then drag its corner to resize.",
+    "Draw or upload a signature and create your default stamp. You can change both in Edit.",
   ],
   [
     ShieldCheck,
@@ -55,7 +57,7 @@ export function Welcome() {
               flex: 1,
               justifyContent: "center",
               gap: 24,
-              paddingVertical: 36,
+              paddingVertical: 16,
             }}
           >
             {index === 0 ? (
@@ -74,10 +76,37 @@ export function Welcome() {
                 <Icon color={c.accent} size={46} strokeWidth={1.4} />
               </View>
             )}
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.body}>{body}</Text>
+            <Text style={styles.title}>{tr(title)}</Text>
+            <Text style={styles.body}>{tr(body)}</Text>
           </View>
-          <Text style={styles.meta}>{index + 1} / 3 · No account required</Text>
+          {index === 0 && (
+            <>
+              <Action
+                label="Create or upload signature"
+                onPress={() => {
+                  finish();
+                  router.navigate({
+                    pathname: "/insert",
+                    params: { setup: "signature" },
+                  });
+                }}
+              />
+              <Action
+                label="Create or upload stamp"
+                onPress={() => {
+                  finish();
+                  router.navigate({
+                    pathname: "/insert",
+                    params: { setup: "stamp" },
+                  });
+                }}
+              />
+            </>
+          )}
+          <Text style={styles.meta}>
+            {index + 1}
+            {tr("/ 3 · No account required")}
+          </Text>
           <Action
             primary
             label={index === 2 ? "Get started" : "Continue"}

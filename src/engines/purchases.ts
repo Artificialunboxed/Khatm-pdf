@@ -19,6 +19,7 @@ export const plans = [
 function apply(info: CustomerInfo) {
   const active = info.entitlements.active;
   useAppStore.setState({
+    ...(!active.pro && !active.team ? { ai: false } : {}),
     pro: !!(active.pro || active.team),
     team: !!active.team,
     ...(!active.team ? { workspace: undefined } : {}),

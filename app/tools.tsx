@@ -1,3 +1,6 @@
+import { tr } from "@/theme/locale";
+import { ProGate } from "@/components/ProGate";
+import { useAppStore } from "@/store/useAppStore";
 import { DocumentDesk } from "@/components/DocumentDesk";
 import {
   languages,
@@ -18,6 +21,10 @@ import { local, persist } from "@/db/files";
 import { levels, compress, recognize } from "@/engines/raster";
 const size = (n: number) => Math.ceil(n / 1024) + " KB";
 export default function Tools() {
+  const pro = useAppStore((v) => v.pro);
+  return pro ? <Unlocked /> : <ProGate />;
+}
+function Unlocked() {
   const [lang, chooseLanguage] = useState<Language>("Automatic"),
     { worker, read } = useReader();
   const reader =
@@ -75,10 +82,16 @@ export default function Tools() {
       />
       <DocumentDesk doc={doc} save={save} />
       <Text style={styles.meta}>
-        {doc.page_count} pages · {size(src.size)} · Originals stay intact
+        {doc.page_count}
+        {tr("pages ·")}
+        {size(src.size)}
+        {tr("· Originals stay intact")}
       </Text>
       {page > 0 ? (
-        <Text style={styles.body}>Processing page {page}…</Text>
+        <Text style={styles.body}>
+          {tr("Processing page")}
+          {page}…
+        </Text>
       ) : (
         <>
           {["Read text · OCR", "Autofill", "Compress"].map((name) => (
@@ -97,9 +110,9 @@ export default function Tools() {
                 ) : name === "Compress" ? (
                   <>
                     <Text style={styles.meta}>
-                      Original keeps text and forms. Other presets turn pages
-                      into images and remove interactive fields and selectable
-                      text.
+                      {tr(
+                        "Original keeps text and forms. Other presets turn pages into images and remove interactive fields and selectable text.",
+                      )}
                     </Text>
                     <Row>
                       {(["Original", "Small", "Balanced", "Fine"] as const).map(
@@ -140,7 +153,7 @@ export default function Tools() {
                           {result.length < src.size
                             ? Math.round(100 * (1 - result.length / src.size)) +
                               "% smaller"
-                            : "No savings with this preset"}
+                            : tr("No savings with this preset")}
                         </Text>
                         <Action
                           primary
@@ -154,9 +167,9 @@ export default function Tools() {
                 ) : (
                   <>
                     <Text style={styles.meta}>
-                      Recognize printed text offline. Search it in Folder or
-                      export it with Convert. Check names and amounts before
-                      use.
+                      {tr(
+                        "Recognize printed text offline. Search it in Folder or export it with Convert. Check names and amounts before use.",
+                      )}
                     </Text>
                     {languageOptions}
                     <Action
@@ -179,7 +192,10 @@ export default function Tools() {
                     )}
                     {pages.map((p, i) => (
                       <View key={i} style={styles.card}>
-                        <Text style={styles.meta}>Page {i + 1}</Text>
+                        <Text style={styles.meta}>
+                          {tr("Page")}
+                          {i + 1}
+                        </Text>
                         <Text selectable style={styles.body}>
                           {p || "No text found"}
                         </Text>

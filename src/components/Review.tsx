@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { useState } from "react";
 import { Text } from "react-native";
 import { router } from "expo-router";
@@ -14,18 +15,20 @@ export function Review({ doc, close }: { doc: Document; close: () => void }) {
   const [message, setMessage] = useState("");
   return (
     <>
-      <Text style={styles.heading}>Review before signing</Text>
+      <Text style={styles.heading}>{tr("Review before signing")}</Text>
       <Text style={styles.body}>
-        External AI copies a prompt and opens your share sheet. Pick an
-        assistant and paste the prompt with the PDF.
+        {tr(
+          "External AI copies a prompt and opens your share sheet. Pick an assistant and paste the prompt with the PDF.",
+        )}
       </Text>
       <Action
         label="External AI · Gemini or another app"
         onPress={() => external(db, doc)}
       />
       <Text style={styles.body}>
-        In-app review sends up to 25,000 characters of selectable text,
-        including covered content, to the configured service.
+        {tr(
+          "In-app review sends up to 25,000 characters of selectable text, including covered content, to the configured service.",
+        )}
       </Text>
       <Action
         primary

@@ -1,3 +1,6 @@
+import { DeviceFolders } from "./DeviceFolders";
+import { records } from "@/db/queries";
+import { promotionDue } from "@/engines/access";
 import { tr } from "@/theme/locale";
 import { Thumbnail } from "./Thumbnail";
 import { Action, Row, Field } from "./Controls";
@@ -28,7 +31,7 @@ import {
   ArrowDownAZ,
 } from "lucide-react-native";
 import { library, type Document } from "@/db/queries";
-import { importPdf } from "@/db/importPdf";
+import { importWithId } from "@/db/importPdf";
 import { colors as c, radius, space as s, type } from "@/theme/tokens";
 import { Empty, Page, styles } from "./Paper";
 
@@ -52,11 +55,19 @@ export default function Library({ quick = false }: { quick?: boolean }) {
     .slice(0, 8);
   const [collection, group] = useState("");
   const pro = useAppStore((v) => v.pro);
+  const prefs = records(db),
+    total = Number(prefs.setting("processedPDFs") || 0);
+  const [dismissed, dismiss] = useState(() =>
+    Number(prefs.setting("lastPromo") || 0),
+  );
   const [menu, setMenu] = useState("");
   const [rename, setRename] = useState<string>();
   const [filter, setFilter] = useState("All");
   function open(doc: Document) {
-    router.push({ pathname: "/editor/[id]", params: { id: doc.id } });
+    router.push({
+      pathname: "/editor/[id]",
+      params: { id: doc.id, quick: quick ? "1" : "0" },
+    });
   }
   async function copy(doc: Document) {
     if (!pro) return router.push("/paywall");
@@ -89,7 +100,10 @@ export default function Library({ quick = false }: { quick?: boolean }) {
     setBusy(true);
     setError("");
     try {
-      if (await importPdf(db, quick)) {
+      const id = await importWithId(db, quick);
+      if (id) {
+        if (quick)
+          router.push({ pathname: "/editor/[id]", params: { id, quick: "1" } });
         setQuery("");
         setFilter("All");
         setAlpha(false);
@@ -109,7 +123,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
       library(db).pin(doc.id, !doc.is_pinned);
       refresh();
     } catch {
-      setError("Could not update Quick View. Try again.");
+      setError("Could not update Quick Edit. Try again.");
     }
   }
   const hits = new Set(
@@ -143,7 +157,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
     );
   if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
   return (
-    <Page title={quick ? "Quick View" : "Folder"} offline>
+    <Page title={quick ? "Quick Edit" : "Folder"} offline>
       {quick && (
         <Text style={styles.body}>{tr("Sign it. Stamp it. Done.")}</Text>
       )}
@@ -153,12 +167,29 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         label="Scan document"
         onPress={() => router.push("/scan")}
       />
-      {quick && (
-        <Action
-          quiet
-          label="Business templates"
-          onPress={() => router.push("/templates")}
-        />
+      {!quick && <DeviceFolders />}
+      {quick && promotionDue(pro, total, dismissed) && (
+        <View style={styles.card}>
+          <Text style={styles.meta}>{tr("Khatm PDF Pro")}</Text>
+          <Text style={styles.body}>
+            {tr(
+              "Add password protection, compression and unlimited signatures.",
+            )}
+          </Text>
+          <Row>
+            <Action
+              label="View Pro plans"
+              onPress={() => router.push("/paywall")}
+            />
+            <Action
+              label="Dismiss"
+              onPress={() => {
+                prefs.set("lastPromo", String(total));
+                dismiss(total);
+              }}
+            />
+          </Row>
+        </View>
       )}
       {quick && !!recent.length && (
         <>
@@ -176,7 +207,9 @@ export default function Library({ quick = false }: { quick?: boolean }) {
               >
                 <Thumbnail doc={d} width={106} />
                 <Text numberOfLines={2} style={styles.meta}>
-                  {work.find((w) => w.id === d.id)?.editing ? "Draft · " : ""}
+                  {work.find((w) => w.id === d.id)?.editing
+                    ? tr("Draft · ")
+                    : ""}
                   {d.title}
                 </Text>
               </Pressable>
@@ -222,10 +255,10 @@ export default function Library({ quick = false }: { quick?: boolean }) {
           <Plus size={20} color={c.bgSurface} />
           <Text style={ui.action}>
             {busy
-              ? "Importing…"
+              ? tr("Importing…")
               : quick && !docs.length
-                ? "Open Your First PDF"
-                : "Import PDF"}
+                ? tr("Open Your First PDF")
+                : tr("Import PDF")}
           </Text>
         </Pressable>
         <Action
@@ -239,7 +272,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         <View style={ui.filters}>
           {["All", "Signed", "Converted", "Recent"].map((f) => (
             <Pressable
-              key={f}
+              key={tr(f)}
               accessibilityRole="button"
               accessibilityState={{ selected: filter === f }}
               onPress={() => setFilter(f)}
@@ -251,7 +284,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                   filter === f && { color: c.accent, fontWeight: "700" },
                 ]}
               >
-                {f}
+                {tr(f)}
               </Text>
             </Pressable>
           ))}
@@ -266,16 +299,16 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         <View style={ui.search}>
           <Search color={c.inkSecondary} size={20} />
           <TextInput
-            accessibilityLabel="Search PDFs"
+            accessibilityLabel={tr("Search PDFs")}
             clearButtonMode="while-editing"
-            placeholder="Search titles and scanned text"
+            placeholder={tr("Search titles and scanned text")}
             placeholderTextColor={c.inkSecondary}
             style={ui.name}
             value={query}
             onChangeText={setQuery}
           />
           <Pressable
-            accessibilityLabel="Sort by name"
+            accessibilityLabel={tr("Sort by name")}
             accessibilityState={{ selected: alpha }}
             hitSlop={10}
             onPress={() => setAlpha(!alpha)}
@@ -288,7 +321,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
         <View>
           {!shown.length ? (
             <View style={styles.card}>
-              <Text style={styles.body}>No matching PDFs</Text>
+              <Text style={styles.body}>{tr("No matching PDFs")}</Text>
               <Action
                 label="Clear search and filters"
                 onPress={() => {
@@ -299,14 +332,17 @@ export default function Library({ quick = false }: { quick?: boolean }) {
             </View>
           ) : (
             <Text style={[styles.label, { marginBottom: 12 }]}>
-              {quick ? "PINNED" : "DOCUMENTS"} · {shown.length}
+              {quick ? tr("PINNED") : tr("DOCUMENTS")} · {shown.length}
             </Text>
           )}
           {shown.map((doc) => (
             <View key={doc.id} style={[styles.card, { marginBottom: s.md }]}>
               <View style={ui.tools}>
                 <Link
-                  href={{ pathname: "/editor/[id]", params: { id: doc.id } }}
+                  href={{
+                    pathname: "/editor/[id]",
+                    params: { id: doc.id, quick: quick ? "1" : "0" },
+                  }}
                   asChild
                 >
                   <Pressable
@@ -351,8 +387,8 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                   accessibilityRole="button"
                   accessibilityLabel={
                     doc.is_pinned
-                      ? "Unpin from Quick View"
-                      : "Pin to Quick View"
+                      ? "Unpin from Quick Edit"
+                      : "Pin to Quick Edit"
                   }
                   hitSlop={10}
                   onPress={() => toggle(doc)}
@@ -366,9 +402,12 @@ export default function Library({ quick = false }: { quick?: boolean }) {
               <View style={ui.footer}>
                 <Action
                   quiet
-                  label="Tools"
+                  label={pro ? "Tools" : "Merge / split"}
                   onPress={() =>
-                    router.push({ pathname: "/tools", params: { id: doc.id } })
+                    router.push({
+                      pathname: pro ? "/tools" : "/organize",
+                      params: { id: doc.id },
+                    })
                   }
                 />
                 <Action
@@ -408,7 +447,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                   ) : (
                     <>
                       <Field
-                        accessibilityLabel="File name"
+                        accessibilityLabel={tr("File name")}
                         value={rename}
                         onChangeText={setRename}
                         maxLength={150}
@@ -434,10 +473,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                       </Row>
                     </>
                   )}
-                  <Action
-                    label="Make a template copy"
-                    onPress={() => copy(doc)}
-                  />
+                  <Action label="Duplicate PDF" onPress={() => copy(doc)} />
                   <Action
                     label={doc.is_pinned ? "Unpin" : "Pin"}
                     onPress={() => toggle(doc)}
@@ -447,7 +483,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                     onPress={() =>
                       router.push({
                         pathname: "/convert",
-                        params: { id: doc.id },
+                        params: { id: doc.id, quick: quick ? "1" : "0" },
                       })
                     }
                   />
@@ -464,7 +500,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                     danger
                     label="Delete"
                     onPress={() =>
-                      Alert.alert("Delete PDF?", doc.title, [
+                      Alert.alert(tr("Delete PDF?"), doc.title, [
                         { text: "Cancel" },
                         {
                           text: "Delete",

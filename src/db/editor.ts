@@ -27,7 +27,7 @@ export async function saveEdits(db: Database, doc: Document, items: Overlay[]) {
   const filename = randomUUID() + ".pdf";
   const output = new File(Paths.document, filename);
   const signed =
-    doc.is_signed || items.some((i) => i.kind === "image")
+    doc.is_signed || items.some((i) => i.kind === "image" && !i.qr)
       ? (1 as const)
       : (0 as const);
   const updated = {

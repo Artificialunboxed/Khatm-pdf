@@ -38,8 +38,8 @@ export function Action({
       await onPress();
     } catch (err) {
       Alert.alert(
-        "Couldn’t complete action",
-        err instanceof Error ? err.message : "Try again.",
+        tr("Couldn’t complete action"),
+        tr(err instanceof Error ? err.message : "Try again."),
       );
     } finally {
       setBusy(false);
@@ -134,6 +134,7 @@ export function Field(props: TextInputProps) {
         color: c.inkPrimary,
       }}
       {...props}
+      placeholder={props.placeholder ? tr(props.placeholder) : undefined}
     />
   );
 }

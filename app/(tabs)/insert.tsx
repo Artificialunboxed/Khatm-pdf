@@ -1,12 +1,16 @@
+import { canSaveMark } from "@/engines/access";
+import { library } from "@/db/queries";
+import { importWithId } from "@/db/importPdf";
+import { tr } from "@/theme/locale";
 import { SealStudio } from "@/components/SealStudio";
 import { Layers, ChevronRight } from "lucide-react-native";
-import { useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { View, Text, Image, Pressable, Alert } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { toByteArray } from "base64-js";
-import { useFocusEffect, router } from "expo-router";
+import { useFocusEffect, router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
@@ -24,7 +28,21 @@ const inks = {
 };
 export default function Insert() {
   const db = useSQLiteContext();
-  const [tool, setTool] = useState("Draw");
+  const { setup } = useLocalSearchParams<{ setup?: string }>();
+  const pro = useAppStore((v) => v.pro);
+  const [tool, setTool] = useState(setup === "stamp" ? "Stamp" : "Draw");
+  useEffect(() => {
+    if (setup) setTool(setup === "stamp" ? "Stamp" : "Draw");
+  }, [setup]);
+  const [selecting, setSelecting] = useState(false);
+  const [documents, setDocuments] = useState(() => library(db).list());
+  function open(id: string) {
+    router.push({
+      pathname: pro ? "/editor/[id]" : "/organize",
+      params: { id },
+    });
+  }
+
   const svg = useRef<Svg>(null),
     nameView = useRef<View>(null);
   const [path, setPath] = useState(""),
@@ -43,11 +61,16 @@ export default function Insert() {
     [preview, setPreview] = useState("");
   const assets = useAppStore((v) => v.assets);
   const refresh = useCallback(() => {
+    setDocuments(library(db).list());
     favorite(records(db).setting("favoriteInk") || "");
     useAppStore.setState({ assets: records(db).assets() });
   }, [db]);
   useFocusEffect(refresh);
   function store(type: Stamp["type"], label: string, bytes: Uint8Array) {
+    if (!canSaveMark(pro, records(db).assets(), type)) {
+      router.push("/paywall");
+      return;
+    }
     const id = randomUUID(),
       file = new File(Paths.document, id + ".png");
     file.create();
@@ -60,7 +83,10 @@ export default function Insert() {
       meta_json: JSON.stringify({ preset }),
       created_at: Date.now(),
     });
+    if (!records(db).setting("default:" + type))
+      records(db).set("default:" + type, id);
     refresh();
+    Alert.alert(tr("Saved"), label);
   }
   async function show(bytes: Uint8Array, p: Preset) {
     const png = await renderInk(bytes, p, "preview");
@@ -91,7 +117,34 @@ export default function Insert() {
     }
   }
   return (
-    <Page title="Insert" offline scrollEnabled={!drawing}>
+    <Page title="Edit" offline scrollEnabled={!drawing}>
+      <Row>
+        <Action
+          primary
+          label={pro ? "Open PDF editor" : "Merge / split"}
+          onPress={() => setSelecting(!selecting)}
+        />
+        {!pro && (
+          <Action
+            label="Full editor · Pro"
+            onPress={() => router.push("/paywall")}
+          />
+        )}
+      </Row>
+      {selecting && (
+        <View style={styles.card}>
+          <Action
+            label="Import PDF"
+            onPress={async () => {
+              const id = await importWithId(db, false);
+              if (id) open(id);
+            }}
+          />
+          {documents.map((d) => (
+            <Action key={d.id} label={d.title} onPress={() => open(d.id)} />
+          ))}
+        </View>
+      )}
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push("/batch")}
@@ -108,9 +161,9 @@ export default function Insert() {
         <Layers color={c.accent} size={24} strokeWidth={1.6} />
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={[styles.heading, { color: c.accent }]}>
-            Batch sign & stamp
+            {tr("Batch sign & stamp")}
           </Text>
-          <Text style={styles.meta}>Up to 20 PDFs at once</Text>
+          <Text style={styles.meta}>{tr("Up to 20 PDFs at once")}</Text>
         </View>
         <ChevronRight color={c.accent} size={18} />
       </Pressable>
@@ -127,7 +180,10 @@ export default function Insert() {
             key={t}
             accessibilityRole="tab"
             accessibilityState={{ selected: t === tool }}
-            onPress={() => setTool(t)}
+            onPress={() => {
+              setTool(t);
+              setPhoto(undefined);
+            }}
             style={{
               flex: 1,
               justifyContent: "center",
@@ -143,7 +199,7 @@ export default function Insert() {
                 textAlign: "center",
               }}
             >
-              {t}
+              {tr(t)}
             </Text>
           </Pressable>
         ))}
@@ -151,7 +207,7 @@ export default function Insert() {
       {tool === "Draw" && (
         <>
           {!assets.some((a) => a.type === "signature") && (
-            <Text style={styles.body}>No saved signatures</Text>
+            <Text style={styles.body}>{tr("No saved signatures")}</Text>
           )}
           <Row>
             {["Fountain", "Ballpoint", "Gel"].map((v) => (
@@ -174,7 +230,7 @@ export default function Insert() {
                   backgroundColor: color === ink ? c.accentSoft : c.bgSurface,
                 }}
               >
-                <Text style={{ color: ink }}>{label}</Text>
+                <Text style={{ color: ink }}>{tr(label)}</Text>
               </Pressable>
             ))}
           </Row>
@@ -183,11 +239,12 @@ export default function Insert() {
               height: 184,
               borderWidth: 1,
               borderColor: c.border,
-              backgroundColor: c.bgSurface,
+              backgroundColor: "#ffffff",
               borderRadius: 16,
               overflow: "hidden",
             }}
             onStartShouldSetResponder={() => true}
+            onResponderTerminationRequest={() => false}
             onResponderGrant={({
               nativeEvent: { locationX: x, locationY: y },
             }) => {
@@ -204,23 +261,16 @@ export default function Insert() {
                   : pen === "Gel"
                     ? 2.6 + pressure
                     : 1.5;
+              const [a, b] = last.current;
               setStrokes((old) => [
                 ...old,
                 {
-                  d:
-                    "M " +
-                    last.current[0] +
-                    " " +
-                    last.current[1] +
-                    " L " +
-                    x +
-                    " " +
-                    y,
+                  d: "M " + a + " " + b + " L " + x + " " + y,
                   width,
                   start: path.lastIndexOf(" M "),
                 },
               ]);
-              const [a, b] = last.current;
+
               last.current = [x, y];
               setPath(
                 (s) =>
@@ -251,11 +301,19 @@ export default function Insert() {
             >
               {!path && (
                 <Text style={[styles.meta, { paddingBottom: 8 }]}>
-                  Sign here
+                  {tr("Sign here")}
                 </Text>
               )}
             </View>
             <Svg ref={svg} pointerEvents="none" width="100%" height="100%">
+              <Path
+                d={path}
+                stroke={color}
+                strokeWidth={pen === "Ballpoint" ? 1.5 : 2.2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                fill="none"
+              />
               {strokes.map((stroke, i) => (
                 <Path
                   key={i}
@@ -311,6 +369,28 @@ export default function Insert() {
               }}
             />
           </Row>
+        </>
+      )}
+      {tool === "Draw" && (
+        <>
+          <Action label="Upload signature" onPress={upload} />
+          {photo && (
+            <>
+              <Image
+                source={{ uri: preview }}
+                resizeMode="contain"
+                style={{ height: 120, backgroundColor: "white" }}
+              />
+              <Action
+                primary
+                label="Save uploaded signature"
+                onPress={() => {
+                  store("signature", "Signature", photo);
+                  setPhoto(undefined);
+                }}
+              />
+            </>
+          )}
         </>
       )}
       {tool === "Type" && (
@@ -370,8 +450,9 @@ export default function Insert() {
         <>
           {" "}
           <Text style={styles.body}>
-            Choose a photo of your stamp on white paper. The white background
-            will be removed when you apply it.
+            {tr(
+              "Choose a photo of your stamp on white paper. The white background will be removed when you apply it.",
+            )}
           </Text>
           <SealStudio
             save={(label, bytes) => store("company_stamp", label, bytes)}
@@ -401,7 +482,10 @@ export default function Insert() {
         </>
       )}{" "}
       {!!assets.length && (
-        <Text style={styles.label}>SAVED INK · {assets.length}</Text>
+        <Text style={styles.label}>
+          {tr("SAVED INK ·")}
+          {assets.length}
+        </Text>
       )}
       {[...assets]
         .sort((a, b) => Number(b.id === fav) - Number(a.id === fav))
@@ -414,6 +498,17 @@ export default function Insert() {
             />
             <Text style={styles.body}>{a.label}</Text>
             <Action
+              label={
+                records(db).setting("default:" + a.type) === a.id
+                  ? "✓ Default"
+                  : "Set as default"
+              }
+              onPress={() => {
+                records(db).set("default:" + a.type, a.id);
+                refresh();
+              }}
+            />
+            <Action
               quiet
               label={fav === a.id ? "★ Favorite" : "☆ Make favorite"}
               onPress={() => {
@@ -425,13 +520,15 @@ export default function Insert() {
               danger
               label="Delete"
               onPress={() =>
-                Alert.alert("Delete saved ink?", a.label, [
+                Alert.alert(tr("Delete saved ink?"), a.label, [
                   { text: "Cancel" },
                   {
                     text: "Delete",
                     style: "destructive",
                     onPress: () => {
                       records(db).removeAsset(a.id);
+                      if (records(db).setting("default:" + a.type) === a.id)
+                        records(db).set("default:" + a.type, "");
                       new File(Paths.document, a.image_uri).delete();
                       refresh();
                     },

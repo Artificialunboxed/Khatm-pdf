@@ -1,3 +1,4 @@
+import { tr } from "@/theme/locale";
 import { reviewHeaders } from "@/engines/reviewAccess";
 import { useState } from "react";
 import { View, Text, Alert } from "react-native";
@@ -105,7 +106,7 @@ export function DocumentDesk({
       id,
     );
     record(db, doc, "ORGANIZE");
-    Alert.alert("Saved to Folder");
+    Alert.alert(tr("Saved to Folder"));
   }
   async function online(task: string) {
     const url = process.env.EXPO_PUBLIC_AI_REVIEW_URL;
@@ -141,7 +142,7 @@ export function DocumentDesk({
   ];
   return (
     <View style={{ gap: 12 }}>
-      <Text style={styles.heading}>Document desk</Text>
+      <Text style={styles.heading}>{tr("Document desk")}</Text>
       <Row>
         {buttons.map((b) => (
           <Action
@@ -164,8 +165,9 @@ export function DocumentDesk({
             {tool === buttons[0] && (
               <>
                 <Text style={styles.meta}>
-                  Use saved OCR or read the pages locally. Check all suggested
-                  facts against the original.
+                  {tr(
+                    "Use saved OCR or read the pages locally. Check all suggested facts against the original.",
+                  )}
                 </Text>
                 <Action
                   label="Summarize & extract invoice details"
@@ -173,18 +175,20 @@ export function DocumentDesk({
                 />
                 {!!pages.length && (
                   <>
-                    <Text style={styles.heading}>Key lines</Text>
+                    <Text style={styles.heading}>{tr("Key lines")}</Text>
                     {info.summary.map((r, i) => (
                       <Text key={i} selectable style={styles.body}>
-                        p. {r.page} · {r.text}
+                        {tr("p.")}
+                        {r.page} · {r.text}
                       </Text>
                     ))}
                     <Text style={styles.heading}>
-                      Dates, totals &amp; terms
+                      {tr("Dates, totals & terms")}
                     </Text>
                     {info.facts.map((r, i) => (
                       <Text key={i} selectable style={styles.body}>
-                        p. {r.page} · {r.text}
+                        {tr("p.")}
+                        {r.page} · {r.text}
                       </Text>
                     ))}
                     {!!info.title && (
@@ -203,14 +207,16 @@ export function DocumentDesk({
                     />
                     {info.hits.map((r, i) => (
                       <Text key={i} selectable style={styles.body}>
-                        p. {r.page} · {r.text}
+                        {tr("p.")}
+                        {r.page} · {r.text}
                       </Text>
                     ))}
                     {ai && process.env.EXPO_PUBLIC_AI_REVIEW_URL && (
                       <>
                         <Text style={styles.meta}>
-                          These actions send up to 25,000 characters and your
-                          question to the configured AI review service.
+                          {tr(
+                            "These actions send up to 25,000 characters and your question to the configured AI review service.",
+                          )}
                         </Text>
                         {[
                           "Answer with page citations",
@@ -234,8 +240,9 @@ export function DocumentDesk({
             {tool === buttons[1] && (
               <>
                 <Text style={styles.meta}>
-                  Select another PDF to compare OCR lines page by page. Visual
-                  and ordering changes can be missed.
+                  {tr(
+                    "Select another PDF to compare OCR lines page by page. Visual and ordering changes can be missed.",
+                  )}
                 </Text>
                 {libraryDB
                   .list()
@@ -273,8 +280,9 @@ export function DocumentDesk({
             {tool === buttons[2] && (
               <>
                 <Text style={styles.meta}>
-                  For scanned Latin-script pages. An invisible OCR layer lets
-                  other PDF readers search and copy text.
+                  {tr(
+                    "For scanned Latin-script pages. An invisible OCR layer lets other PDF readers search and copy text.",
+                  )}
                 </Text>
                 <Action
                   label="Create searchable copy"
@@ -322,8 +330,9 @@ export function DocumentDesk({
                   onChangeText={group}
                 />
                 <Text style={styles.meta}>
-                  Optional reminder at 9 am local time. Clear the date to
-                  cancel.
+                  {tr(
+                    "Optional reminder at 9 am local time. Clear the date to cancel.",
+                  )}
                 </Text>
                 <Field
                   value={date}

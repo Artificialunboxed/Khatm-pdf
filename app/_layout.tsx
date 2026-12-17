@@ -1,3 +1,4 @@
+import { tr, loadLanguage } from "@/theme/locale";
 import { shortcutDestination } from "@/utils/shortcut";
 import { IncomingShare } from "@/components/IncomingShare";
 import {
@@ -70,7 +71,10 @@ function Incoming() {
         if (alive)
           router.push({ pathname: "/editor/[id]", params: { id: doc.id } });
       } catch {
-        Alert.alert("Cannot open PDF", "Try importing the PDF from Folder.");
+        Alert.alert(
+          tr("Cannot open PDF"),
+          tr("Try importing the PDF from Folder."),
+        );
       } finally {
         if (tmp.exists) tmp.delete();
       }
@@ -93,8 +97,8 @@ function Incoming() {
       const fixture = db.getFirstSync<{ value: string }>(
         "SELECT value FROM app_settings WHERE key='captureRoute'",
       )?.value;
-      if (fixture === "scan" || fixture === "templates")
-        router.push(fixture === "scan" ? "/scan" : "/templates");
+      if (fixture === "scan" || fixture === "folder")
+        router.push(fixture === "scan" ? "/scan" : "/folder");
       if (fixture === "insert" || fixture === "vault")
         router.navigate(
           fixture === "insert" ? "/(tabs)/insert" : "/(tabs)/vault",
@@ -119,7 +123,14 @@ export default function Layout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SQLiteProvider
         databaseName="vellum.db"
-        onInit={async (db) => migrate(db)}
+        onInit={async (db) => {
+          migrate(db);
+          loadLanguage(
+            db.getFirstSync<{ value: string }>(
+              "SELECT value FROM app_settings WHERE key='language'",
+            )?.value,
+          );
+        }}
       >
         <StatusBar style={dark ? "light" : "dark"} />
         <Stack
@@ -128,43 +139,51 @@ export default function Layout() {
             headerTintColor: colors.inkPrimary,
             headerStyle: { backgroundColor: colors.bgCanvas },
             contentStyle: { backgroundColor: colors.bgCanvas },
-            headerBackTitle: "Back",
+            headerBackTitle: tr("Back"),
           }}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="settings/index" options={{ title: "Settings" }} />
+          <Stack.Screen
+            name="settings/index"
+            options={{ title: tr("Settings") }}
+          />
           <Stack.Screen name="editor/[id]" options={{ headerShown: false }} />
           <Stack.Screen
             name="settings/history"
-            options={{ title: "Edit history" }}
+            options={{ title: tr("Edit history") }}
           />
           <Stack.Screen
             name="settings/privacy"
-            options={{ title: "Privacy" }}
+            options={{ title: tr("Privacy") }}
           />
-          <Stack.Screen name="settings/terms" options={{ title: "Terms" }} />
-          <Stack.Screen name="scan" options={{ title: "Scan" }} />
-          <Stack.Screen name="tools" options={{ title: "PDF tools" }} />
-          <Stack.Screen name="organize" options={{ title: "Organize pages" }} />
+          <Stack.Screen
+            name="settings/terms"
+            options={{ title: tr("Terms") }}
+          />
+          <Stack.Screen name="scan" options={{ title: tr("Scan") }} />
+          <Stack.Screen name="tools" options={{ title: tr("PDF tools") }} />
+          <Stack.Screen
+            name="organize"
+            options={{ title: tr("Organize pages") }}
+          />
           <Stack.Screen
             name="redact"
-            options={{ title: "Permanent redaction" }}
+            options={{ title: tr("Permanent redaction") }}
           />
           <Stack.Screen
             name="requests"
-            options={{ title: "Signature requests" }}
+            options={{ title: tr("Signature requests") }}
           />
-          <Stack.Screen name="backup" options={{ title: "Encrypted backup" }} />
           <Stack.Screen
-            name="templates"
-            options={{ title: "Business templates" }}
+            name="backup"
+            options={{ title: tr("Encrypted backup") }}
           />
           <Stack.Screen
             name="workspace"
-            options={{ title: "Team workspace" }}
+            options={{ title: tr("Team workspace") }}
           />
-          <Stack.Screen name="batch" options={{ title: "Batch" }} />
-          <Stack.Screen name="convert" options={{ title: "Convert" }} />
+          <Stack.Screen name="batch" options={{ title: tr("Batch") }} />
+          <Stack.Screen name="convert" options={{ title: tr("Convert") }} />
           <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
         </Stack>
         <Incoming />
