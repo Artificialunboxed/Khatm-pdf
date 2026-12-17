@@ -53,3 +53,7 @@ Existing legacy team entitlements retain Pro. Workspace accounts are device-loca
 | Manual sharing | User-selected files to a chosen app or cloud provider | Controlled by recipient or provider |
 
 Do not select a blanket no-data declaration without validating the actual build and SDK configurations. Verify Apple privacy labels and Google Data Safety answers for each enabled integration.
+
+## Packaging the listing handoff
+
+Run `node scripts/store-art.mjs` with Chromium to regenerate the branded feature graphic and social card from the website. Then run `python3 scripts/store-package.py` with ImageMagick installed. This checks the local IDs, production distribution profile, asset dimensions and English and Arabic field lengths before building `dist/Khatm-PDF-store-kit.zip`. Follow `launch/store/REVIEW.md` and `launch/INFRASTRUCTURE.md` for remaining release gates. The kit contains draft text and graphics. Fresh full-size native screenshots, approved policy links, credentials and store binaries remain separate.
