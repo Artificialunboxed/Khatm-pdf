@@ -1,5 +1,6 @@
 import { tr } from "@/theme/locale";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardScroll } from "./KeyboardScroll";
+import { StyleSheet, Text, View } from "react-native";
 import type { PropsWithChildren } from "react";
 import type { LucideIcon } from "lucide-react-native";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -18,7 +19,7 @@ export function Page({
 }>) {
   const styles = usePaper();
   return (
-    <ScrollView
+    <KeyboardScroll
       scrollEnabled={scrollEnabled}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
@@ -39,7 +40,7 @@ export function Page({
         </View>
       )}
       {children}
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 

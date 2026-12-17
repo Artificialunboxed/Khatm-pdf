@@ -1,7 +1,8 @@
 import { tr } from "@/theme/locale";
 import { router } from "expo-router";
+import { LanguagePicker } from "./LanguagePicker";
 import { GlassIcon } from "./Launch";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Modal, Text, View } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -40,6 +41,14 @@ export function Welcome() {
       ? 3
       : 0,
   );
+  useEffect(() => {
+    if (records(db).setting("intro") === "stamp")
+      router.navigate({ pathname: "/insert", params: { setup: "stamp" } });
+  }, [db]);
+  function begin() {
+    finish();
+    router.navigate({ pathname: "/insert", params: { setup: "signature" } });
+  }
   function finish() {
     prefs.set("intro", "done");
     go(3);
@@ -54,6 +63,7 @@ export function Welcome() {
             <Brand />
             <Action quiet label="Skip" onPress={finish} />
           </View>
+          {index === 0 && <LanguagePicker />}
           <View
             style={{
               flex: 1,
@@ -82,37 +92,19 @@ export function Welcome() {
             <Text style={styles.body}>{tr(body)}</Text>
           </View>
           {index === 0 && (
-            <>
-              <Action
-                label="Create or upload signature"
-                onPress={() => {
-                  finish();
-                  router.navigate({
-                    pathname: "/insert",
-                    params: { setup: "signature" },
-                  });
-                }}
-              />
-              <Action
-                label="Create or upload stamp"
-                onPress={() => {
-                  finish();
-                  router.navigate({
-                    pathname: "/insert",
-                    params: { setup: "stamp" },
-                  });
-                }}
-              />
-            </>
+            <Action
+              primary
+              label="Create or upload signature"
+              onPress={begin}
+            />
           )}
           <Text style={styles.meta}>
-            {index + 1}
-            {tr("/ 3 · No account required")}
+            {index + 1} {tr("/ 3 · No account required")}
           </Text>
           <Action
-            primary
+            primary={index !== 0}
             label={index === 2 ? "Get started" : "Continue"}
-            onPress={() => (index === 2 ? finish() : go(index + 1))}
+            onPress={() => (index === 2 ? begin() : go(index + 1))}
           />
           {index > 0 && (
             <Action quiet label="Back" onPress={() => go(index - 1)} />

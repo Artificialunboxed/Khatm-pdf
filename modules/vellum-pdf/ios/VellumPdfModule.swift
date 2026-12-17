@@ -11,6 +11,7 @@ public class VellumPdfModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("VellumPdf")
+    Function("deviceLanguage") { Locale.preferredLanguages.first ?? "en" }
     AsyncFunction("receive") { (uri: String, target: String) in
       let src = try self.file(uri)
       let scoped = src.startAccessingSecurityScopedResource()

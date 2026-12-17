@@ -1,12 +1,6 @@
+import { LanguagePicker } from "@/components/LanguagePicker";
 import { records } from "@/db/queries";
-import {
-  Alert,
-  I18nManager,
-  Text,
-  View,
-  Switch,
-  Pressable,
-} from "react-native";
+import { Alert, Text, View, Switch, Pressable } from "react-native";
 import { tr } from "@/theme/locale";
 import { accessKey } from "@/engines/reviewAccess";
 import * as Secure from "expo-secure-store";
@@ -115,22 +109,7 @@ export default function Settings() {
             </Pressable>
           ))}
         </View>
-        <Action
-          label="العربية / English"
-          onPress={() =>
-            Alert.alert(tr("Language"), tr("Restart the app to apply."), [
-              ...(["ar", "en"] as const).map((lang) => ({
-                text: lang === "ar" ? "العربية" : "English",
-                onPress: () => {
-                  records(db).set("language", lang);
-                  I18nManager.allowRTL(lang === "ar");
-                  I18nManager.forceRTL(lang === "ar");
-                },
-              })),
-              { text: tr("Cancel"), style: "cancel" },
-            ])
-          }
-        />
+        <LanguagePicker />
         <Action
           label="Plans & purchases"
           onPress={() => router.push("/paywall")}

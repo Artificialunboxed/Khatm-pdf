@@ -1,3 +1,4 @@
+import { useLanguage } from "./locale";
 import { useColorScheme } from "react-native";
 import { create } from "zustand";
 export const tokens = {
@@ -60,6 +61,7 @@ export function loadMode(value?: string | null) {
   });
 }
 export function useColors() {
+  useLanguage((state) => state.language);
   const device = useColorScheme();
   const mode = useMode((state) => state.mode);
   return (mode === "system" ? device : mode) === "dark" ? night : tokens.colors;

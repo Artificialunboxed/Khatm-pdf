@@ -1,6 +1,6 @@
 import { checkImportSize } from "@/utils/importSize";
 import { MotionProvider } from "@/components/Motion";
-import { tr, loadLanguage } from "@/theme/locale";
+import { tr, loadLanguage, useLanguage } from "@/theme/locale";
 import { shortcutDestination } from "@/utils/shortcut";
 import { IncomingShare } from "@/components/IncomingShare";
 import {
@@ -12,7 +12,7 @@ import {
 import { Launch } from "@/components/Launch";
 import { Welcome } from "@/components/Welcome";
 import { useEffect } from "react";
-import { Linking, Alert } from "react-native";
+import { Linking, Alert, AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { File, Paths } from "expo-file-system";
@@ -88,9 +88,9 @@ function Incoming() {
       if (action.id === "folder") router.navigate("/folder");
     }
     void setItems([
-      { id: "scan", title: "Scan document", icon: "capturePhoto" },
-      { id: "insert", title: "Signature studio", icon: "compose" },
-      { id: "folder", title: "Open Folder", icon: "bookmark" },
+      { id: "scan", title: tr("Scan document"), icon: "capturePhoto" },
+      { id: "insert", title: tr("Signature studio"), icon: "compose" },
+      { id: "folder", title: tr("Open Folder"), icon: "bookmark" },
     ]).catch(() => {});
     if (launchAction) shortcut(launchAction);
     const shortcuts = addListener(shortcut);
@@ -148,6 +148,14 @@ export default function Layout() {
   );
 }
 function Navigation() {
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (status) => {
+      if (status === "active" && useLanguage.getState().choice === "system")
+        loadLanguage();
+    });
+    return () => sub.remove();
+  }, []);
+
   const colors = useColors();
   const dark = colors === night;
   return (

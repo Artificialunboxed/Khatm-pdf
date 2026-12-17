@@ -6,7 +6,7 @@
       "khatmpdf",
       "vellum"
     ],
-    "version": "1.0.0",
+    "version": "1.0.1",
     "userInterfaceStyle": "automatic",
     "experiments": {
       "typedRoutes": true
@@ -33,12 +33,15 @@
         "UIFileSharingEnabled": false,
         "CFBundleLocalizations": [
           "en",
-          "ar"
+          "ar",
+          "hi",
+          "es"
         ]
       }
     },
     "android": {
       "package": "com.vellumpdf.app",
+      "versionCode": 2,
       "allowBackup": false,
       "intentFilters": [
         {

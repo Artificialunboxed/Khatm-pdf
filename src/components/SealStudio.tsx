@@ -12,7 +12,7 @@ export function SealStudio({
 }) {
   const styles = usePaper();
   const [title, name] = useState(""),
-    [label, set] = useState("APPROVED"),
+    [label, set] = useState(() => tr("APPROVED")),
     [color, ink] = useState("#1E40AF"),
     [sub, detail] = useState("");
   const svg = useRef<Svg>(null);
@@ -77,7 +77,7 @@ export function SealStudio({
             />
           ))}
           {[
-            [title || "YOUR COMPANY", 78, 17],
+            [title || tr("YOUR COMPANY"), 78, 17],
             [label, 129, 28],
             [sub || "★  ★  ★", 176, 16],
           ].map(([text, y, h]) => (

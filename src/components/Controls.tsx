@@ -11,7 +11,8 @@ import {
   type TextInputProps,
 } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { type PropsWithChildren, useState, useRef } from "react";
+import { FieldFocus } from "./KeyboardScroll";
+import { useContext, type PropsWithChildren, useState, useRef } from "react";
 import { night, useColors, space as s, type, radius } from "@/theme/tokens";
 const MotionButton = Animated.createAnimatedComponent(Pressable);
 export function Action({
@@ -136,6 +137,8 @@ export function Row({ children }: PropsWithChildren) {
   );
 }
 export function Field(props: TextInputProps) {
+  const focus = useContext(FieldFocus);
+  const ref = useRef<TextInput>(null);
   const c = useColors();
   return (
     <TextInput
@@ -146,6 +149,15 @@ export function Field(props: TextInputProps) {
       selectionColor={c.accent}
       keyboardAppearance={c === night ? "dark" : "light"}
       {...props}
+      ref={ref}
+      onFocus={(event) => {
+        focus(ref.current);
+        props.onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        focus(null);
+        props.onBlur?.(event);
+      }}
       style={[
         {
           ...type.body,

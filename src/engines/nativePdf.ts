@@ -1,6 +1,7 @@
 import { requireNativeModule } from "expo";
 export function nativePdf() {
   return requireNativeModule<{
+    deviceLanguage: () => string;
     lines: (
       uri: string,
     ) => Promise<Omit<import("./intelligence").Line, "pageIndex">[]>;

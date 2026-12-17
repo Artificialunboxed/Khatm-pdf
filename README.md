@@ -74,7 +74,7 @@ In PDF tools open Document desk to extract key lines, find invoice amounts, comp
 
 For secure export, choose an opening password or use a private PKCS#12 signing certificate. The worker processes PDFs under 25 MB locally in an isolated WebView. Certificate signing requires Web Crypto. Verify the certificate chain and output with the intended recipient. Signing does not establish issuer trust by itself.
 
-Home screen widgets and launcher shortcuts open tools. iOS also supports a Lock Screen scanner widget, Spotlight and a Siri scan shortcut. Android includes a Quick Settings tile. Voice commands require offline English speech recognition and microphone permission. Files and system share sheets support installed storage providers. The interface uses system appearance at launch. Choose Arabic or English in Settings and relaunch to apply the layout direction. Voice commands require English.
+Home screen widgets and launcher shortcuts open tools. iOS also supports a Lock Screen scanner widget, Spotlight and a Siri scan shortcut. Android includes a Quick Settings tile. Voice commands require offline English speech recognition and microphone permission. Files and system share sheets support installed storage providers. The interface uses system appearance at launch. The welcome screen and Settings offer device language, English, Arabic, Hindi and Spanish. Unsupported locales fall back to English. Changing between right-to-left and left-to-right layouts may require restarting the app. These translations cover the app interface. Voice commands and text rendering in PDF files have separate language limits.
 
 ## Optional office service
 

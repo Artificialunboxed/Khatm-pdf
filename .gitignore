@@ -16,3 +16,5 @@ expo-env.d.ts
 /assets/ocr/
 /signing/*.sqlite*
 /office.sqlite*
+
+/modules/*/android/build/

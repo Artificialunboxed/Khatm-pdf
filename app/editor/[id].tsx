@@ -972,69 +972,79 @@ export default function Editor() {
           >
             <SafeAreaView
               edges={["bottom"]}
-              style={{ backgroundColor: c.bgCanvas, padding: s.md }}
+              style={{
+                backgroundColor: c.bgCanvas,
+                padding: s.md,
+                flexShrink: 1,
+              }}
             >
-              <TextInput
-                autoFocus
-                selectTextOnFocus
-                accessibilityLabel={tr("Edit text")}
-                value={draft.text}
-                onChangeText={(text) => setDraft({ ...draft, text })}
-                style={{
-                  ...type.heading,
-                  padding: s.md,
-                  fontFamily: draft.handwritten ? "Allura" : undefined,
-                  color: c.inkPrimary,
-                  borderBottomWidth: 3,
-                  borderBottomColor: draft.color,
-                  backgroundColor: c.bgSurface,
-                  borderRadius: radius.md,
-                }}
-              />
-              <View style={styles.bar}>
-                <Button
-                  label="−"
-                  onPress={() =>
-                    setDraft({
-                      ...draft,
-                      fontSize: Math.max(6, draft.fontSize - 2),
-                    })
-                  }
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                style={{ flexShrink: 1 }}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                <TextInput
+                  autoFocus
+                  selectTextOnFocus
+                  accessibilityLabel={tr("Edit text")}
+                  value={draft.text}
+                  onChangeText={(text) => setDraft({ ...draft, text })}
+                  style={{
+                    ...type.heading,
+                    padding: s.md,
+                    fontFamily: draft.handwritten ? "Allura" : undefined,
+                    color: c.inkPrimary,
+                    borderBottomWidth: 3,
+                    borderBottomColor: draft.color,
+                    backgroundColor: c.bgSurface,
+                    borderRadius: radius.md,
+                  }}
                 />
-                <Text style={{ color: c.inkPrimary }}>
-                  {draft.fontSize}
-                  {tr("pt")}
-                </Text>
-                <Button
-                  label="+"
-                  onPress={() =>
-                    setDraft({ ...draft, fontSize: draft.fontSize + 2 })
-                  }
-                />
-                <Button
-                  label={draft.handwritten ? "Printed" : "Handwritten"}
-                  onPress={() =>
-                    setDraft({ ...draft, handwritten: !draft.handwritten })
-                  }
-                />
-              </View>
-              <View style={styles.bar}>
-                {["#171715", "#1E40AF", "#C62828"].map((color, i) => (
+                <View style={styles.bar}>
                   <Button
-                    key={color}
-                    label={["Black", "Blue", "Red"][i]}
-                    onPress={() => setDraft({ ...draft, color })}
+                    label="−"
+                    onPress={() =>
+                      setDraft({
+                        ...draft,
+                        fontSize: Math.max(6, draft.fontSize - 2),
+                      })
+                    }
                   />
-                ))}
-              </View>
-              <View style={styles.bar}>
-                <Button label="Cancel" onPress={() => setDraft(undefined)} />
-                <Button
-                  label="Done"
-                  disabled={!draft.text.trim()}
-                  onPress={() => change("TEXT_EDIT", draft)}
-                />
-              </View>
+                  <Text style={{ color: c.inkPrimary }}>
+                    {draft.fontSize}
+                    {tr("pt")}
+                  </Text>
+                  <Button
+                    label="+"
+                    onPress={() =>
+                      setDraft({ ...draft, fontSize: draft.fontSize + 2 })
+                    }
+                  />
+                  <Button
+                    label={draft.handwritten ? "Printed" : "Handwritten"}
+                    onPress={() =>
+                      setDraft({ ...draft, handwritten: !draft.handwritten })
+                    }
+                  />
+                </View>
+                <View style={styles.bar}>
+                  {["#171715", "#1E40AF", "#C62828"].map((color, i) => (
+                    <Button
+                      key={color}
+                      label={["Black", "Blue", "Red"][i]}
+                      onPress={() => setDraft({ ...draft, color })}
+                    />
+                  ))}
+                </View>
+                <View style={styles.bar}>
+                  <Button label="Cancel" onPress={() => setDraft(undefined)} />
+                  <Button
+                    label="Done"
+                    disabled={!draft.text.trim()}
+                    onPress={() => change("TEXT_EDIT", draft)}
+                  />
+                </View>
+              </ScrollView>
             </SafeAreaView>
           </KeyboardAvoidingView>
         </Modal>

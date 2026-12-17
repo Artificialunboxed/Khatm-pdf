@@ -148,7 +148,7 @@
   "Documents, ink assets, account verifiers and activity history stay on your device. Titles can remain in history after locking a PDF. Files you export may be accessible to others. Vault keys are device-specific. Keep separate backups.": "تبقى المستندات والعلامات وبيانات التحقق وسجل النشاط على جهازك. قد تبقى العناوين في السجل بعد القفل. قد يتمكن الآخرون من الوصول إلى الملفات التي تصدّرها. مفاتيح الخزنة مرتبطة بالجهاز. احتفظ بنسخ احتياطية منفصلة.",
   "Down": "لأسفل",
   "Draft unavailable. Save before leaving.": "المسودة غير متاحة. احفظ قبل المغادرة.",
-  "Draft · ": "مسودة · ",
+  "Draft ·": "مسودة · ",
   "Drag a black box and resize from its corner. Tap Done to scroll. Check every edge before export.": "اسحب مربع الحجب وغيّر حجمه من الزاوية. اضغط تم للتمرير. افحص الحواف قبل التصدير.",
   "Duplicate": "تكرار",
   "Duplicate PDF": "تكرار المستند",
@@ -490,5 +490,17 @@
   "System": "النظام",
   "Light": "فاتح",
   "Dark": "داكن",
-  "Could not save appearance": "تعذّر حفظ المظهر"
+  "Could not save appearance": "تعذّر حفظ المظهر",
+  "Skip signature": "تخطي التوقيع",
+  "Skip to Quick Edit": "تخطي إلى التعديل السريع",
+  "YOUR COMPANY": "شركتك",
+  "APPROVED": "معتمد",
+  "Royal": "أزرق ملكي",
+  "Blue": "أزرق",
+  "Red": "أحمر",
+  "Black": "أسود",
+  "Alex Morgan": "أحمد علي",
+  "Choose a PDF of 100 MiB or less.": "اختر ملف PDF بحجم ١٠٠ ميبيبايت أو أقل.",
+  "Use device language": "لغة الجهاز",
+  "Signature saved. Add your stamp.": "تم حفظ التوقيع. أضف ختمك."
 }

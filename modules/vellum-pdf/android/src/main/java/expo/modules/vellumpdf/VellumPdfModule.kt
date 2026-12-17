@@ -22,6 +22,7 @@ class VellumPdfModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("VellumPdf")
+    Function("deviceLanguage") { java.util.Locale.getDefault().toLanguageTag() }
     AsyncFunction("receive") { uri: String, target: String ->
       val context = requireNotNull(appContext.reactContext)
       val src = Uri.parse(uri)
