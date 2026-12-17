@@ -16,13 +16,17 @@ test("workspace isolates teams and enforces roles", async (t) => {
   const send = (i, op, data = {}) =>
     fetch("http://127.0.0.1:" + app.address().port + "/" + op, {
       method: "POST",
-      headers: { authorization: "Bearer " + members[i]?.token },
+      headers: {
+        "Content-Type": "application/json",
+        authorization: "Bearer " + members[i]?.token,
+      },
       body: JSON.stringify(data),
     });
   const body = {
     title: "Invoice",
     pdf: Buffer.from("%PDF-1.7").toString("base64"),
   };
+  assert.equal((await send(0, "list", { data: "a".repeat(5000) })).status, 413);
   assert.equal((await send(5, "list")).status, 401);
   assert.equal((await send(1, "upload", body)).status, 403);
   const { files } = await (await send(2, "upload", body)).json();

@@ -14,7 +14,7 @@ The Node 24 server binds to loopback. Use a trusted HTTPS reverse proxy with req
 
 Keep the database key safe and back it up separately. Each shared PDF uses a random AES-256-GCM nonce with the team and file ID as associated data. Filenames, team identifiers, author names and monthly request counters are visible to the operator. This service decrypts files for authorized members. Review operator access, storage quotas, retention and backup deletion before production. The upload size limit is 10 MiB. Treat documents from other members as untrusted.
 
-All roles can list and download PDFs in their own team. Editor and owner can upload. Only owner can delete. Use lowercase role values owner, editor or viewer. Revoke a token by removing the membership and restarting the process. A local domain login does not grant server access. Team billing and membership provisioning are separate.
+All roles can list and download PDFs in their own team. Editor and owner can upload. Only owner can delete. Use lowercase role values owner, editor or viewer. Revoke a token by removing the membership and restarting the process. A local domain login does not grant server access. Legacy membership is manually provisioned. No Team plan is offered.
 
 Set the app's EXPO_PUBLIC_TEAM_URL to the HTTPS origin without a trailing slash. Members enter their token in Settings → Team workspace. Distribute credentials privately. Never place a member token, provider key or storage key in a client environment variable.
 

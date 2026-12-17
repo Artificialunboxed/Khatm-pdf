@@ -20,11 +20,11 @@ test("signing consent, isolation, one-use links, signed PDF, cancellation and ex
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => server.close());
-  const call = (path, body, secret = access) =>
+  const call = (path, body, secret = access, scheme = "Bearer ") =>
     fetch("http://127.0.0.1:" + server.address().port + "/" + path, {
       method: "POST",
       headers: {
-        Authorization: "Bearer " + secret,
+        Authorization: scheme + secret,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -39,6 +39,17 @@ test("signing consent, isolation, one-use links, signed PDF, cancellation and ex
   assert.equal((await call("send", input, "wrong")).status, 401);
   assert.equal((await call("send", input)).status, 201);
   assert.equal((await call("read", {}, token)).status, 200);
+  assert.equal((await call("read", {}, token, "Other  ")).status, 401);
+  assert.equal(
+    (
+      await call(
+        "accept",
+        { consent: true, lines: Array(1001).fill([0, 0, 1, 1]) },
+        token,
+      )
+    ).status,
+    400,
+  );
   const lines = [[0, 0, 1, 1]];
   assert.equal((await call("accept", { lines }, token)).status, 400);
   const sign = () => call("accept", { consent: true, lines }, token);

@@ -7,6 +7,7 @@ const mockPick = jest.fn();
 const mockCopy = jest.fn();
 const mockDelete = jest.fn();
 const mockClose = jest.fn();
+let mockSize = 100;
 let mockHeader = "%PDF-";
 jest.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
 jest.mock("expo-document-picker", () => ({
@@ -15,7 +16,7 @@ jest.mock("expo-document-picker", () => ({
 jest.mock("expo-file-system", () => ({
   Paths: { document: "files", cache: { uri: "cache/" } },
   File: class {
-    size = 100;
+    size = mockSize;
     bytes = async () => new Uint8Array(100);
     exists = true;
     uri: string;
@@ -44,6 +45,7 @@ const db = {
 };
 beforeEach(() => {
   jest.clearAllMocks();
+  mockSize = 100;
   mockHeader = "%PDF-";
   mockPick.mockResolvedValue({
     canceled: false,
@@ -66,6 +68,12 @@ test("copies to durable storage and pins a Quick Edit import", async () => {
     1,
   );
   expect(mockDelete.mock.calls).toEqual([["cache/source.pdf"]]);
+});
+test("oversized PDF is refused before copying or indexing", async () => {
+  mockSize = 100 * 1024 * 1024 + 1;
+  await expect(importPdf(db, false)).rejects.toThrow(/100 MiB/);
+  expect(mockCopy).not.toHaveBeenCalled();
+  expect(db.runSync).not.toHaveBeenCalled();
 });
 test("cancellation leaves the library untouched", async () => {
   mockPick.mockResolvedValue({ canceled: true });

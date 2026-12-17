@@ -27,7 +27,17 @@ class VellumPdfModule : Module() {
       val src = Uri.parse(uri)
       require(src.scheme == "content" && src.authority?.startsWith(context.packageName) == false)
       requireNotNull(context.contentResolver.openInputStream(src)).use { input ->
-        file(target).outputStream().use { output -> input.copyTo(output) }
+        file(target).outputStream().use { output ->
+          val buffer = ByteArray(65536)
+          var total = 0L
+          while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            require(count > 0 && total <= 100L * 1024 * 1024)
+            output.write(buffer, 0, count)
+          }
+        }
       }
       Unit
     }

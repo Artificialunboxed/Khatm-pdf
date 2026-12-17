@@ -1,3 +1,4 @@
+import { checkImportSize } from "@/utils/importSize";
 import { tr } from "@/theme/locale";
 import { useEffect, useRef } from "react";
 import { Alert } from "react-native";
@@ -24,7 +25,9 @@ export function IncomingShare() {
           !/^file:|^content:/.test(item.contentUri)
         )
           continue;
-        const data = await new File(item.contentUri).bytes();
+        const file = new File(item.contentUri);
+        checkImportSize(file.size);
+        const data = await file.bytes();
         if (String.fromCharCode(...data.slice(0, 5)) !== "%PDF-") continue;
         last = await persist(
           db,

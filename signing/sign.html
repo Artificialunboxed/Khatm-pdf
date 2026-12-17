@@ -5,10 +5,35 @@
     content="width=device-width, initial-scale=1"
   /><title>Sign · Khatm PDF</title>
   <style>
+    @font-face {
+      font-family: Jakarta;
+      src: url(data:font/woff2;base64,JAKARTA_DATA);
+      font-weight: 200 800;
+    }
+    @font-face {
+      font-family: Fraunces;
+      src: url(data:font/woff2;base64,FRAUNCES_DATA);
+      font-weight: 100 900;
+    }
+    h1 {
+      font:
+        450 38px/1.1 Fraunces,
+        serif;
+      letter-spacing: -0.04em;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button:active,
+      a:active {
+        transform: scale(0.98);
+      }
+    }
+
     body {
       background: #faf9f6;
       color: #171715;
-      font: 17px/1.6 system-ui;
+      font:
+        16px/1.6 Jakarta,
+        sans-serif;
       margin: 8vh auto;
       padding: 20px;
       max-width: 540px;
@@ -85,6 +110,7 @@
         if (!response.ok) throw Error();
         const result = await response.json(),
           link = el("pdf");
+        if (link.href) URL.revokeObjectURL(link.href);
         link.href = URL.createObjectURL(
           new Blob(
             [Uint8Array.from(atob(result.pdf), (c) => c.charCodeAt(0))],
@@ -97,6 +123,8 @@
           ? "Signed. Save your copy now."
           : "Download and read the PDF before signing.";
         if (section.hidden) {
+          lines = [];
+          ctx.clearRect(0, 0, 900, 300);
           link.download = "signed.pdf";
           link.textContent = "Download signed PDF";
         }

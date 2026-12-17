@@ -1,18 +1,20 @@
 @font-face {
-  font-family: Instrument;
-  src: url(fonts/instrument-serif-latin-400-normal.woff2);
+  font-family: Fraunces;
+  font-weight: 100 900;
+  src: url(fonts/fraunces-latin-wght-normal.woff2);
   font-display: swap;
 }
 @font-face {
-  font-family: Instrument;
-  src: url(fonts/instrument-serif-latin-400-italic.woff2);
+  font-family: Fraunces;
+  font-weight: 100 900;
+  src: url(fonts/fraunces-latin-wght-italic.woff2);
   font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: DM;
-  src: url(fonts/dm-sans-latin-wght-normal.woff2);
-  font-weight: 100 900;
+  font-family: "Plus Jakarta Sans";
+  src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2);
+  font-weight: 200 800;
   font-display: swap;
 }
 :root {
@@ -21,7 +23,7 @@
   --ink: #171715;
   --line: #deddd6;
   --muted: #605f59;
-  --display: Instrument, Georgia, serif;
+  --display: Fraunces, Georgia, serif;
 }
 * {
   box-sizing: border-box;
@@ -34,7 +36,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    16px/1.55 DM,
+    16px/1.55 "Plus Jakarta Sans",
     system-ui,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -172,9 +174,9 @@ h3 {
   margin: 0;
 }
 h1 {
-  font-size: clamp(91px, 9.4vw, 138px);
-  line-height: 0.91;
-  letter-spacing: -0.043em;
+  font-size: clamp(70px, 7.8vw, 112px);
+  line-height: 0.99;
+  letter-spacing: -0.063em;
   margin: 26px 0 38px;
 }
 em {
@@ -452,11 +454,11 @@ p {
   border-top: 1px solid var(--line);
 }
 h2 {
-  font-size: clamp(52px, 5.3vw, 78px);
+  font-size: clamp(42px, 4.6vw, 68px);
   margin: 20px 0 0;
 }
 h3 {
-  font-size: 38px;
+  font-size: 33px;
   margin: 20px 0 14px;
 }
 .grid {
@@ -625,7 +627,7 @@ dialog .actions {
     grid-template-columns: 46% 54%;
   }
   h1 {
-    font-size: 84px;
+    font-size: 8.1vw;
   }
   .intro .actions {
     flex-wrap: wrap;
@@ -680,7 +682,7 @@ dialog .actions {
     width: 100%;
   }
   h1 {
-    font-size: clamp(84px, 22vw, 113px);
+    font-size: clamp(56px, 17vw, 98px);
     margin: 22px 0 30px;
   }
   .intro p {
@@ -781,7 +783,7 @@ dialog .actions {
     justify-self: center;
   }
   h1 {
-    font-size: clamp(94px, 14.4vh, 120px);
+    font-size: clamp(72px, min(7.8vw, 12vh), 100px);
   }
 }
 @media print {
@@ -943,7 +945,7 @@ input[type="range"] {
   background: white;
   color: #151515;
   padding: 32px;
-  font: 22px/1.8 Georgia;
+  font: 22px/1.8 var(--display);
   white-space: pre-line;
 }
 .proof div:first-child {
@@ -1216,5 +1218,60 @@ input[type="range"] {
   }
   .tiers h3 {
     font-size: 40px;
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+.intro h1 {
+  text-wrap: initial;
+}
+:where(a, button, summary, input):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+#price {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(nav, footer, .legal) a:not(.brand) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 0% 1px;
+    transition:
+      background-size 0.2s ease,
+      color 0.18s ease;
+  }
+  :where(nav, footer, .legal) a:not(.brand):is(:hover, :focus-visible) {
+    background-size: 100% 1px;
+    color: var(--blue);
+  }
+  .intro em svg path {
+    stroke-dasharray: 560;
+    stroke-dashoffset: 0;
+  }
+  .intro h1:hover em svg path {
+    animation: trace-ink 0.52s ease-out;
+  }
+  @keyframes trace-ink {
+    from {
+      stroke-dashoffset: 560;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  button:active {
+    scale: 0.98;
+  }
+  .toolbar button svg {
+    transition: transform 0.14s ease-out;
+  }
+  .toolbar button:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px) rotate(-6deg);
   }
 }

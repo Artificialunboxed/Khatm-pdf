@@ -12,7 +12,22 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { PDFDocument, rgb } from "pdf-lib";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const html = readFileSync(new URL("./sign.html", import.meta.url));
+const font = (name) =>
+  readFileSync(
+    new URL(
+      "../launch/site/fonts/" + name + "-latin-wght-normal.woff2",
+      import.meta.url,
+    ),
+  ).toString("base64");
+const html = readFileSync(new URL("./sign.html", import.meta.url), "utf8")
+  .replace("JAKARTA_DATA", () => font("plus-jakarta-sans"))
+  .replace("FRAUNCES_DATA", () => font("fraunces"));
+// Hash the exact packaged signing script. Browsers normalize CRLF to LF.
+const script = html
+  .toString()
+  .replace(/\r\n?/g, "\n")
+  .match(/<script>([\s\S]*?)<\/script>/)[1];
+const scriptHash = createHash("sha256").update(script).digest("base64");
 const day = 86400000;
 export function service({
   file,
@@ -56,11 +71,12 @@ export function service({
   }
   const timer = setInterval(purge, 3600000).unref();
   const server = createServer(async (req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      `default-src 'none'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     );
     function reply(status, data = {}) {
       res.writeHead(status, { "Content-Type": "application/json" });
@@ -83,12 +99,13 @@ export function service({
         Buffer.from(sha("Bearer " + access)),
       );
       const recipient = ["/read", "/accept"].includes(req.url);
+      if (recipient && !/^Bearer [a-f0-9]{64}$/.test(auth)) return reply(401);
       if (!recipient && !owner) return reply(401);
       let size = 0;
       const chunks = [];
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > (owner ? 15000000 : 100000)) return reply(413);
+        if (size > (req.url === "/send" ? 15000000 : 100000)) return reply(413);
         chunks.push(chunk);
       }
       const input = JSON.parse(Buffer.concat(chunks).toString());
@@ -97,6 +114,8 @@ export function service({
       if (req.url === "/send") {
         const { id, email, pdf } = input;
         if (
+          typeof id !== "string" ||
+          typeof email !== "string" ||
           !/^[a-f0-9-]{36}$/.test(id) ||
           !/^[-.\w+]+@[\w.-]+\.[A-Za-z]{2,}$/.test(email) ||
           email.length > 200 ||
@@ -173,6 +192,7 @@ export function service({
         input.consent !== true ||
         !Array.isArray(lines) ||
         !lines.length ||
+        lines.length > 1000 ||
         lines.some(
           (l) =>
             !Array.isArray(l) ||
@@ -235,6 +255,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     deliver: async (to, url) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
+        redirect: "error",
         headers: {
           Authorization: "Bearer " + RESEND_API_KEY,
           "Content-Type": "application/json",

@@ -15,7 +15,12 @@ public class VellumPdfModule: Module {
       let src = try self.file(uri)
       let scoped = src.startAccessingSecurityScopedResource()
       defer { if scoped { src.stopAccessingSecurityScopedResource() } }
-      guard scoped || src.pathComponents.contains("Inbox") || src.pathExtension.lowercased() == "pdf" else { throw CocoaError(.fileReadNoPermission) }
+      let docs = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+      let inbox = docs.appendingPathComponent("Inbox").resolvingSymlinksInPath().path + "/"
+      guard scoped || src.resolvingSymlinksInPath().path.hasPrefix(inbox) else { throw CocoaError(.fileReadNoPermission) }
+      let info = try src.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
+      guard info.isRegularFile == true, info.isSymbolicLink != true,
+            let size = info.fileSize, size <= 100 * 1024 * 1024 else { throw CocoaError(.fileReadTooLarge) }
       try FileManager.default.copyItem(at: src, to: self.file(target))
     }
     AsyncFunction("lines") { (uri: String) -> [[String: Any]] in

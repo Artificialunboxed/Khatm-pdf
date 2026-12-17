@@ -1,3 +1,4 @@
+import { checkImportSize } from "@/utils/importSize";
 import { randomUUID } from "expo-crypto";
 import { getDocumentAsync } from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
@@ -17,6 +18,7 @@ export async function importWithId(db: Database, pin: boolean) {
   const source = new File(uri);
   const target = new File(Paths.document, filename);
   try {
+    checkImportSize(source.size);
     const handle = source.open();
     try {
       if (String.fromCharCode(...handle.readBytes(5)) !== "%PDF-")

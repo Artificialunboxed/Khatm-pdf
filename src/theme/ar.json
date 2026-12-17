@@ -145,7 +145,7 @@
   "Dismiss": "إخفاء",
   "Document desk": "أدوات المستند",
   "Document name": "اسم المستند",
-  "Documents, ink assets, account verifiers and activity history stay on your device. Titles can remain in history after locking a PDF. Files outside Vault are visible in device file sharing. Vault keys are device-specific. Keep separate backups.": "تبقى المستندات والعلامات وبيانات التحقق وسجل النشاط على جهازك. قد تبقى العناوين في السجل بعد القفل. تظهر الملفات خارج الخزنة في مشاركة ملفات الجهاز. مفاتيح الخزنة مرتبطة بالجهاز. احتفظ بنسخ احتياطية منفصلة.",
+  "Documents, ink assets, account verifiers and activity history stay on your device. Titles can remain in history after locking a PDF. Files you export may be accessible to others. Vault keys are device-specific. Keep separate backups.": "تبقى المستندات والعلامات وبيانات التحقق وسجل النشاط على جهازك. قد تبقى العناوين في السجل بعد القفل. قد يتمكن الآخرون من الوصول إلى الملفات التي تصدّرها. مفاتيح الخزنة مرتبطة بالجهاز. احتفظ بنسخ احتياطية منفصلة.",
   "Down": "لأسفل",
   "Draft unavailable. Save before leaving.": "المسودة غير متاحة. احفظ قبل المغادرة.",
   "Draft · ": "مسودة · ",

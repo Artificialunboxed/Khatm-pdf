@@ -30,7 +30,7 @@
         "NSCameraUsageDescription": "Capture a document with your camera.",
         "NSPhotoLibraryUsageDescription": "Choose images for your documents.",
         "LSSupportsOpeningDocumentsInPlace": true,
-        "UIFileSharingEnabled": true,
+        "UIFileSharingEnabled": false,
         "CFBundleLocalizations": [
           "en",
           "ar"

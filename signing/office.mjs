@@ -28,7 +28,7 @@ export function office(path, key, members) {
   }
   const db = new DatabaseSync(path);
   db.exec(
-    "CREATE TABLE IF NOT EXISTS shared(id TEXT PRIMARY KEY, team TEXT, title TEXT, author TEXT, payload BLOB)",
+    "PRAGMA secure_delete=ON;CREATE TABLE IF NOT EXISTS shared(id TEXT PRIMARY KEY, team TEXT, title TEXT, author TEXT, payload BLOB)",
   );
   db.exec(
     "CREATE TABLE IF NOT EXISTS usage (member TEXT, month TEXT, requests INTEGER, PRIMARY KEY(member,month))",
@@ -53,10 +53,20 @@ export function office(path, key, members) {
     )
       return finish(404);
     try {
+      if (
+        req.headers["content-type"]?.split(";")[0].trim() !== "application/json"
+      )
+        return finish(415);
+      const limit =
+        req.url === "/upload"
+          ? 14000000
+          : req.url === "/review"
+            ? 180000
+            : 4096;
       const chunks = [];
       let size = 0;
       for await (const chunk of req) {
-        if ((size += chunk.length) > 14000000) return finish(413);
+        if ((size += chunk.length) > limit) return finish(413);
         chunks.push(chunk);
       }
       const body = JSON.parse(Buffer.concat(chunks).toString());
@@ -73,6 +83,7 @@ export function office(path, key, members) {
       }
       if (req.url === "/upload") {
         if (role === "viewer") return finish(403);
+        if (typeof body.pdf !== "string") return finish(400);
         const pdf = Buffer.from(body.pdf, "base64");
         if (
           pdf.length > 10485760 ||

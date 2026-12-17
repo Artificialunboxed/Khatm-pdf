@@ -1,4 +1,4 @@
-import { reviewHeaders } from "@/engines/reviewAccess";
+import { reviewHeaders, requireReviewAccess } from "@/engines/reviewAccess";
 import { setStringAsync } from "expo-clipboard";
 import { shareFiles, local } from "@/db/files";
 import { records, type Document } from "@/db/queries";
@@ -8,8 +8,9 @@ import { useAppStore } from "@/store/useAppStore";
 export const prompt =
   "Review this PDF before I sign: 1) 3-bullet summary, 2) Key dates/amounts, 3) Red flags or edits to prepare in Khatm PDF";
 export async function external(db: Database, doc: Document) {
-  if (!useAppStore.getState().ai) throw Error("Enable AI mode first.");
+  requireReviewAccess();
   await setStringAsync(prompt);
+  requireReviewAccess();
   await shareFiles(db, [doc]);
 }
 const sections = ["summary", "keyFacts", "redFlags", "suggestedEdits"] as const;

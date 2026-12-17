@@ -1,3 +1,4 @@
+import { checkImportSize } from "@/utils/importSize";
 import { tr } from "@/theme/locale";
 import { Directory, File } from "expo-file-system";
 import { useState } from "react";
@@ -70,6 +71,7 @@ export function DeviceFolders() {
               label={(i instanceof Directory ? "▸ " : "") + i.name}
               onPress={async () => {
                 if (i instanceof Directory) return browse([...stack, i]);
+                checkImportSize(i.size);
                 const doc = await persist(
                   db,
                   i.name,

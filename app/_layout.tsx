@@ -1,3 +1,5 @@
+import { checkImportSize } from "@/utils/importSize";
+import { MotionProvider } from "@/components/Motion";
 import { tr, loadLanguage } from "@/theme/locale";
 import { shortcutDestination } from "@/utils/shortcut";
 import { IncomingShare } from "@/components/IncomingShare";
@@ -58,6 +60,7 @@ function Incoming() {
       const tmp = new File(Paths.cache, "Khatm-page-" + randomUUID() + ".pdf");
       try {
         await nativePdf().receive(url, tmp.uri);
+        checkImportSize(tmp.size);
         const name = decodeURIComponent(
           url.split("?")[0].split("/").pop() ?? "",
         );
@@ -137,7 +140,9 @@ export default function Layout() {
           );
         }}
       >
-        <Navigation />
+        <MotionProvider>
+          <Navigation />
+        </MotionProvider>
       </SQLiteProvider>
     </GestureHandlerRootView>
   );

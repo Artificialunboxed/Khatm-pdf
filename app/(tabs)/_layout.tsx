@@ -1,3 +1,4 @@
+import { TabMark } from "@/components/Motion";
 import { tr } from "@/theme/locale";
 import { Brand } from "@/components/Brand";
 import { Tabs, Link } from "expo-router";
@@ -17,9 +18,15 @@ function tab(c: Palette, title: string, Icon: LucideIcon) {
   const vault = title === "Vault";
   return {
     title: tr(title),
-    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
-      <Icon color={color} size={size} strokeWidth={1.7} />
-    ),
+    tabBarIcon: ({
+      color,
+      size,
+      focused,
+    }: {
+      focused: boolean;
+      color: string;
+      size: number;
+    }) => <TabMark Icon={Icon} focused={focused} color={color} size={size} />,
     headerStyle: { backgroundColor: vault ? c.vaultBg : c.bgCanvas },
     headerTitle: () => <Brand dark={vault} />,
     headerRight: () => (

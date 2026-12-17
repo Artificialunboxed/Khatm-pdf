@@ -35,6 +35,15 @@ try {
       await p.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    assert(
+      await p.evaluate(
+        () =>
+          document.fonts.check("400 36px Fraunces") &&
+          document.fonts.check('500 16px "Plus Jakarta Sans"') &&
+          Array.from(document.fonts).filter((f) => f.status === "loaded")
+            .length >= 3,
+      ),
+    );
     assert.equal(await p.locator(".tiers article").count(), 2);
     for (const [period, price] of [
       ["month", "$3.99"],

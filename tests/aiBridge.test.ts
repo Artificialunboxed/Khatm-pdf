@@ -63,6 +63,16 @@ test("approved review caps text and records usage only on valid responses", asyn
   });
   expect(db.runSync).toHaveBeenCalledTimes(1);
 });
+test("revoking Pro during extraction prevents transmission", async () => {
+  mockText.mockImplementationOnce(async () => {
+    useAppStore.setState({ pro: false });
+    return "private";
+  });
+  await expect(review(db, doc)).rejects.toThrow();
+  await expect(external(db, doc)).rejects.toThrow();
+  expect(request).not.toHaveBeenCalled();
+  expect(shareFiles).not.toHaveBeenCalled();
+});
 test("external handoff copies a prompt and uses the share sheet", async () => {
   await external(db, doc);
   expect(setStringAsync).toHaveBeenCalledWith(prompt);

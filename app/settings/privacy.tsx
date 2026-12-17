@@ -8,7 +8,7 @@ export default function Privacy() {
     <Page title="Privacy">
       <Text style={styles.body}>
         {tr(
-          "Documents, ink assets, account verifiers and activity history stay on your device. Titles can remain in history after locking a PDF. Files outside Vault are visible in device file sharing. Vault keys are device-specific. Keep separate backups.",
+          "Documents, ink assets, account verifiers and activity history stay on your device. Titles can remain in history after locking a PDF. Files you export may be accessible to others. Vault keys are device-specific. Keep separate backups.",
         )}
       </Text>
       <Text style={styles.body}>

@@ -1,6 +1,8 @@
+import { usePressScale } from "./Motion";
 import { tr } from "@/theme/locale";
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   Text,
   TextInput,
@@ -11,6 +13,7 @@ import {
 import type { LucideIcon } from "lucide-react-native";
 import { type PropsWithChildren, useState, useRef } from "react";
 import { night, useColors, space as s, type, radius } from "@/theme/tokens";
+const MotionButton = Animated.createAnimatedComponent(Pressable);
 export function Action({
   label,
   onPress,
@@ -30,6 +33,8 @@ export function Action({
 }) {
   const c = useColors();
   const [busy, setBusy] = useState(false);
+  const { scale, onPressIn, onPressOut } = usePressScale();
+  const [pressed, press] = useState(false);
   const running = useRef(false);
   async function run() {
     if (running.current) return;
@@ -48,13 +53,22 @@ export function Action({
     }
   }
   return (
-    <Pressable
+    <MotionButton
+      onPressIn={() => {
+        press(true);
+        onPressIn();
+      }}
+      onPressOut={() => {
+        press(false);
+        onPressOut();
+      }}
       accessibilityRole="button"
       accessibilityLabel={tr(label)}
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={run}
-      style={({ pressed }) => ({
+      style={{
+        transform: [{ scale }],
         flexDirection: "row",
         gap: 6,
         paddingHorizontal: quiet ? 6 : 14,
@@ -70,8 +84,8 @@ export function Action({
           : quiet
             ? "transparent"
             : c.bgSurface,
-        opacity: pressed || disabled || busy ? 0.55 : 1,
-      })}
+        opacity: disabled || busy ? 0.55 : pressed ? 0.82 : 1,
+      }}
     >
       {busy ? (
         <ActivityIndicator
@@ -104,7 +118,7 @@ export function Action({
       >
         {tr(label)}
       </Text>
-    </Pressable>
+    </MotionButton>
   );
 }
 export function Row({ children }: PropsWithChildren) {
