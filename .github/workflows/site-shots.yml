@@ -13,7 +13,7 @@ jobs:
         with:
           name: KhatmPDF-screenshots
           github-token: ${{ github.token }}
-          run-id: 49868081555
+          run-id: 50012052395
           path: screenshots
       - uses: actions/download-artifact@v6
         with:
@@ -26,7 +26,7 @@ jobs:
           echo "::notice::$(find android-captures -type f | paste -sd , -)"
           for f in android-captures/*.png; do cp "$f" "screenshots/Android-${f##*/}"; done
           mkdir -p launch/site/screens
-          for shot in iPhone-insert iPhone-vault iPad-templates Android-scan; do
+          for shot in iPhone-insert iPad-folder Android-scan; do
             sips -Z 1150 -s format jpeg -s formatOptions 89 "screenshots/$shot.png" --out "launch/site/screens/$shot.jpg"
             git add -f "launch/site/screens/$shot.jpg"
           done
