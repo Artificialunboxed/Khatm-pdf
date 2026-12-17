@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Text, View, Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Row } from "@/components/Controls";
 import { library, type Document } from "@/db/queries";
 import { local, persist } from "@/db/files";
@@ -16,6 +16,7 @@ const leaves = (doc: Document) =>
     rotation: 0,
   }));
 export default function Organize() {
+  const styles = usePaper();
   const pro = useAppStore((v) => v.pro);
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),

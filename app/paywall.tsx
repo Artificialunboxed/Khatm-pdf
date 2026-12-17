@@ -3,7 +3,7 @@ import { Circle, CircleCheck } from "lucide-react-native";
 import { useState, useEffect } from "react";
 import { Text, Pressable, View, Alert } from "react-native";
 import { router, Stack } from "expo-router";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Row, Action } from "@/components/Controls";
 import {
   plans,
@@ -12,15 +12,17 @@ import {
   restorePurchases,
   devPlans,
 } from "@/engines/purchases";
-import { colors as c } from "@/theme/tokens";
+import { useColors } from "@/theme/tokens";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function Paywall() {
+  const c = useColors();
+  const styles = usePaper();
   const [packages, setPackages] = useState<Awaited<ReturnType<typeof offers>>>(
     [],
   );
   const [choice, setChoice] = useState(1);
-  const { team, pro } = useAppStore();
+  const { pro } = useAppStore();
   useEffect(() => {
     offers()
       .then((items) => {
@@ -56,7 +58,7 @@ export default function Paywall() {
         }}
       />
       <Text style={styles.title}>
-        {team ? tr("Team") : pro ? tr("Pro") : tr("Free forever · ₹0 / $0")}
+        {pro ? tr("Pro") : tr("Free forever · ₹0 / $0")}
       </Text>
       <Text style={styles.body}>
         {tr(
@@ -65,7 +67,7 @@ export default function Paywall() {
       </Text>
       <Text style={styles.body}>
         {tr(
-          "Pro includes full editing, unlimited marks, batch signing up to 20 PDFs, QR codes, compression, passwords, Vault and AI. Includes 30 monthly online reviews when configured. Team adds 10 seats.",
+          "Pro includes full editing, unlimited marks, batch signing up to 20 PDFs, QR codes, compression, passwords, Vault and AI. Includes 30 monthly online reviews when configured.",
         )}
       </Text>
       {plans.map(([id, title, price], i) => (
@@ -100,7 +102,7 @@ export default function Paywall() {
             {find(i)?.product.priceString
               ? find(i)?.product.priceString +
                 " " +
-                tr(["per month", "per year", "once", "per year"][i])
+                tr(["per month", "per year", "once"][i])
               : devPlans
                 ? price
                 : tr("Unavailable")}
@@ -147,10 +149,6 @@ export default function Paywall() {
                 workspace: undefined,
               })
             }
-          />
-          <Action
-            label="Dev Team"
-            onPress={() => useAppStore.setState({ pro: true, team: true })}
           />
         </Row>
       )}

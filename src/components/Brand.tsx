@@ -1,9 +1,10 @@
 import { tr } from "@/theme/locale";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
-import { colors as c } from "@/theme/tokens";
+import { useColors } from "@/theme/tokens";
 
 export const serif = Platform.select({ ios: "Georgia", default: "serif" });
 export function Brand({ dark = false }: { dark?: boolean }) {
+  const c = useColors();
   return (
     <View style={styles.brand}>
       <Image
@@ -14,7 +15,7 @@ export function Brand({ dark = false }: { dark?: boolean }) {
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        style={[styles.word, { color: dark ? c.bgCanvas : c.inkPrimary }]}
+        style={[styles.word, { color: dark ? "#FAF9F6" : c.inkPrimary }]}
       >
         {tr("Khatm PDF")}
       </Text>

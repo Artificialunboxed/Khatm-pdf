@@ -7,7 +7,7 @@ import Pdf from "react-native-pdf";
 import { router } from "expo-router";
 import { getDocumentAsync } from "expo-document-picker";
 import { File } from "expo-file-system";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Row } from "@/components/Controls";
 import { Assets, Presets } from "@/components/Assets";
 import { EditBlock } from "@/components/EditBlock";
@@ -36,6 +36,7 @@ export default function Batch() {
   return pro ? <Unlocked /> : <ProGate />;
 }
 function Unlocked() {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     pro = useAppStore((v) => v.pro);
   const [files, setFiles] = useState<Input[]>([]),

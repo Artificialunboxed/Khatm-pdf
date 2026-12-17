@@ -8,7 +8,7 @@ import { getDocumentAsync } from "expo-document-picker";
 import { getRandomBytes, randomUUID } from "expo-crypto";
 import { shareAsync } from "expo-sharing";
 import { useSQLiteContext } from "expo-sqlite";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field } from "@/components/Controls";
 import { library } from "@/db/queries";
 import { local, persist } from "@/db/files";
@@ -19,6 +19,7 @@ export default function Backup() {
   return pro ? <Unlocked /> : <ProGate />;
 }
 function Unlocked() {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     docs = library(db).list();
   const [password, set] = useState(""),

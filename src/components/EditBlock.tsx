@@ -15,7 +15,7 @@ import {
   type Size,
 } from "@/utils/coordinates";
 import type { Overlay } from "@/engines/pdfEngine";
-import { colors as c } from "@/theme/tokens";
+import { themed, useColors } from "@/theme/tokens";
 
 type Props = {
   loupe?: string;
@@ -30,6 +30,8 @@ type Props = {
   commit: (item: Overlay, action: string) => void;
 };
 export function EditBlock(props: Props) {
+  const c = useColors();
+  const styles = useSheet();
   const { item, selected, page, view, remove } = props;
   const latest = useRef(props);
   useLayoutEffect(() => {
@@ -247,17 +249,19 @@ export function EditBlock(props: Props) {
     </View>
   );
 }
-const styles = StyleSheet.create({
-  inner: { position: "absolute", left: 12, right: 12, top: 12, bottom: 12 },
-  outline: { borderColor: c.accent, borderWidth: 1, borderStyle: "dashed" },
-  handle: {
-    position: "absolute",
-    right: 1,
-    width: 22,
-    height: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: c.accent,
-    borderRadius: 11,
-  },
-});
+const useSheet = themed((c) =>
+  StyleSheet.create({
+    inner: { position: "absolute", left: 12, right: 12, top: 12, bottom: 12 },
+    outline: { borderColor: c.accent, borderWidth: 1, borderStyle: "dashed" },
+    handle: {
+      position: "absolute",
+      right: 1,
+      width: 22,
+      height: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: c.accent,
+      borderRadius: 11,
+    },
+  }),
+);

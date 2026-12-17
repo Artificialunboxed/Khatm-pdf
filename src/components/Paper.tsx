@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { PropsWithChildren } from "react";
 import type { LucideIcon } from "lucide-react-native";
 import Svg, { Path, Rect } from "react-native-svg";
-import { colors as c, space as s, type, radius } from "@/theme/tokens";
+import { themed, useColors, space as s, type, radius } from "@/theme/tokens";
 import { serif } from "./Brand";
 
 export function Page({
@@ -16,6 +16,7 @@ export function Page({
   scrollEnabled?: boolean;
   offline?: boolean;
 }>) {
+  const styles = usePaper();
   return (
     <ScrollView
       scrollEnabled={scrollEnabled}
@@ -47,6 +48,8 @@ export function Empty({
   title,
   children,
 }: PropsWithChildren<{ icon: LucideIcon; title: string }>) {
+  const c = useColors();
+  const styles = usePaper();
   return (
     <View style={styles.empty}>
       <View accessible={false} style={{ marginBottom: 16 }}>
@@ -101,73 +104,75 @@ export function Empty({
   );
 }
 
-export const styles = StyleSheet.create({
-  page: {
-    paddingHorizontal: 20,
-    paddingTop: s.md,
-    paddingBottom: 44,
-    gap: s.md,
-    flexGrow: 1,
-    maxWidth: 740,
-    width: "100%",
-    alignSelf: "center",
-  },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: s.sm,
-    marginBottom: s.sm,
-  },
-  title: {
-    fontFamily: serif,
-    fontSize: 33,
-    letterSpacing: -1,
-    color: c.inkPrimary,
-    flexShrink: 1,
-  },
-  badge: { flexDirection: "row", alignItems: "center", gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.success },
-  meta: { ...type.caption, color: c.inkSecondary },
-  heading: { ...type.heading, color: c.inkPrimary },
-  body: { ...type.body, color: c.inkSecondary },
-  label: {
-    ...type.caption,
-    fontWeight: "600",
-    letterSpacing: 0.8,
-    color: c.inkSecondary,
-  },
-  empty: {
-    alignItems: "center",
-    gap: s.sm,
-    marginVertical: s.lg,
-    alignSelf: "center",
-    maxWidth: 292,
-  },
-  seal: {
-    position: "absolute",
-    bottom: 4,
-    right: 12,
-    padding: 11,
-    borderRadius: radius.pill,
-    backgroundColor: c.accent,
-    borderWidth: 3,
-    borderColor: c.bgCanvas,
-  },
-  row: {
-    flexDirection: "row",
-    gap: s.md,
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: c.border,
-    paddingVertical: s.md,
-  },
-  card: {
-    backgroundColor: c.bgSurface,
-    padding: s.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: c.border,
-    gap: s.sm,
-  },
-});
+export const usePaper = themed((c) =>
+  StyleSheet.create({
+    page: {
+      paddingHorizontal: 20,
+      paddingTop: s.md,
+      paddingBottom: 44,
+      gap: s.md,
+      flexGrow: 1,
+      maxWidth: 740,
+      width: "100%",
+      alignSelf: "center",
+    },
+    head: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: s.sm,
+      marginBottom: s.sm,
+    },
+    title: {
+      fontFamily: serif,
+      fontSize: 33,
+      letterSpacing: -1,
+      color: c.inkPrimary,
+      flexShrink: 1,
+    },
+    badge: { flexDirection: "row", alignItems: "center", gap: 6 },
+    dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.success },
+    meta: { ...type.caption, color: c.inkSecondary },
+    heading: { ...type.heading, color: c.inkPrimary },
+    body: { ...type.body, color: c.inkSecondary },
+    label: {
+      ...type.caption,
+      fontWeight: "600",
+      letterSpacing: 0.8,
+      color: c.inkSecondary,
+    },
+    empty: {
+      alignItems: "center",
+      gap: s.sm,
+      marginVertical: s.lg,
+      alignSelf: "center",
+      maxWidth: 292,
+    },
+    seal: {
+      position: "absolute",
+      bottom: 4,
+      right: 12,
+      padding: 11,
+      borderRadius: radius.pill,
+      backgroundColor: c.accent,
+      borderWidth: 3,
+      borderColor: c.bgCanvas,
+    },
+    row: {
+      flexDirection: "row",
+      gap: s.md,
+      alignItems: "center",
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+      paddingVertical: s.md,
+    },
+    card: {
+      backgroundColor: c.bgSurface,
+      padding: s.md,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: c.border,
+      gap: s.sm,
+    },
+  }),
+);

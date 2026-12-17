@@ -7,10 +7,10 @@ import { useSQLiteContext } from "expo-sqlite";
 import { router } from "expo-router";
 import { records, library } from "@/db/queries";
 import { useAppStore } from "@/store/useAppStore";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field } from "@/components/Controls";
 import { ChevronRight, Download } from "lucide-react-native";
-import { colors } from "@/theme/tokens";
+import { useColors } from "@/theme/tokens";
 const labels: Record<string, string> = {
   SIGN: "Signed",
   STAMP: "Stamped",
@@ -39,6 +39,8 @@ function describe(value: string | null) {
   return value;
 }
 export default function History() {
+  const colors = useColors();
+  const styles = usePaper();
   const db = useSQLiteContext(),
     pro = useAppStore((v) => v.pro);
   const [query, setQuery] = useState("");

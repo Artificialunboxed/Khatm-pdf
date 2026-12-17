@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { type PropsWithChildren, useState, useRef } from "react";
-import { colors as c, space as s, type, radius } from "@/theme/tokens";
+import { night, useColors, space as s, type, radius } from "@/theme/tokens";
 export function Action({
   label,
   onPress,
@@ -28,6 +28,7 @@ export function Action({
   icon?: LucideIcon;
   quiet?: boolean;
 }) {
+  const c = useColors();
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   async function run() {
@@ -121,19 +122,28 @@ export function Row({ children }: PropsWithChildren) {
   );
 }
 export function Field(props: TextInputProps) {
+  const c = useColors();
   return (
     <TextInput
       placeholderTextColor={c.inkSecondary}
       autoCapitalize="none"
       autoCorrect={false}
-      style={{
-        ...type.body,
-        backgroundColor: c.bgSubtle,
-        padding: s.md,
-        borderRadius: radius.md,
-        color: c.inkPrimary,
-      }}
+      underlineColorAndroid="transparent"
+      selectionColor={c.accent}
+      keyboardAppearance={c === night ? "dark" : "light"}
       {...props}
+      style={[
+        {
+          ...type.body,
+          backgroundColor: c.bgSurface,
+          borderColor: c.border,
+          borderWidth: 1,
+          padding: s.md,
+          borderRadius: radius.md,
+          color: c.inkPrimary,
+        },
+        props.style,
+      ]}
       placeholder={props.placeholder ? tr(props.placeholder) : undefined}
     />
   );

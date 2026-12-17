@@ -4,7 +4,7 @@ import { Text, View, Alert } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import { useAppStore } from "@/store/useAppStore";
 import { router } from "expo-router";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field } from "@/components/Controls";
 import { library, type Document } from "@/db/queries";
 import { local, persist } from "@/db/files";
@@ -20,6 +20,7 @@ type State = {
 const origin = process.env.EXPO_PUBLIC_TEAM_URL;
 const slot = "khatm.team.access.v1";
 export default function Workspace() {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     team = useAppStore((s) => s.team);
   const [key, enter] = useState(""),

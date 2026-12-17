@@ -18,13 +18,13 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { Brand } from "@/components/Brand";
-import { colors as c } from "@/theme/tokens";
+import { useColors, useMode, loadMode } from "@/theme/tokens";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useAppStore } from "@/store/useAppStore";
 import { localLogin } from "@/engines/credentials";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field } from "@/components/Controls";
 
 function Setting({
@@ -36,6 +36,8 @@ function Setting({
   title: string;
   go: () => void;
 }) {
+  const c = useColors();
+  const styles = usePaper();
   return (
     <Pressable accessibilityRole="button" style={styles.row} onPress={go}>
       <Icon size={20} color={c.accent} />
@@ -47,7 +49,10 @@ function Setting({
   );
 }
 export default function Settings() {
+  const c = useColors();
+  const styles = usePaper();
   const { ai, toggle, workspace, pro, team } = useAppStore();
+  const mode = useMode((s) => s.mode);
   const [member, setMember] = useState("");
   const [domain, setDomain] = useState(""),
     [user, setUser] = useState(""),
@@ -65,8 +70,50 @@ export default function Settings() {
         >
           <Brand />
           <Text style={[styles.label, { color: c.accent }]}>
-            {team ? tr("TEAM") : pro ? tr("PRO") : tr("FREE")}
+            {pro ? tr("PRO") : tr("FREE")}
           </Text>
+        </View>
+        <Text style={styles.heading}>{tr("Appearance")}</Text>
+        <View
+          style={{
+            flexDirection: "row",
+            backgroundColor: c.bgSubtle,
+            padding: 4,
+            borderRadius: 14,
+          }}
+        >
+          {(["system", "light", "dark"] as const).map((value, i) => (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: mode === value }}
+              onPress={() => {
+                try {
+                  records(db).set("theme", value);
+                  loadMode(value);
+                } catch {
+                  Alert.alert(tr("Could not save appearance"));
+                }
+              }}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 44,
+                borderRadius: 10,
+                backgroundColor: mode === value ? c.bgSurface : "transparent",
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: "600",
+                  color: mode === value ? c.accent : c.inkSecondary,
+                }}
+              >
+                {tr(["System", "Light", "Dark"][i])}
+              </Text>
+            </Pressable>
+          ))}
         </View>
         <Action
           label="العربية / English"
@@ -156,54 +203,57 @@ export default function Settings() {
             />
           </>
         )}
-        <Text style={styles.heading}>{tr("Team workspace")}</Text>
-        {process.env.EXPO_PUBLIC_TEAM_URL && (
-          <Action
-            label="Open shared folder"
-            onPress={() => router.push("/workspace")}
-          />
-        )}
-        <Text style={styles.body}>
-          {tr(
-            "The first sign-in creates a seat on this device. Accounts stay local and domains are unverified.",
-          )}
-        </Text>
-        {!team ? (
-          <Action
-            label="View Team plan"
-            onPress={() => router.push("/paywall")}
-          />
-        ) : workspace ? (
+        {team && (
           <>
-            <Text>{workspace}</Text>
-            <Action
-              label="Sign out"
-              onPress={() => useAppStore.setState({ workspace: undefined })}
-            />
-          </>
-        ) : (
-          <>
-            <Field
-              placeholder="company.com"
-              value={domain}
-              onChangeText={setDomain}
-            />
-            <Field placeholder="User ID" value={user} onChangeText={setUser} />
-            <Field
-              placeholder="Password"
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
-            <Action
-              label="Sign in or join"
-              onPress={async () => {
-                useAppStore.setState({
-                  workspace: await localLogin(db, domain, user, password),
-                });
-                setPassword("");
-              }}
-            />
+            <Text style={styles.heading}>{tr("Team workspace")}</Text>
+            {process.env.EXPO_PUBLIC_TEAM_URL && (
+              <Action
+                label="Open shared folder"
+                onPress={() => router.push("/workspace")}
+              />
+            )}
+            <Text style={styles.body}>
+              {tr(
+                "The first sign-in creates a seat on this device. Accounts stay local and domains are unverified.",
+              )}
+            </Text>
+            {workspace ? (
+              <>
+                <Text>{workspace}</Text>
+                <Action
+                  label="Sign out"
+                  onPress={() => useAppStore.setState({ workspace: undefined })}
+                />
+              </>
+            ) : (
+              <>
+                <Field
+                  placeholder="company.com"
+                  value={domain}
+                  onChangeText={setDomain}
+                />
+                <Field
+                  placeholder="User ID"
+                  value={user}
+                  onChangeText={setUser}
+                />
+                <Field
+                  placeholder="Password"
+                  secureTextEntry
+                  value={password}
+                  onChangeText={setPassword}
+                />
+                <Action
+                  label="Sign in or join"
+                  onPress={async () => {
+                    useAppStore.setState({
+                      workspace: await localLogin(db, domain, user, password),
+                    });
+                    setPassword("");
+                  }}
+                />
+              </>
+            )}
           </>
         )}
       </View>

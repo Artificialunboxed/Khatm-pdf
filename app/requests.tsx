@@ -11,7 +11,7 @@ import { randomUUID } from "expo-crypto";
 import * as Mail from "expo-mail-composer";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field, Row } from "@/components/Controls";
 import { library, records } from "@/db/queries";
 import { local, persist, shareFiles } from "@/db/files";
@@ -31,6 +31,7 @@ export default function Requests() {
   return pro ? <Unlocked /> : <ProGate />;
 }
 function Unlocked() {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id?: string }>(),
     docs = library(db),

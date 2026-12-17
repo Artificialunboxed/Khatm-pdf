@@ -6,8 +6,9 @@ import { useSQLiteContext } from "expo-sqlite";
 import { router } from "expo-router";
 import { persist } from "@/db/files";
 import { Action, Field, Row } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 export function DeviceFolders() {
+  const styles = usePaper();
   const db = useSQLiteContext();
   const [stack, set] = useState<Directory[]>([]),
     [list, show] = useState<(Directory | File)[]>([]),

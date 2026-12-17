@@ -9,7 +9,7 @@ import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Row } from "@/components/Controls";
 import { EditBlock } from "@/components/EditBlock";
 import { library } from "@/db/queries";
@@ -25,6 +25,7 @@ export default function Redact() {
   return pro ? <Unlocked /> : <ProGate />;
 }
 function Unlocked() {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),
     doc = library(db).get(id);

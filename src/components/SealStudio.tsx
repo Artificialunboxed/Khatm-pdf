@@ -4,12 +4,13 @@ import { View, Text } from "react-native";
 import Svg, { Circle, Text as Ink, Line } from "react-native-svg";
 import { toByteArray } from "base64-js";
 import { Action, Row, Field } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 export function SealStudio({
   save,
 }: {
   save: (label: string, data: Uint8Array) => void;
 }) {
+  const styles = usePaper();
   const [title, name] = useState(""),
     [label, set] = useState("APPROVED"),
     [color, ink] = useState("#1E40AF"),

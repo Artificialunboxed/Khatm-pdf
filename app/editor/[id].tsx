@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { Assets, Presets } from "@/components/Assets";
-import { Page, styles as paperStyles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Review } from "@/components/Review";
 import { useAppStore } from "@/store/useAppStore";
 import { mark } from "@/engines/marks";
@@ -63,7 +63,7 @@ import {
   type Overlay,
 } from "@/engines/pdfEngine";
 import { displaySize, fit, type PageBox } from "@/utils/coordinates";
-import { colors as c, space as s, type, radius } from "@/theme/tokens";
+import { themed, useColors, space as s, type, radius } from "@/theme/tokens";
 
 function Button({
   label,
@@ -80,6 +80,7 @@ function Button({
   dock?: boolean;
   primary?: boolean;
 }) {
+  const c = useColors();
   const color = disabled
     ? c.inkMuted
     : primary
@@ -131,6 +132,9 @@ function Button({
 }
 
 export default function Editor() {
+  const c = useColors();
+  const paperStyles = usePaper();
+  const styles = useSheet();
   const { id, one, quick } = useLocalSearchParams<{
     id: string;
     one?: string;
@@ -257,7 +261,7 @@ export default function Editor() {
             image.dispose();
           }
         } catch {
-          item = { ...item, manual: true, color: c.bgSurface };
+          item = { ...item, manual: true, color: "#FFFFFF" };
         }
       }
       const exists = items.some((i) => i.id === item.id);
@@ -980,7 +984,9 @@ export default function Editor() {
                   ...type.heading,
                   padding: s.md,
                   fontFamily: draft.handwritten ? "Allura" : undefined,
-                  color: draft.color,
+                  color: c.inkPrimary,
+                  borderBottomWidth: 3,
+                  borderBottomColor: draft.color,
                   backgroundColor: c.bgSurface,
                   borderRadius: radius.md,
                 }}
@@ -995,7 +1001,7 @@ export default function Editor() {
                     })
                   }
                 />
-                <Text>
+                <Text style={{ color: c.inkPrimary }}>
                   {draft.fontSize}
                   {tr("pt")}
                 </Text>
@@ -1013,7 +1019,7 @@ export default function Editor() {
                 />
               </View>
               <View style={styles.bar}>
-                {[c.inkPrimary, c.accent, c.danger].map((color, i) => (
+                {["#171715", "#1E40AF", "#C62828"].map((color, i) => (
                   <Button
                     key={color}
                     label={["Black", "Blue", "Red"][i]}
@@ -1036,26 +1042,28 @@ export default function Editor() {
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: c.bgCanvas },
-  stage: {
-    overflow: "hidden",
-    flex: 1,
-    backgroundColor: c.bgSubtle,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    paddingHorizontal: s.sm,
-  },
-  note: {
-    ...type.caption,
-    textAlign: "center",
-    color: c.danger,
-    padding: s.sm,
-  },
-});
+const useSheet = themed((c) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bgCanvas },
+    stage: {
+      overflow: "hidden",
+      flex: 1,
+      backgroundColor: c.bgSubtle,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    bar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      paddingHorizontal: s.sm,
+    },
+    note: {
+      ...type.caption,
+      textAlign: "center",
+      color: c.danger,
+      padding: s.sm,
+    },
+  }),
+);

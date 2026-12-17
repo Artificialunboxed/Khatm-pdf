@@ -1,5 +1,4 @@
 import { canSaveMark } from "@/engines/access";
-import { library } from "@/db/queries";
 import { importWithId } from "@/db/importPdf";
 import { tr } from "@/theme/locale";
 import { SealStudio } from "@/components/SealStudio";
@@ -14,11 +13,11 @@ import { useFocusEffect, router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field, Row } from "@/components/Controls";
 import { Presets } from "@/components/Assets";
-import { colors as c, handwriting } from "@/theme/tokens";
-import { records, type Stamp } from "@/db/queries";
+import { useColors, handwriting } from "@/theme/tokens";
+import { library, type Document, records, type Stamp } from "@/db/queries";
 import { useAppStore } from "@/store/useAppStore";
 import { renderInk, type Preset } from "@/engines/inkRealism";
 const inks = {
@@ -27,6 +26,8 @@ const inks = {
   "Ballpoint Ink": "#1C3578",
 };
 export default function Insert() {
+  const c = useColors();
+  const styles = usePaper();
   const db = useSQLiteContext();
   const { setup } = useLocalSearchParams<{ setup?: string }>();
   const pro = useAppStore((v) => v.pro);
@@ -35,7 +36,7 @@ export default function Insert() {
     if (setup) setTool(setup === "stamp" ? "Stamp" : "Draw");
   }, [setup]);
   const [selecting, setSelecting] = useState(false);
-  const [documents, setDocuments] = useState(() => library(db).list());
+  const [documents, setDocuments] = useState<Document[]>([]);
   function open(id: string) {
     router.push({
       pathname: pro ? "/editor/[id]" : "/organize",
@@ -60,8 +61,19 @@ export default function Insert() {
   const [photo, setPhoto] = useState<Uint8Array>(),
     [preview, setPreview] = useState("");
   const assets = useAppStore((v) => v.assets);
+  const [defaults, setDefaults] = useState<Record<string, string | undefined>>(
+    {},
+  );
   const refresh = useCallback(() => {
     setDocuments(library(db).list());
+    setDefaults(
+      Object.fromEntries(
+        ["signature", "company_stamp", "handwritten_name"].map((t) => [
+          t,
+          records(db).setting("default:" + t),
+        ]),
+      ),
+    );
     favorite(records(db).setting("favoriteInk") || "");
     useAppStore.setState({ assets: records(db).assets() });
   }, [db]);
@@ -230,7 +242,15 @@ export default function Insert() {
                   backgroundColor: color === ink ? c.accentSoft : c.bgSurface,
                 }}
               >
-                <Text style={{ color: ink }}>{tr(label)}</Text>
+                <Text
+                  style={{
+                    color: c.inkPrimary,
+                    borderBottomWidth: 3,
+                    borderBottomColor: ink,
+                  }}
+                >
+                  {tr(label)}
+                </Text>
               </Pressable>
             ))}
           </Row>
@@ -397,6 +417,10 @@ export default function Insert() {
         <>
           <Field
             placeholder="Type your name"
+            placeholderTextColor="#64625B"
+            keyboardAppearance="light"
+            selectionColor="#1E40AF"
+            style={{ backgroundColor: "#fff", color: "#171715" }}
             value={name}
             onChangeText={setName}
           />
@@ -411,17 +435,21 @@ export default function Insert() {
             ))}
           </Row>
           <View
-            ref={nameView}
-            collapsable={false}
-            style={{ padding: 6, alignSelf: "flex-start" }}
+            style={{ backgroundColor: "#fff", borderRadius: 12, padding: 8 }}
           >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontFamily: font, fontSize: 48, color }}
+            <View
+              ref={nameView}
+              collapsable={false}
+              style={{ padding: 6, alignSelf: "flex-start" }}
             >
-              {name || "Alex Morgan"}
-            </Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontFamily: font, fontSize: 48, color }}
+              >
+                {name || "Alex Morgan"}
+              </Text>
+            </View>
           </View>
           <Action
             primary
@@ -494,15 +522,11 @@ export default function Insert() {
             <Image
               source={{ uri: new File(Paths.document, a.image_uri).uri }}
               resizeMode="contain"
-              style={{ height: 72 }}
+              style={{ height: 72, backgroundColor: "#fff", borderRadius: 8 }}
             />
             <Text style={styles.body}>{a.label}</Text>
             <Action
-              label={
-                records(db).setting("default:" + a.type) === a.id
-                  ? "✓ Default"
-                  : "Set as default"
-              }
+              label={defaults[a.type] === a.id ? "✓ Default" : "Set as default"}
               onPress={() => {
                 records(db).set("default:" + a.type, a.id);
                 refresh();

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { View, Text, Alert } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import { Action, Row, Field } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 import { Protect } from "./Protect";
 import { library, type Document } from "@/db/queries";
 import { local } from "@/db/files";
@@ -25,6 +25,7 @@ export function DocumentDesk({
   doc: Document;
   save: (bytes: Uint8Array, name: string) => Promise<void>;
 }) {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     libraryDB = library(db),
     ai = useAppStore((s) => s.ai);

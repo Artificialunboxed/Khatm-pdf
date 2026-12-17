@@ -26,7 +26,7 @@ Free includes one saved signature, one stamp, conversion, merging, splitting and
 1. Use the existing application ID `com.vellumpdf.app` on both platforms. Link the correct Expo project with `eas init` in an authenticated account. Provision distribution signing and upload keys through `eas credentials`. Never commit credentials.
 2. Create or verify both store listings. Configure the Apple numeric app ID in the iOS submit profile and an App Store Connect key in EAS. Supply Google Play service credentials through EAS. Google may require a first manual AAB upload. Configure the internal testers and TestFlight groups. TestFlight processing and tester assignment are separate from upload.
 3. Publish the contents of `launch/site/` on the approved HTTPS domain. Provide the privacy URL, a monitored support contact, the legal operator identity and applicable data rights in the published policy. Verify legal and encryption export declarations. The current app declares non-exempt encryption.
-4. Configure public SDK keys in the EAS production environment. Set optional service URLs only for provisioned endpoints. Complete store sandbox purchase, restoration, expiry and billing checks. The SDK reads actual prices from the store. Draft USD price targets are monthly $3.99, annual $24.99 and lifetime $49.99. Team is $49 per year for up to ten seats.
+4. Configure public SDK keys in the EAS production environment. Set optional service URLs only for provisioned endpoints. Complete store sandbox purchase, restoration, expiry and billing checks. The SDK reads actual prices from the store. Draft USD price targets are monthly $3.99, annual $24.99 and lifetime $49.99.
 5. Run `npm ci`, `npm run typecheck && npm run lint && npm test`. Use the EAS CLI and `npm run release:beta` after credentials, app IDs and agreements are configured. The production build creates an Android App Bundle for Play internal and an iOS build for App Store Connect. It does not publish the public store listings. Generated test APK keys are disposable. Preserve device files before switching builds.
 6. Review the iPhone and iPad captures from the native workflow before submission. Check that the actual screens, language and dimensions match each listing. The feature banner is 1024 × 500 and the social card is 1200 × 630. Keep drafts and technical notes outside the public site.
 
@@ -39,9 +39,8 @@ Use the same project across platforms. Create the iOS and Android apps, connect 
 | vellum_pro_monthly | Auto-renewing monthly | pro |
 | vellum_pro_annual | Auto-renewing yearly | pro |
 | vellum_pro_lifetime | Non-consumable | pro |
-| vellum_team_annual_10 | Auto-renewing yearly | team |
 
-Team access also enables Pro. Workspace accounts are device-local. A shared cloud identity service is outside this configuration. Restore Purchases is available under Settings → Plans & purchases.
+Existing legacy team entitlements retain Pro. Workspace accounts are device-local. A shared cloud identity service is outside this configuration. Restore Purchases is available under Settings → Plans & purchases.
 
 ## Store privacy worksheet
 

@@ -10,7 +10,7 @@ import { serif } from "@/components/Brand";
 import { LockKeyhole } from "lucide-react-native";
 
 import { Action, Field, Row } from "@/components/Controls";
-import { colors as c, space as s, type } from "@/theme/tokens";
+import { tokens, space as s, type } from "@/theme/tokens";
 import { records, library } from "@/db/queries";
 import {
   configured,
@@ -88,6 +88,7 @@ export default function Vault() {
     return <ProGate title="Vault · Pro" />;
   const items = opened ? vault.vault() : [];
   const armed = pro && opened && vault.setting("wipe") === "on";
+  const c = tokens.colors;
   const copy = { ...type.body, color: c.bgCanvas };
   return (
     <ScrollView

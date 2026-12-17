@@ -23,7 +23,7 @@ import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { migrate } from "@/db/schema";
-import { dark, colors, handwriting } from "@/theme/tokens";
+import { loadMode, night, useColors, handwriting } from "@/theme/tokens";
 
 function Incoming() {
   const db = useSQLiteContext();
@@ -125,6 +125,11 @@ export default function Layout() {
         databaseName="vellum.db"
         onInit={async (db) => {
           migrate(db);
+          loadMode(
+            db.getFirstSync<{ value: string }>(
+              "SELECT value FROM app_settings WHERE key='theme'",
+            )?.value,
+          );
           loadLanguage(
             db.getFirstSync<{ value: string }>(
               "SELECT value FROM app_settings WHERE key='language'",
@@ -132,65 +137,71 @@ export default function Layout() {
           );
         }}
       >
-        <StatusBar style={dark ? "light" : "dark"} />
-        <Stack
-          screenOptions={{
-            headerShadowVisible: false,
-            headerTintColor: colors.inkPrimary,
-            headerStyle: { backgroundColor: colors.bgCanvas },
-            contentStyle: { backgroundColor: colors.bgCanvas },
-            headerBackTitle: tr("Back"),
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="settings/index"
-            options={{ title: tr("Settings") }}
-          />
-          <Stack.Screen name="editor/[id]" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="settings/history"
-            options={{ title: tr("Edit history") }}
-          />
-          <Stack.Screen
-            name="settings/privacy"
-            options={{ title: tr("Privacy") }}
-          />
-          <Stack.Screen
-            name="settings/terms"
-            options={{ title: tr("Terms") }}
-          />
-          <Stack.Screen name="scan" options={{ title: tr("Scan") }} />
-          <Stack.Screen name="tools" options={{ title: tr("PDF tools") }} />
-          <Stack.Screen
-            name="organize"
-            options={{ title: tr("Organize pages") }}
-          />
-          <Stack.Screen
-            name="redact"
-            options={{ title: tr("Permanent redaction") }}
-          />
-          <Stack.Screen
-            name="requests"
-            options={{ title: tr("Signature requests") }}
-          />
-          <Stack.Screen
-            name="backup"
-            options={{ title: tr("Encrypted backup") }}
-          />
-          <Stack.Screen
-            name="workspace"
-            options={{ title: tr("Team workspace") }}
-          />
-          <Stack.Screen name="batch" options={{ title: tr("Batch") }} />
-          <Stack.Screen name="convert" options={{ title: tr("Convert") }} />
-          <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
-        </Stack>
-        <Incoming />
-        <IncomingShare />
-        <Launch />
-        <Welcome />
+        <Navigation />
       </SQLiteProvider>
     </GestureHandlerRootView>
+  );
+}
+function Navigation() {
+  const colors = useColors();
+  const dark = colors === night;
+  return (
+    <>
+      <StatusBar style={dark ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerTintColor: colors.inkPrimary,
+          headerStyle: { backgroundColor: colors.bgCanvas },
+          contentStyle: { backgroundColor: colors.bgCanvas },
+          headerBackTitle: tr("Back"),
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="settings/index"
+          options={{ title: tr("Settings") }}
+        />
+        <Stack.Screen name="editor/[id]" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="settings/history"
+          options={{ title: tr("Edit history") }}
+        />
+        <Stack.Screen
+          name="settings/privacy"
+          options={{ title: tr("Privacy") }}
+        />
+        <Stack.Screen name="settings/terms" options={{ title: tr("Terms") }} />
+        <Stack.Screen name="scan" options={{ title: tr("Scan") }} />
+        <Stack.Screen name="tools" options={{ title: tr("PDF tools") }} />
+        <Stack.Screen
+          name="organize"
+          options={{ title: tr("Organize pages") }}
+        />
+        <Stack.Screen
+          name="redact"
+          options={{ title: tr("Permanent redaction") }}
+        />
+        <Stack.Screen
+          name="requests"
+          options={{ title: tr("Signature requests") }}
+        />
+        <Stack.Screen
+          name="backup"
+          options={{ title: tr("Encrypted backup") }}
+        />
+        <Stack.Screen
+          name="workspace"
+          options={{ title: tr("Team workspace") }}
+        />
+        <Stack.Screen name="batch" options={{ title: tr("Batch") }} />
+        <Stack.Screen name="convert" options={{ title: tr("Convert") }} />
+        <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+      </Stack>
+      <Incoming />
+      <IncomingShare />
+      <Launch />
+      <Welcome />
+    </>
   );
 }

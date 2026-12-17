@@ -13,7 +13,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { setStringAsync } from "expo-clipboard";
 import { PDFDocument } from "pdf-lib";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Row } from "@/components/Controls";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { library } from "@/db/queries";
@@ -25,6 +25,7 @@ export default function Tools() {
   return pro ? <Unlocked /> : <ProGate />;
 }
 function Unlocked() {
+  const styles = usePaper();
   const [lang, chooseLanguage] = useState<Language>("Automatic"),
     { worker, read } = useReader();
   const reader =

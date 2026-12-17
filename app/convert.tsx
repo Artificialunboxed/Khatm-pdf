@@ -14,7 +14,7 @@ import { record } from "@/db/editor";
 import { shareFiles, persist, local } from "@/db/files";
 
 import { Action, Row, Field } from "@/components/Controls";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 
 // Escape everything first. Only inert formatting tags are allowed in notes.
 function format(note: string) {
@@ -37,6 +37,7 @@ function format(note: string) {
   );
 }
 export default function Convert() {
+  const styles = usePaper();
   const { id, page } = useLocalSearchParams<{ id?: string; page?: string }>();
   const db = useSQLiteContext();
   const doc = id ? library(db).get(id) : null;

@@ -1,3 +1,4 @@
+import { useColors } from "@/theme/tokens";
 import { tr } from "@/theme/locale";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -11,6 +12,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { serif } from "./Brand";
 export function Launch() {
+  const c = useColors();
   const [active, set] = useState(true);
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -24,7 +26,7 @@ export function Launch() {
         }
         Animated.timing(t, {
           toValue: 1,
-          duration: 1150,
+          duration: 420,
           useNativeDriver: true,
         }).start(() => {
           if (live) set(false);
@@ -54,7 +56,7 @@ export function Launch() {
       ]}
     >
       <LinearGradient
-        colors={["#FAF9F6", "#E2EAFF", "#FAF9F6"]}
+        colors={[c.bgCanvas, c.accentSoft, c.bgCanvas]}
         style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
       >
         <GlassIcon />
@@ -63,13 +65,13 @@ export function Launch() {
             fontSize: 44,
             fontFamily: serif,
             letterSpacing: -1.8,
-            color: "#171715",
+            color: c.inkPrimary,
             marginTop: 26,
           }}
         >
           {tr("Khatm PDF")}
         </Text>
-        <Text style={{ fontSize: 16, color: "#1E40AF", marginTop: 10 }}>
+        <Text style={{ fontSize: 16, color: c.accent, marginTop: 10 }}>
           {tr("Sign it. Stamp it. Done.")}
         </Text>
       </LinearGradient>

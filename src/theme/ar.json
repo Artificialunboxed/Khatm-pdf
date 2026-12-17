@@ -1,4 +1,6 @@
 {
+  "Could not search scanned text.": "تعذّر البحث في النص الممسوح.",
+  "Show more": "عرض المزيد",
   "Quick Edit": "تعديل سريع",
   "Insert": "إدراج",
   "Folder": "المجلد",
@@ -255,7 +257,7 @@
   "Private Vault": "الخزنة الخاصة",
   "Private signing links": "روابط توقيع خاصة",
   "Pro": "برو",
-  "Pro includes full editing, unlimited marks, batch signing up to 20 PDFs, QR codes, compression, passwords, Vault and AI. Includes 30 monthly online reviews when configured. Team adds 10 seats.": "تشمل برو التحرير الكامل وعلامات غير محدودة وتوقيع حتى ٢٠ ملفًا ورموز QR والضغط وكلمات المرور والخزنة والذكاء الاصطناعي. تتوفر ٣٠ مراجعة شهريًا عند تهيئة الخدمة. تضيف خطة الفريق ١٠ مقاعد.",
+  "Pro includes full editing, unlimited marks, batch signing up to 20 PDFs, QR codes, compression, passwords, Vault and AI. Includes 30 monthly online reviews when configured.": "تشمل برو التحرير الكامل وعلامات غير محدودة وتوقيع حتى ٢٠ ملفًا ورموز QR والضغط وكلمات المرور والخزنة والذكاء الاصطناعي. تتوفر ٣٠ مراجعة شهريًا عند تهيئة الخدمة.",
   "Processing page": "معالجة الصفحة",
   "Processing securely on this device…": "تجري المعالجة بأمان على هذا الجهاز…",
   "Profile unavailable": "الملف الشخصي غير متاح",
@@ -483,5 +485,10 @@
   "Ink": "حبر",
   "Confirm": "تأكيد",
   "Choose a PDF": "اختر مستندًا",
-  "10 PDFs": "١٠ مستندات"
+  "10 PDFs": "١٠ مستندات",
+  "Appearance": "المظهر",
+  "System": "النظام",
+  "Light": "فاتح",
+  "Dark": "داكن",
+  "Could not save appearance": "تعذّر حفظ المظهر"
 }

@@ -29,7 +29,7 @@ Khatm PDF uses bundle and package ID `com.vellumpdf.app`. Rebuild the developmen
 
 Copy the names from `.env.example` into the EAS build environment. These client-visible values must contain only public SDK keys and the HTTPS review endpoint. Never place a provider secret in EXPO_PUBLIC variables.
 
-- `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` configure the store SDK. The default offering must include vellum_pro_monthly, vellum_pro_annual, vellum_pro_lifetime and vellum_team_annual_10 with pro or team entitlements. Without a key the development client offers local plan toggles. Team login uses local, salted password verifiers with ten seats per domain on this device. It provides no cross-device identity or ownership checks.
+- `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` configure the store SDK. The default offering must include vellum_pro_monthly, vellum_pro_annual and vellum_pro_lifetime with the pro entitlement. Without a key the development client offers local plan toggles. Legacy team login uses local, salted password verifiers with ten seats per domain on this device. It provides no cross-device identity or ownership checks.
 - `EXPO_PUBLIC_AI_REVIEW_URL` accepts HTTPS POST with a JSON text field. Return arrays of strings in summary, keyFacts, redFlags and suggestedEdits. Review requires explicit AI mode and a button press. The 30-review limit is device-local. Enforce authorization and quotas at the service for production.
 - Link the EAS project, configure signing and store records, verify encryption export compliance, then run `eas build --platform ios --profile production --auto-submit`. For Play internal use the production AAB and internal submission track in `eas.json`.
 
@@ -40,7 +40,7 @@ Use disposable fixtures. Check PIN and biometric unlock, background locking and 
 
 ## Plans
 
-Free covers Folder, a signature or typed name, one stamp, conversion, scanning, merge and split. A local counter shows a dismissible Pro promotion at each ten new library records, including saved copies. There is no document cap. Pro includes full editing, QR placement, AI, batch work, password protection, compression and Vault. Previously protected files can still be recovered after expiry. Team adds workspace access. Store offerings determine actual prices.
+Free covers Folder, a signature or typed name, one stamp, conversion, scanning, merge and split. A local counter shows a dismissible Pro promotion at each ten new library records, including saved copies. There is no document cap. Pro includes full editing, QR placement, AI, batch work, password protection, compression and Vault. Previously protected files can still be recovered after expiry. Store offerings determine actual prices.
 
 ## Business workflows
 

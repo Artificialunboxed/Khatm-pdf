@@ -10,7 +10,7 @@ import { placement } from "@/engines/intelligence";
 import { mark } from "@/engines/marks";
 import type { Overlay } from "@/engines/pdfEngine";
 import { Action, Field, Row } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 import { Assets } from "./Assets";
 import { fieldKey, type Profile } from "@/engines/documentTools";
 import { options } from "@/engines/credentials";
@@ -32,6 +32,7 @@ export function OneTap({
   doc: Document;
   commit: (edits: Overlay[], compact: boolean) => void;
 }) {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     store = records(db),
     assets = store.assets();

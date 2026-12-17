@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" fill="#1E40AF"/>
-<g fill="#FAF9F6">
-<path d="M214 236H505L499 261C448 263 428 272 419 320L348 696C340 740 363 750 418 752L413 778H129L134 752C194 749 210 737 219 689L288 329C298 276 281 265 209 261Z"/>
-<path d="M351 531L665 236C723 182 795 180 862 202C796 208 756 224 695 275L501 446L670 689C728 772 790 804 893 758C797 862 642 851 567 737L414 509L347 566Z"/>
-</g></svg>
+<defs>
+<linearGradient id="blue" x2=".75" y2="1"><stop stop-color="#527EFF"/><stop offset=".54" stop-color="#214AC4"/><stop offset="1" stop-color="#0B236F"/></linearGradient>
+<linearGradient id="sheet" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#DFEAFF"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#blue)"/>
+<g transform="rotate(-8 500 500)">
+<path fill="#061D71" opacity=".38" d="M222 260q0-72 72-72h293l161 161v440q0 72-72 72H294q-72 0-72-72Z"/>
+<path fill="url(#sheet)" d="M222 236q0-72 72-72h293l161 161v440q0 72-72 72H294q-72 0-72-72Z"/>
+<path fill="#A6C2FF" d="M587 164v110q0 51 51 51h110Z"/>
+<path stroke="#A8BFF7" stroke-width="31" stroke-linecap="round" d="M320 307h154M320 396h295"/>
+<path d="M277 683C480 604 491 439 406 515C332 581 323 783 465 614Q504 565 490 626T566 610" fill="none" stroke="#1E40AF" stroke-width="29" stroke-linecap="round"/>
+</g>
+<circle cx="714" cy="697" r="195" fill="#193DA9"/>
+<circle cx="714" cy="697" r="161" fill="url(#blue)" stroke="#EEF5FF" stroke-width="18"/>
+<path d="m629 702 56 56 116-126" fill="none" stroke="white" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

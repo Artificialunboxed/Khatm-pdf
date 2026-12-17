@@ -7,9 +7,10 @@ import { useAppStore } from "@/store/useAppStore";
 import { external, review } from "@/engines/aiBridge";
 import type { Document } from "@/db/queries";
 import { Action } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 
 export function Review({ doc, close }: { doc: Document; close: () => void }) {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     pro = useAppStore((v) => v.pro);
   const [message, setMessage] = useState("");

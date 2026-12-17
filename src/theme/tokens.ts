@@ -1,4 +1,5 @@
-import { Appearance } from "react-native";
+import { useColorScheme } from "react-native";
+import { create } from "zustand";
 export const tokens = {
   colors: {
     bgCanvas: "#FAF9F6", // Warm archival paper
@@ -37,22 +38,39 @@ export const tokens = {
 } as const;
 
 export const { spacing: space, radius, typography: type } = tokens;
-export const dark = Appearance.getColorScheme() === "dark";
-export const colors: Record<keyof typeof tokens.colors, string> = dark
-  ? {
-      ...tokens.colors,
-      bgCanvas: "#141413",
-      bgSurface: "#222220",
-      bgSubtle: "#30302C",
-      border: "#43433D",
-      inkPrimary: "#FAF9F6",
-      inkSecondary: "#C0BEB5",
-      inkMuted: "#AAA89D",
-      accent: "#A1B9FF",
-      accentSoft: "#28375B",
-      danger: "#FF9999",
-    }
-  : tokens.colors;
+export type Palette = Record<keyof typeof tokens.colors, string>;
+export const night: Palette = {
+  ...tokens.colors,
+  bgCanvas: "#141413",
+  bgSurface: "#222220",
+  bgSubtle: "#30302C",
+  border: "#43433D",
+  inkPrimary: "#FAF9F6",
+  inkSecondary: "#C0BEB5",
+  inkMuted: "#AAA89D",
+  accent: "#A1B9FF",
+  accentSoft: "#28375B",
+  danger: "#FF9999",
+};
+export type Mode = "system" | "light" | "dark";
+export const useMode = create<{ mode: Mode }>(() => ({ mode: "system" }));
+export function loadMode(value?: string | null) {
+  useMode.setState({
+    mode: value === "light" || value === "dark" ? value : "system",
+  });
+}
+export function useColors() {
+  const device = useColorScheme();
+  const mode = useMode((state) => state.mode);
+  return (mode === "system" ? device : mode) === "dark" ? night : tokens.colors;
+}
+export function themed<T>(make: (colors: Palette) => T) {
+  const light = make(tokens.colors),
+    dark = make(night);
+  return function useSheet() {
+    return useColors() === night ? dark : light;
+  };
+}
 export const handwriting = {
   Allura: require("../../assets/fonts/Allura.ttf"),
   Sacramento: require("../../assets/fonts/Sacramento.ttf"),

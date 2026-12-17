@@ -35,6 +35,7 @@ try {
       await p.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    assert.equal(await p.locator(".tiers article").count(), 2);
     for (const [period, price] of [
       ["month", "$3.99"],
       ["lifetime", "$49.99"],

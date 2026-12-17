@@ -1,8 +1,9 @@
 import { tr } from "@/theme/locale";
 import { Link } from "expo-router";
 import { Text } from "react-native";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 export default function Terms() {
+  const styles = usePaper();
   return (
     <Page title="Terms">
       <Text style={styles.body}>

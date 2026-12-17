@@ -5,7 +5,7 @@ import { randomUUID } from "expo-crypto";
 import { FileText } from "lucide-react-native";
 import type { Document } from "@/db/queries";
 import { nativePdf } from "@/engines/nativePdf";
-import { colors as c } from "@/theme/tokens";
+import { useColors } from "@/theme/tokens";
 let queue = Promise.resolve();
 export function Thumbnail({
   doc,
@@ -16,6 +16,7 @@ export function Thumbnail({
   index?: number;
   width?: number;
 }) {
+  const c = useColors();
   const image = usePagePreview(doc.file_uri, index, 512);
   return (
     <View

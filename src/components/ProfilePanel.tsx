@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Text, View, Alert } from "react-native";
 import * as Secure from "expo-secure-store";
 import { fields, fillForm, type Profile } from "@/engines/documentTools";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 import { Action, Field, Row } from "./Controls";
 const key = "khatm.profile.v1";
 const today = () => new Date().toLocaleDateString();
@@ -16,6 +16,7 @@ export function ProfilePanel({
   read?: () => Promise<Uint8Array>;
   save?: (data: Uint8Array) => Promise<void>;
 }) {
+  const styles = usePaper();
   const [profile, set] = useState<Profile>({ Date: today() });
   const [matches, show] =
     useState<{ name: string; value: string; include: boolean }[]>();

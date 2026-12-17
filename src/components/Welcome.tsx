@@ -7,9 +7,9 @@ import { useSQLiteContext } from "expo-sqlite";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScanLine, Signature, ShieldCheck } from "lucide-react-native";
 import { records } from "@/db/queries";
-import { colors as c } from "@/theme/tokens";
+import { useColors } from "@/theme/tokens";
 import { Brand } from "./Brand";
-import { Page, styles } from "./Paper";
+import { Page, usePaper } from "./Paper";
 import { Action } from "./Controls";
 const slides = [
   [
@@ -29,6 +29,8 @@ const slides = [
   ],
 ] as const;
 export function Welcome() {
+  const c = useColors();
+  const styles = usePaper();
   const db = useSQLiteContext(),
     prefs = records(db);
   const [index, go] = useState(() =>

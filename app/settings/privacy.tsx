@@ -1,8 +1,9 @@
 import { tr } from "@/theme/locale";
 import license from "@/ocrLicense.json";
 import { Text } from "react-native";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 export default function Privacy() {
+  const styles = usePaper();
   return (
     <Page title="Privacy">
       <Text style={styles.body}>

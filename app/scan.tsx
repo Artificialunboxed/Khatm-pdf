@@ -12,13 +12,14 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import * as Camera from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { Page, styles } from "@/components/Paper";
+import { Page, usePaper } from "@/components/Paper";
 import { Action, Field, Row } from "@/components/Controls";
 import { persist } from "@/db/files";
 import { imagesToPdf } from "@/engines/pdfEngine";
 import { recognize } from "@/engines/raster";
 
 export default function Scan() {
+  const styles = usePaper();
   const temp = useRef(new Set<string>());
   useEffect(() => {
     const files = temp.current;

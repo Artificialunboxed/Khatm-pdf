@@ -14,7 +14,6 @@ export const plans = [
   ["vellum_pro_monthly", "Monthly", "$3.99 per month"],
   ["vellum_pro_annual", "Annual", "$24.99 per year"],
   ["vellum_pro_lifetime", "Lifetime", "$49.99 once"],
-  ["vellum_team_annual_10", "Team · 10 seats", "₹1,999 / $49 per year"],
 ] as const;
 function apply(info: CustomerInfo) {
   const active = info.entitlements.active;

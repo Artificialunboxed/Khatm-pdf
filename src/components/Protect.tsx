@@ -9,12 +9,13 @@ import { randomUUID } from "expo-crypto";
 import { toByteArray } from "base64-js";
 import { useSQLiteContext } from "expo-sqlite";
 import { Action, Field } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 import { local, shareFiles } from "@/db/files";
 import type { Document } from "@/db/queries";
 import { record } from "@/db/editor";
 type Job = { html: string; payload: string; sign: boolean };
 export function Protect({ doc }: { doc: Document }) {
+  const styles = usePaper();
   const db = useSQLiteContext(),
     [password, enter] = useState(""),
     [confirm, repeat] = useState(""),

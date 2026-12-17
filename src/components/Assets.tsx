@@ -7,7 +7,7 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { records, type Stamp } from "@/db/queries";
 import { Action, Row } from "./Controls";
-import { styles } from "./Paper";
+import { usePaper } from "./Paper";
 import { presets, type Preset } from "@/engines/inkRealism";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -44,6 +44,7 @@ export function Assets({
   onPick: (a: Stamp) => unknown;
   selected?: string[];
 }) {
+  const styles = usePaper();
   const db = useSQLiteContext();
   const pro = useAppStore((v) => v.pro);
   const list = freeMarks(records(db).assets(), pro).filter(

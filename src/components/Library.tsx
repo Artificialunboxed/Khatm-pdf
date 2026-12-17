@@ -6,7 +6,7 @@ import { Thumbnail } from "./Thumbnail";
 import { Action, Row, Field } from "./Controls";
 import { useAppStore } from "@/store/useAppStore";
 import { local, persist, shareFiles } from "@/db/files";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect, useMemo } from "react";
 import {
   Alert,
   Pressable,
@@ -32,31 +32,44 @@ import {
 } from "lucide-react-native";
 import { library, type Document } from "@/db/queries";
 import { importWithId } from "@/db/importPdf";
-import { colors as c, radius, space as s, type } from "@/theme/tokens";
-import { Empty, Page, styles } from "./Paper";
+import { themed, useColors, radius, space as s, type } from "@/theme/tokens";
+import { Empty, Page, usePaper } from "./Paper";
 
 export default function Library({ quick = false }: { quick?: boolean }) {
+  const c = useColors();
+  const styles = usePaper();
+  const ui = useSheet();
   const db = useSQLiteContext();
   const all = useAppStore((v) => v.docs);
-  const docs = all.filter((d) => !quick || d.is_pinned);
-  const work = db.getAllSync<{
-    id: string;
-    editing: number;
-    collection: string;
-    expiry: string;
-    opened: number;
-  }>(
-    "SELECT id,opened,collection,expiry,draft IS NOT NULL AS editing FROM document_work ORDER BY editing DESC,opened DESC",
+  const [work, setWork] = useState<
+    {
+      id: string;
+      editing: number;
+      collection: string;
+      expiry: string;
+      opened: number;
+    }[]
+  >([]);
+  const byId = useMemo(() => new Map(work.map((w) => [w.id, w])), [work]);
+  const recent = useMemo(() => {
+    if (!quick) return [];
+    const index = new Map(all.map((d) => [d.id, d]));
+    const recent: Document[] = [];
+    for (const w of work) {
+      const doc = index.get(w.id);
+      if (doc && w.opened) recent.push(doc);
+      if (recent.length === 8) break;
+    }
+    return recent;
+  }, [all, work, quick]);
+  const docs = useMemo(
+    () => (quick ? all.filter((d) => d.is_pinned) : all),
+    [all, quick],
   );
-  const recent = work
-    .filter((r) => r.opened)
-    .map((w) => all.find((d) => d.id === w.id))
-    .filter((d): d is Document => !!d)
-    .slice(0, 8);
   const [collection, group] = useState("");
   const pro = useAppStore((v) => v.pro);
-  const prefs = records(db),
-    total = Number(prefs.setting("processedPDFs") || 0);
+  const prefs = records(db);
+  const [total, setTotal] = useState(0);
   const [dismissed, dismiss] = useState(() =>
     Number(prefs.setting("lastPromo") || 0),
   );
@@ -90,6 +103,12 @@ export default function Library({ quick = false }: { quick?: boolean }) {
   const [error, setError] = useState("");
   const refresh = useCallback(() => {
     try {
+      setWork(
+        db.getAllSync(
+          "SELECT id,opened,collection,expiry,draft IS NOT NULL AS editing FROM document_work ORDER BY editing DESC,opened DESC",
+        ),
+      );
+      setTotal(Number(records(db).setting("processedPDFs") || 0));
       useAppStore.setState({ docs: library(db).list() });
     } catch {
       setError("Could not read your library.");
@@ -126,36 +145,56 @@ export default function Library({ quick = false }: { quick?: boolean }) {
       setError("Could not update Quick Edit. Try again.");
     }
   }
-  const hits = new Set(
-    query.trim()
-      ? db
-          .getAllSync<{ document_id: string }>(
-            "SELECT DISTINCT document_id FROM ocr_pages WHERE instr(lower(content),lower(?))>0",
-            query.trim(),
-          )
-          .map((r) => r.document_id)
-      : [],
-  );
-  const shown = docs
-    .filter(
-      (d) =>
-        !collection ||
-        work.find((w) => w.id === d.id)?.collection === collection,
-    )
-    .filter(
-      (d) =>
-        quick ||
-        filter === "All" ||
-        (filter === "Signed" && d.is_signed) ||
-        (filter === "Converted" && d.source_type === "converted") ||
-        (filter === "Recent" && Date.now() - d.updated_at < 7 * 86400000),
-    )
-    .filter(
-      (doc) =>
-        hits.has(doc.id) ||
-        doc.title.toLowerCase().includes(query.trim().toLowerCase()),
-    );
-  if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
+  const term = query.trim().toLowerCase();
+  const [limit, setLimit] = useState(24);
+  const [matches, setMatches] = useState<{ term: string; ids: Set<string> }>();
+  useEffect(() => {
+    setLimit(24);
+  }, [term, filter, collection, alpha]);
+  useEffect(() => {
+    if (!term) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      db.getAllAsync<{ document_id: string }>(
+        "SELECT DISTINCT document_id FROM ocr_pages WHERE instr(lower(content),lower(?))>0",
+        term,
+      )
+        .then((rows) => {
+          if (active)
+            setMatches({
+              term,
+              ids: new Set(rows.map((row) => row.document_id)),
+            });
+        })
+        .catch(() => {
+          if (active) setError(tr("Could not search scanned text."));
+        });
+    }, 180);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [db, term, all]);
+  const shown = useMemo(() => {
+    const shown = docs
+      .filter((d) => !collection || byId.get(d.id)?.collection === collection)
+      .filter(
+        (d) =>
+          quick ||
+          filter === "All" ||
+          (filter === "Signed" && d.is_signed) ||
+          (filter === "Converted" && d.source_type === "converted") ||
+          (filter === "Recent" && Date.now() - d.updated_at < 7 * 86400000),
+      )
+      .filter(
+        (doc) =>
+          (matches?.term === term && matches.ids.has(doc.id)) ||
+          doc.title.toLowerCase().includes(term),
+      );
+    if (alpha) shown.sort((a, b) => a.title.localeCompare(b.title));
+    return shown;
+  }, [docs, byId, collection, quick, filter, matches, term, alpha]);
+
   return (
     <Page title={quick ? "Quick Edit" : "Folder"} offline>
       {quick && (
@@ -207,9 +246,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
               >
                 <Thumbnail doc={d} width={106} />
                 <Text numberOfLines={2} style={styles.meta}>
-                  {work.find((w) => w.id === d.id)?.editing
-                    ? tr("Draft · ")
-                    : ""}
+                  {byId.get(d.id)?.editing ? tr("Draft · ") : ""}
                   {d.title}
                 </Text>
               </Pressable>
@@ -335,7 +372,7 @@ export default function Library({ quick = false }: { quick?: boolean }) {
               {quick ? tr("PINNED") : tr("DOCUMENTS")} · {shown.length}
             </Text>
           )}
-          {shown.map((doc) => (
+          {shown.slice(0, limit).map((doc) => (
             <View key={doc.id} style={[styles.card, { marginBottom: s.md }]}>
               <View style={ui.tools}>
                 <Link
@@ -362,14 +399,11 @@ export default function Library({ quick = false }: { quick?: boolean }) {
                         {doc.title}
                       </Text>
                       <Text style={styles.meta}>
-                        {work.find((w) => w.id === doc.id)?.collection
-                          ? work.find((w) => w.id === doc.id)?.collection +
-                            " · "
+                        {byId.get(doc.id)?.collection
+                          ? byId.get(doc.id)?.collection + " · "
                           : ""}
-                        {work.find((w) => w.id === doc.id)?.expiry
-                          ? "Due " +
-                            work.find((w) => w.id === doc.id)?.expiry +
-                            " · "
+                        {byId.get(doc.id)?.expiry
+                          ? "Due " + byId.get(doc.id)?.expiry + " · "
                           : ""}
                         {doc.page_count === 1
                           ? "1 page"
@@ -523,73 +557,78 @@ export default function Library({ quick = false }: { quick?: boolean }) {
               )}
             </View>
           ))}
+          {shown.length > limit && (
+            <Action label="Show more" onPress={() => setLimit((v) => v + 24)} />
+          )}
         </View>
       )}
     </Page>
   );
 }
-const ui = StyleSheet.create({
-  tools: { flexDirection: "row", alignItems: "center", gap: s.sm },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: s.md,
-    backgroundColor: c.bgSubtle,
-    minHeight: 48,
-    borderRadius: radius.md,
-  },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
-  filter: {
-    paddingHorizontal: 10,
-    minHeight: 42,
-    justifyContent: "center",
-    borderRadius: radius.pill,
-  },
-  active: { backgroundColor: c.accentSoft },
-  fileIcon: {
-    backgroundColor: c.accentSoft,
-    padding: 10,
-    borderRadius: radius.md,
-  },
-  footer: {
-    flexWrap: "wrap",
-    flexDirection: "row",
-    gap: s.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: c.border,
-    paddingTop: 4,
-    marginBottom: -8,
-  },
-  more: {
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: "auto",
-    width: 44,
-    height: 44,
-  },
-  button: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: s.sm,
-    padding: s.md,
-    backgroundColor: c.accent,
-    borderRadius: radius.md,
-  },
-  action: {
-    flexShrink: 1,
-    textAlign: "center",
-    color: c.bgSurface,
-    ...type.body,
-    fontWeight: "600",
-  },
-  file: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: s.md,
-    flex: 1,
-    minHeight: 44,
-  },
-  name: { color: c.inkPrimary, ...type.body, flex: 1 },
-});
+const useSheet = themed((c) =>
+  StyleSheet.create({
+    tools: { flexDirection: "row", alignItems: "center", gap: s.sm },
+    search: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      paddingHorizontal: s.md,
+      backgroundColor: c.bgSubtle,
+      minHeight: 48,
+      borderRadius: radius.md,
+    },
+    filters: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
+    filter: {
+      paddingHorizontal: 10,
+      minHeight: 42,
+      justifyContent: "center",
+      borderRadius: radius.pill,
+    },
+    active: { backgroundColor: c.accentSoft },
+    fileIcon: {
+      backgroundColor: c.accentSoft,
+      padding: 10,
+      borderRadius: radius.md,
+    },
+    footer: {
+      flexWrap: "wrap",
+      flexDirection: "row",
+      gap: s.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.border,
+      paddingTop: 4,
+      marginBottom: -8,
+    },
+    more: {
+      alignItems: "center",
+      justifyContent: "center",
+      marginLeft: "auto",
+      width: 44,
+      height: 44,
+    },
+    button: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: s.sm,
+      padding: s.md,
+      backgroundColor: c.accent,
+      borderRadius: radius.md,
+    },
+    action: {
+      flexShrink: 1,
+      textAlign: "center",
+      color: c.bgSurface,
+      ...type.body,
+      fontWeight: "600",
+    },
+    file: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: s.md,
+      flex: 1,
+      minHeight: 44,
+    },
+    name: { color: c.inkPrimary, ...type.body, flex: 1 },
+  }),
+);

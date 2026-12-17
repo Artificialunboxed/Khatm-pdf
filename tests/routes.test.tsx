@@ -20,7 +20,7 @@ test.each([
   ["/insert", "No saved signatures"],
   ["/folder", "Your folder is empty"],
   ["/vault", "Vault · Pro"],
-  ["/settings", "Team workspace"],
+  ["/settings", "Appearance"],
 ])("renders %s", async (initialUrl, label) => {
   renderRouter(
     {
@@ -34,6 +34,17 @@ test.each([
     { initialUrl },
   );
   expect(await screen.findByText(label)).toBeTruthy();
+  if (initialUrl === "/settings") {
+    expect(screen.queryByText("Team workspace")).toBeNull();
+    for (const value of ["Dark", "Light", "System"]) {
+      fireEvent.press(screen.getByText(value));
+      expect(mockDb.runSync).toHaveBeenCalledWith(
+        expect.stringContaining("app_settings"),
+        "theme",
+        value.toLowerCase(),
+      );
+    }
+  }
 });
 
 test("pinning in Folder makes the document visible in Quick Edit", async () => {
