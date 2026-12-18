@@ -6,7 +6,7 @@
       "khatmpdf",
       "vellum"
     ],
-    "version": "1.0.1",
+    "version": "1.0.2",
     "userInterfaceStyle": "automatic",
     "experiments": {
       "typedRoutes": true
@@ -41,7 +41,7 @@
     },
     "android": {
       "package": "com.vellumpdf.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "intentFilters": [
         {

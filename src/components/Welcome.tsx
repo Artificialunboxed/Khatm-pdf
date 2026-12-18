@@ -58,11 +58,13 @@ export function Welcome() {
   return (
     <Modal visible onRequestClose={finish}>
       <SafeAreaView style={{ flex: 1, backgroundColor: c.bgCanvas }}>
+        <View
+          style={[styles.head, { paddingHorizontal: 20, paddingVertical: 8 }]}
+        >
+          <Brand />
+          <Action quiet label="Skip" onPress={finish} />
+        </View>
         <Page>
-          <View style={styles.head}>
-            <Brand />
-            <Action quiet label="Skip" onPress={finish} />
-          </View>
           {index === 0 && <LanguagePicker />}
           <View
             style={{

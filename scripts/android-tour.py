@@ -12,9 +12,15 @@ def adb(*args):
     return check_output(['adb', *args], timeout=60)
 
 def verify(screen, label):
+    labels = {}
     for _ in range(12):
         sleep(3)
-        adb('shell','uiautomator','dump','/sdcard/current.xml')
+        # Never reuse an earlier screen when the emulator fails to become idle.
+        adb('shell','rm','-f','/sdcard/current.xml')
+        result = adb('shell','uiautomator','dump','/sdcard/current.xml')
+        if b'dumped to' not in result:
+            print('Accessibility dump unavailable', result[:120])
+            continue
         root = ElementTree.fromstring(adb('exec-out','cat','/sdcard/current.xml'))
         labels = {}
         for node in root.iter('node'):
