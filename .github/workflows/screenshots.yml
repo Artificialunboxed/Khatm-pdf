@@ -15,7 +15,7 @@ jobs:
   capture:
     env:
       BUILD_RUN: ${{ inputs.run || '51558008877' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -32,7 +32,8 @@ jobs:
           run-id: ${{ env.BUILD_RUN }}
       - name: Capture and verify
         run: |
-          sudo xcode-select --switch /Applications/Xcode_26.3.app
+          if test -d /Applications/Xcode_26.3.app; then sudo xcode-select --switch /Applications/Xcode_26.3.app; fi
+          xcodebuild -version
           mkdir -p ios/build/Build/Products/Release-iphonesimulator
           ditto -x -k KhatmPDF-ios.zip ios/build/Build/Products/Release-iphonesimulator
           bash scripts/screenshots.sh
