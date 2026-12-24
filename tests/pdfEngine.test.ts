@@ -117,8 +117,12 @@ test("reuses the PNG asset when stamping both pages", async () => {
   };
   const out = await flattenPdf(await fixture(), [
     image,
-    { ...image, pageIndex: 0 },
+    { ...image, id: "second", pageIndex: 0 },
   ]);
+  const pdf = await PDFDocument.load(out);
+  const resources = pdf.getPages().map(page => page.node.normalizedEntries().XObject.values()[0]);
+  expect(resources[0]).toBeDefined();
+  expect(resources[0]).toEqual(resources[1]);
   expect(await operators(out, 0)).toContain(" Do");
   expect(await operators(out, 1)).toContain(" Do");
 });

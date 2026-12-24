@@ -40,6 +40,7 @@ export async function saveEdits(db: Database, doc: Document, items: Overlay[]) {
   try {
     output.create();
     output.write(bytes);
+    if (output.size !== bytes.length) throw Error("Incomplete PDF write");
     db.execSync("BEGIN IMMEDIATE");
     try {
       const result = db.runSync(

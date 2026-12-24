@@ -89,8 +89,8 @@ export async function flattenPdf(data: Uint8Array, edits: readonly Overlay[]) {
     );
     const common = { x, y, rotate: degrees(box.rotation), color: rgb(r, g, b) };
     if (edit.kind === "image") {
-      const image = images.get(edit.id) ?? (await pdf.embedPng(edit.png));
-      images.set(edit.id, image);
+      const image = images.get(edit.png) ?? (await pdf.embedPng(edit.png));
+      images.set(edit.png, image);
       const { rotation, ...bounds } = imagePlacement(edit, box, image);
       page.drawImage(image, {
         opacity: edit.opacity ?? 1,
