@@ -1,7 +1,7 @@
 name: Verify candidate APK signature and package
 on:
   push:
-    branches: [verify-package-51558008877]
+    branches: [verify-package-51560786859]
 permissions:
   contents: read
   actions: read
@@ -15,8 +15,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17756383142/zip" > candidate.zip
-          echo '4524a6434b306d2c6ce3bb442fabcd553826cb60ebb3a5488f19d4559b7d0de2  candidate.zip' | sha256sum -c
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17757488978/zip" > candidate.zip
+          echo '7514046df1c3ccf351bc93b9fbbd8bc552ac43c9f2e4d8d1db5c72b95630edbe  candidate.zip' | sha256sum -c
           unzip candidate.zip KhatmPDF-android.apk
           apk=KhatmPDF-android.apk
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
@@ -29,16 +29,21 @@ jobs:
           split -d -b 24M candidate.zip part-
       - uses: actions/upload-artifact@v6
         with:
-          name: archive-start
+          name: chunk-00
           path: part-00
           retention-days: 1
       - uses: actions/upload-artifact@v6
         with:
-          name: archive-middle
+          name: chunk-01
           path: part-01
           retention-days: 1
       - uses: actions/upload-artifact@v6
         with:
-          name: archive-end
+          name: chunk-02
           path: part-02
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: chunk-03
+          path: part-03
           retention-days: 1
