@@ -46,8 +46,8 @@ try {
     );
     assert.equal(await p.locator(".tiers article").count(), 2);
     for (const [period, price] of [
-      ["month", "$3.99"],
-      ["lifetime", "$49.99"],
+      ["month", "$4.99"],
+      ["lifetime", "$59.99"],
       ["year", "$24.99"],
     ]) {
       await p.click("[data-cycle=" + period + "]");
@@ -141,6 +141,26 @@ try {
       await p.goBack();
     }
   }
+  await p.goto("https://khatm.test/tools.html");
+  const original = await PDFDocument.create();
+  original.addPage([100, 200]);
+  original.addPage([300, 400]);
+  const buffer = Buffer.from(await original.save());
+  await p.setInputFiles('input[type=file]', ["one.pdf", "two.pdf"].map(name => ({
+    name, buffer, mimeType: "application/pdf"
+  })));
+  await p.locator("li input").first().fill("3");
+  await p.click("#organizer .primary");
+  await p.getByText(/Export failed/).waitFor();
+  await p.locator("li input").first().fill("2");
+  await p.locator("select").first().selectOption("90");
+  await p.getByText("Move down").first().click();
+  const downloading = p.waitForEvent("download");
+  await p.click("#organizer .primary");
+  const result = await PDFDocument.load(await readFile(await (await downloading).path()));
+  assert.deepEqual(result.getPages().map(page => [page.getWidth(), page.getRotation().angle]), [[100,0],[300,0],[300,90]]);
+  await p.click("[type=reset]");
+  assert.equal(await p.locator("li").count(), 0);
   assert.deepEqual(errors, []);
   console.log(
     "Responsive interaction, local-only PDF output, both marks and all guides passed.",

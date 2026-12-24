@@ -22,6 +22,7 @@ if stores:
                    lambda m: m[1]+'<div class="links">'+stores+'</div></details>',index,flags=re.S)
     index = index.replace("Private beta","Get the app").replace("Check beta availability","Get the app")
 html = index.replace("icon.svg", data("icon.svg", "image/svg+xml"))
+html = html.replace('href="tools.html"', 'href="#features"').replace("Organize PDFs <", "Explore features <")
 html = html.replace('<link rel="stylesheet" href="style.css" />', '<style>' + css + '</style>')
 html = html.replace('<script defer src="demo.js"></script>', '')
 html = html.replace('href="index.html"', 'href="#top"').replace('<body>', '<body id="top">')

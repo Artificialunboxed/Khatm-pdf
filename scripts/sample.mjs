@@ -1,3 +1,4 @@
+import "./organizer.mjs";
 import html2canvas from "html2canvas";
 import { PDFDocument } from "pdf-lib";
 window.saveAgreement = async () => {

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Merge, split and rotate PDFs locally | Khatm PDF</title>
+<meta name="description" content="Combine up to 20 PDFs, extract page ranges and rotate pages in your browser. No upload or account required.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tools.css">
+<script defer src="export.min.js"></script>
+</head>
+<body class="desk">
+<main>
+<a href="index.html"><img src="icon.svg" width="38" height="38" alt=""> Khatm PDF</a>
+<h1>Organize your PDF</h1>
+<p>Merge files, extract pages or turn them upright. Your files stay in this browser tab.</p>
+<form id="organizer">
+<fieldset>
+<legend>01 &nbsp; Choose documents</legend>
+<input type="file" accept="application/pdf,.pdf" multiple required aria-label="PDF documents">
+<p>Up to 20 PDFs, 50 MB combined. Files appear in export order.</p>
+<ol></ol>
+</fieldset>
+<fieldset>
+<legend>02 &nbsp; Prepare a copy</legend>
+<p>Use unsigned, static PDFs. Forms, bookmarks, attachments and signatures may be lost. Review your copy before sharing.</p>
+<button class="primary">Download PDF</button>
+<button type="reset" class="secondary">Clear</button>
+</fieldset>
+</form>
+<p role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>

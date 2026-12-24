@@ -284,14 +284,14 @@
 })();
 (() => {
   const prices = {
-    month: ["$3.99", "/ month", "Pay monthly and cancel through your store."],
+    month: ["$4.99", "/ month", "Pay monthly and cancel through your store."],
     year: [
       "$24.99",
       "/ year",
-      "Save $22.89 compared with 12 monthly payments.",
+      "Save $34.89 compared with 12 monthly payments.",
     ],
     lifetime: [
-      "$49.99",
+      "$59.99",
       "once",
       "One purchase for lifetime Pro access. No renewal.",
     ],

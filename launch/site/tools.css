@@ -1,0 +1,13 @@
+.desk main { max-width: 44rem; margin: auto; padding: 3rem 5% }
+.desk a { display:flex;align-items:center;gap:.65rem;color:var(--blue);font-weight:700 }
+.desk h1 { font: 520 clamp(2.4rem,7vw,4rem)/1.1 var(--display); letter-spacing:-.04em; margin:2rem 0 0 }
+.desk fieldset { background:white;border:1px solid var(--line);border-radius:18px;padding:1.25rem;margin:2rem 0 0;min-width:0 }
+.desk legend { color:var(--blue);font-weight:700 }
+.desk ol {padding:0;list-style-position:inside;margin:0}
+.desk li { border-top:1px solid var(--line);padding:1rem 0;overflow-wrap:anywhere }
+.desk label {display:block;margin:.6rem 0}
+.desk :is(input,select,button) {font:inherit;max-width:100%;min-height:46px;margin:.25rem 0}
+.desk :is(input[type=text],select) {width:100%;padding:.5rem;border:1px solid var(--muted);border-radius:8px;background:white;color:var(--ink)}
+.desk li button {color:var(--blue);padding:.5rem;background:var(--paper);border-radius:8px;margin-right:.5rem}
+.desk :focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+.desk [role=status] {font-weight:700;color:var(--blue)}
