@@ -18,14 +18,16 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Verify app origin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" | jq -e '.path == ".github/workflows/native.yml" and ((.head_branch == "main" and .event == "workflow_dispatch") or (.id == 51558008877 and .head_branch == "native-candidate" and .event == "push" and .head_sha == "e0422d4551fdbf6d6dbf3539693ed4f579166dea"))'
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           name: KhatmPDF-ios
           github-token: ${{ github.token }}
@@ -37,7 +39,7 @@ jobs:
           mkdir -p ios/build/Build/Products/Release-iphonesimulator
           ditto -x -k KhatmPDF-ios.zip ios/build/Build/Products/Release-iphonesimulator
           bash scripts/screenshots.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: KhatmPDF-screenshots

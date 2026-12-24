@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "jest --runInBand && node --test signing/check.mjs signing/office-check.mjs scripts/release-config.test.mjs",
-    "release:beta": "eas build --platform all --profile production --auto-submit --non-interactive",
+    "release:beta": "npm run release:check && eas build --platform all --profile production --non-interactive",
     "site": "esbuild scripts/sample.mjs --bundle --minify --outfile=launch/site/export.min.js",
     "test:site": "npm run site && python3 scripts/site-guides.py && python3 scripts/site-package.py && node scripts/site-check.mjs",
     "test:signing": "node scripts/signing-smoke.mjs",

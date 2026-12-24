@@ -18,3 +18,19 @@ expo-env.d.ts
 /office.sqlite*
 
 /modules/*/android/build/
+
+# Local release credentials and runtime state must stay out of source and EAS uploads.
+credentials.json
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+*.key
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.khatm
+service-account*.json

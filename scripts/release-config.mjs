@@ -12,9 +12,12 @@ export function missingSettings(app, eas, env) {
   requireSetting(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(app.extra?.eas?.projectId ?? ""), "Expo project ID");
   requireSetting(/^[A-Z0-9]{10}$/.test(app.ios?.appleTeamId ?? ""), "Apple team ID");
   requireSetting(/^[1-9]\d+$/.test(eas.submit?.production?.ios?.ascAppId ?? ""), "App Store Connect numeric ID");
+  requireSetting(app.android?.allowBackup === false, "Disable Android backup");
+  requireSetting(app.ios?.infoPlist?.UIFileSharingEnabled === false, "Disable iOS file sharing");
+  requireSetting(env.EXPO_PUBLIC_SCREENSHOT_BUILD !== "1", "Disable screenshot fixtures");
   for (const [platform, prefix] of [["IOS", "appl_"], ["ANDROID", "goog_"]]) {
     const key = env["EXPO_PUBLIC_REVENUECAT_" + platform + "_KEY"] ?? "";
-    requireSetting(key.startsWith(prefix) && key.length > prefix.length, platform + " RevenueCat public SDK key");
+    requireSetting(key.startsWith(prefix) && /^[a-zA-Z0-9]+$/.test(key.slice(prefix.length)) && !key.endsWith("_fixture"), platform + " RevenueCat public SDK key");
   }
   for (const name of ["AI_REVIEW", "SIGNING", "TEAM"]) {
     const value = env["EXPO_PUBLIC_" + name + "_URL"];
@@ -22,7 +25,9 @@ export function missingSettings(app, eas, env) {
     try {
       const url = new URL(value);
       requireSetting(url.protocol === "https:" && !url.username && !url.password &&
-        !url.search && !url.hash && (name === "AI_REVIEW" || url.origin === value),
+        !url.search && !url.hash && (name === "AI_REVIEW"
+          ? /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?(?:\/[a-z0-9._~/-]*)?$/i.test(value)
+          : /^https:\/\/[a-z0-9.-]+$/i.test(value)),
         name + " HTTPS endpoint");
     } catch {
       issues.push(name + " HTTPS endpoint");
