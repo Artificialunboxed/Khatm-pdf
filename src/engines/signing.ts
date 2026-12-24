@@ -16,6 +16,7 @@ export async function requestSigning(
   if (!key) throw Error("Enter the signing service access key.");
   const response = await fetch(endpoint + "/" + path, {
     method: "POST",
+    credentials: "omit",
     redirect: "error",
     headers: {
       Authorization: "Bearer " + key,

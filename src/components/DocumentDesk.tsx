@@ -1,5 +1,5 @@
 import { tr } from "@/theme/locale";
-import { reviewHeaders } from "@/engines/reviewAccess";
+import { requestReview, reviewEndpoint } from "@/engines/reviewAccess";
 import { useState } from "react";
 import { View, Text, Alert } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
@@ -110,25 +110,15 @@ export function DocumentDesk({
     Alert.alert(tr("Saved to Folder"));
   }
   async function online(task: string) {
-    const url = process.env.EXPO_PUBLIC_AI_REVIEW_URL;
-    if (!ai || !url?.startsWith("https://"))
-      throw Error("Enable AI in Settings and configure a review service.");
-    const response = await fetch(url, {
-      method: "POST",
-      headers: await reviewHeaders(),
-      redirect: "error",
-      body: JSON.stringify({
-        task,
-        question,
-
-        text: pages
-          .map((p, i) => "[Page " + (i + 1) + "] " + p)
-          .join("\n")
-          .slice(0, 25000),
-      }),
+    const data = await requestReview({
+      task,
+      question,
+      text: pages
+        .map((p, i) => "[Page " + (i + 1) + "] " + p)
+        .join("\n")
+        .slice(0, 25000),
     });
-    const data = await response.json();
-    if (!response.ok || typeof data.answer !== "string")
+    if (typeof data?.answer !== "string" || data.answer.length > 25000)
       throw Error("Review service unavailable.");
     result(data.answer);
     record(db, doc, "AI_REVIEW");
@@ -212,7 +202,7 @@ export function DocumentDesk({
                         {r.page} · {r.text}
                       </Text>
                     ))}
-                    {ai && process.env.EXPO_PUBLIC_AI_REVIEW_URL && (
+                    {ai && reviewEndpoint() && (
                       <>
                         <Text style={styles.meta}>
                           {tr(

@@ -52,7 +52,7 @@ export async function review(
   });
   if (!response.ok) throw Error("Provider unavailable");
   const result = JSON.parse((await response.json()).choices[0].message.content);
-  if (task && typeof result.answer === "string")
+  if (task && typeof result.answer === "string" && result.answer.length <= 25000)
     return { answer: result.answer };
   const fields = ["summary", "keyFacts", "redFlags", "suggestedEdits"];
   if (
@@ -60,7 +60,8 @@ export async function review(
     !fields.every(
       (k) =>
         Array.isArray(result[k]) &&
-        result[k].every((v) => typeof v === "string"),
+        result[k].length <= 100 &&
+        result[k].every((v) => typeof v === "string" && v.length <= 5000),
     )
   )
     throw Error("Invalid review");

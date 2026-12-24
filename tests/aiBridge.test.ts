@@ -1,3 +1,4 @@
+import { requestReview } from "@/engines/reviewAccess";
 import { review, external, prompt } from "@/engines/aiBridge";
 import { useAppStore } from "@/store/useAppStore";
 import { setStringAsync } from "expo-clipboard";
@@ -90,4 +91,25 @@ test("discard a response if AI was disabled while waiting", async () => {
   });
   await expect(review(db, doc)).rejects.toThrow();
   expect(db.runSync).not.toHaveBeenCalled();
+});
+
+test.each(["http://example.invalid/review", "https://example.invalid/review?key=test",
+  "https://test@example.invalid/review", "https://example.invalid/#test"])(
+  "unapproved review URL shape does not extract or send text (%s)", async url => {
+    process.env.EXPO_PUBLIC_AI_REVIEW_URL = url;
+    await expect(review(db, doc)).rejects.toThrow();
+    expect(mockText).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+  },
+);
+
+test("question reviews stop at the service limits and omit cookies", async () => {
+  await expect(requestReview({text: "Example", question: "Q".repeat(1001)})).rejects.toThrow();
+  expect(request).not.toHaveBeenCalled();
+  request.mockResolvedValueOnce({ok: true, json: async () => {
+    useAppStore.setState({pro: false});
+    return {answer: "Example"};
+  }});
+  await expect(requestReview({text: "Example", task: "Review contract risks"})).rejects.toThrow();
+  expect(request.mock.calls[0][1]).toMatchObject({credentials: "omit", redirect: "error"});
 });

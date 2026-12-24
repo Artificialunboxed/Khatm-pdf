@@ -1,6 +1,6 @@
 # Khatm PDF · engineering candidate
 
-Release remains on hold. Baseline e875bf2, native CI source e0422d4, Node 24.22.3, Expo 55. Retain com.vellumpdf.app, existing signing keys, product IDs, legacy purchases and Vault access. The static site is published. Keep store submission, rollout and repository visibility changes on hold.
+Release remains on hold. Baseline e875bf2, native CI source e0422d4, Node 24.22.3, Expo 55. Retain com.vellumpdf.app, existing signing keys, product IDs, legacy purchases and Vault access. The Sites deployment is access-restricted. Keep store submission, rollout and repository visibility changes on hold.
 
 ## Evidence and remaining work
 
@@ -28,7 +28,7 @@ One 40-page synthetic PDF, identical one-pixel PNG on each page with unique plac
 1. Use Node 24 and npm ci with scripts enabled. Verify the Skia download. Run npm run typecheck, npm run lint, npm test, npm run test:site, npm run test:signing, npm audit and npm audit --omit=dev. Baseline passed 106 Jest tests and three server checks. The baseline had nine high-severity entries including four production entries. Overrides for domutils 4.1.2 and parse5 8.1.1 cleared both audits. Retest these major-version overrides on every SDK upgrade. Avoid forced upgrades. Metro also reported a Noble hashes export fallback.
 2. Review launch/site before deployment. The site test regenerates dist/Khatm-PDF-site.zip. Extract only this ZIP to an HTTPS static root or subdirectory in the separate site repository after authorization. Serve HTML, JS, CSS and WOFF2 with correct types. Disable directory listing and request-body capture. Revalidate HTML and unversioned assets together. Test index.html, tools.html, privacy.html, the four guides, keyboard navigation and downloads anonymously. Keep the previous ZIP for atomic rollback. The marketing demo and organizer have separate standalone HTML files.
 3. For manual sync, export an encrypted Folder backup to a trusted provider. Select Sync from snapshot on the other device with the same passphrase. Exact title and byte matches are skipped. Changed files become separate copies. Pins on skipped files remain local. No deletion propagation or Vault recovery. Ordinary Restore still imports copies. Keep a separate tested backup before upgrades.
-4. Generate art with node scripts/store-art.mjs and validate with python3 scripts/store-package.py. Follow HANDOFF.md for device checks, release records and rollback. Use separate EAS production builds for Android and iOS after identity and billing verification. Avoid release:beta because it auto-submits. Review crashes, ANRs and failed exports daily during rollout, advisories weekly, purchase and backup restore monthly. Keep previous source and signing access. Never downgrade a library destructively.
+4. Generate art with node scripts/store-art.mjs and validate with python3 scripts/store-package.py. Follow HANDOFF.md for device checks, release records and rollback. Use separate EAS production builds for Android and iOS after identity and billing verification. The revised release:beta builds only. Submission needs separate authorization. Review crashes, ANRs and failed exports daily during rollout, advisories weekly, purchase and backup restore monthly. Keep previous source and signing access. Never downgrade a library destructively.
 
 ## Single owner checklist
 

@@ -32,6 +32,7 @@ export default function Workspace() {
     if (!token) throw Error("Enter your member key.");
     const response = await fetch(origin + "/" + op, {
       method: "POST",
+      credentials: "omit",
       redirect: "error",
       headers: {
         Authorization: "Bearer " + token,
