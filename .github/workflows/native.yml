@@ -1,7 +1,7 @@
 name: Native test builds
 on:
   push:
-    branches: [native-candidate]
+    branches: [native-candidate, native-emulator]
   workflow_dispatch:
     inputs:
       emulator:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(github.event_name == 'push' && '["android","ios"]' || inputs.platform == 'both' && '["android","ios"]' || format('["{0}"]', inputs.platform)) }}
+        platform: ${{ fromJSON(github.ref_name == 'native-emulator' && '["android"]' || github.event_name == 'push' && '["android","ios"]' || inputs.platform == 'both' && '["android","ios"]' || format('["{0}"]', inputs.platform)) }}
     runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 60
     env:
@@ -50,7 +50,7 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          ./gradlew --stacktrace --console plain :app:assembleRelease --max-workers 2 -PreactNativeArchitectures=${{ inputs.emulator && 'arm64-v8a,x86_64' || 'arm64-v8a' }} 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew --stacktrace --console plain :app:assembleRelease --max-workers 2 -PreactNativeArchitectures=${{ (inputs.emulator || github.ref_name == 'native-emulator') && 'arm64-v8a,x86_64' || 'arm64-v8a' }} 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/release/app-release.apk ../KhatmPDF-android.apk
       - name: Build iOS Simulator app
         if: matrix.platform == 'ios'
@@ -83,4 +83,58 @@ jobs:
           name: KhatmPDF-screenshots
           path: screenshots/*.png
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify dual ABI package before emulator install
+        if: matrix.platform == 'android' && github.ref_name == 'native-emulator'
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose KhatmPDF-android.apk
+          unzip -Z1 KhatmPDF-android.apk > entries.txt
+          for abi in arm64-v8a x86_64; do
+            grep -Fx "lib/$abi/libreactnative.so" entries.txt
+          done
+          sha256sum KhatmPDF-android.apk
+      - name: Boot a clean Android device
+        if: matrix.platform == 'android' && github.ref_name == 'native-emulator'
+        run: |
+          set -o pipefail
+          sudo chmod 666 /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager "emulator" "$image" >/dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          adb start-server
+          echo no | avdmanager create avd -n test -k "$image" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics -memory 3072 -cores 2 >/tmp/emulator.log 2>&1 &
+          emulator_pid=$!
+          for i in {1..45}; do
+            kill -0 "$emulator_pid" || exit 1
+            if adb devices | grep -q 'emulator.*device$'; then break; fi
+            sleep 2
+          done
+          timeout 10 adb wait-for-device
+          for i in {1..90}; do
+            if adb shell getprop sys.boot_completed | grep -q '1'; then break; fi
+            sleep 3
+          done
+          adb shell input keyevent 82
+          adb shell getprop ro.product.cpu.abilist
+          adb logcat -c
+          adb install KhatmPDF-android.apk 2>&1 | tee /tmp/install.log
+          if python3 -u scripts/android-tour.py 2>&1 | tee /tmp/screens.log; then exit 0; fi
+          for log in /tmp/screens.log /tmp/install.log /tmp/emulator.log; do
+            if test -f "$log"; then echo "::error::$log $(tail -6 "$log" | paste -sd ' ' - | cut -c1-900)"; fi
+          done
+          echo "::error::logcat $(adb logcat -d -s ReactNativeJS:E AndroidRuntime:E | head -18 | paste -sd ' ' - | cut -c1-1700)"
+          echo "::error::crash $(adb logcat -d -b crash | head -25 | paste -sd ' ' - | cut -c1-2100)"
+          echo "::error::exit $(adb shell dumpsys activity exit-info com.vellumpdf.app | head -9 | paste -sd ' ' - | cut -c1-1000)"
+          exit 1
+      - uses: actions/upload-artifact@v6
+        if: always() && matrix.platform == 'android' && github.ref_name == 'native-emulator'
+        with:
+          name: KhatmPDF-Android-tour
+          path: screens/*.png
           retention-days: 14
