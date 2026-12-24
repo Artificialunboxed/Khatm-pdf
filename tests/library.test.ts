@@ -181,9 +181,11 @@ test("draft restored only for same document version and removed on deletion", ()
       hRatio: 0.15,
     },
   ]);
-  expect(resume(db, d)).toHaveLength(1);
+  const original = resume(db, d);
+  expect(original).toHaveLength(1);
   db.runSync("UPDATE documents SET file_uri='new.pdf' WHERE id='draft'");
   expect(resume(db, d)).toEqual([]);
+  expect(() => checkpoint(db, d, original)).toThrow("Library changed");
   docs.remove("draft");
   expect(
     db.getFirstSync("SELECT id FROM document_work WHERE id='draft'"),

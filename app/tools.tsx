@@ -7,7 +7,7 @@ import {
   useReader,
   type Language,
 } from "@/components/OfflineReader";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
@@ -47,6 +47,23 @@ function Unlocked() {
   const db = useSQLiteContext(),
     { id } = useLocalSearchParams<{ id: string }>(),
     doc = library(db).get(id);
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
+  async function run<T>(work: (signal: AbortSignal) => Promise<T>, apply: (result: T) => void) {
+    if (job.current) return;
+    const controller = new AbortController();
+    job.current = controller;
+    progress(1);
+    try {
+      const value = await work(controller.signal);
+      if (!controller.signal.aborted) apply(value);
+    } catch (error) {
+      if (!controller.signal.aborted) throw error;
+    } finally {
+      job.current = null;
+      progress(0);
+    }
+  }
   const [tab, set] = useState(""),
     [page, progress] = useState(0),
     [level, choose] = useState<keyof typeof levels | "Original">("Balanced"),
@@ -89,10 +106,12 @@ function Unlocked() {
         {tr("· Originals stay intact")}
       </Text>
       {page > 0 ? (
-        <Text style={styles.body}>
-          {tr("Processing page")}
-          {page}…
-        </Text>
+        <>
+          <Text style={styles.body} accessibilityLiveRegion="polite">
+            {tr("Processing page")} {page} / {doc.page_count}
+          </Text>
+          <Action label="Cancel" onPress={() => job.current?.abort()} />
+        </>
       ) : (
         <>
           {["Read text · OCR", "Autofill", "Compress"].map((name) => (
@@ -133,18 +152,11 @@ function Unlocked() {
                     <Action
                       label="Compare sizes"
                       onPress={async () => {
-                        progress(1);
-                        try {
-                          preview(
-                            level === "Original"
-                              ? await (
-                                  await PDFDocument.load(await src.bytes())
-                                ).save({ useObjectStreams: true })
-                              : await compress(doc, level, progress),
-                          );
-                        } finally {
-                          progress(0);
-                        }
+                        preview(undefined);
+                        await run(async (signal) =>
+                          level === "Original"
+                            ? (await PDFDocument.load(await src.bytes())).save({ useObjectStreams: true })
+                            : compress(doc, level, progress, signal), preview);
                       }}
                     />
                     {result && (
@@ -176,12 +188,7 @@ function Unlocked() {
                     <Action
                       label={pages.length ? "Read again" : "Recognize text"}
                       onPress={async () => {
-                        progress(1);
-                        try {
-                          index(await recognize(db, doc, progress, reader));
-                        } finally {
-                          progress(0);
-                        }
+                        await run(signal => recognize(db, doc, progress, reader, signal), index);
                       }}
                     />
                     {!!pages.length && (

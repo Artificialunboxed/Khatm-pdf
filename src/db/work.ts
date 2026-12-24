@@ -15,7 +15,7 @@ export function resume(db: Database, doc: Document) {
   }
 }
 export function checkpoint(db: Database, doc: Document, items: Overlay[]) {
-  db.runSync(
+  const result = db.runSync(
     `INSERT INTO document_work(id,version,draft,opened) SELECT id,file_uri,?,? FROM documents WHERE id=? AND file_uri=?
  ON CONFLICT(id) DO UPDATE SET draft=excluded.draft,version=excluded.version,opened=excluded.opened`,
     items.length ? JSON.stringify(items) : null,
@@ -23,4 +23,5 @@ export function checkpoint(db: Database, doc: Document, items: Overlay[]) {
     doc.id,
     doc.file_uri,
   );
+  if (items.length && !Number(result.changes)) throw Error("Library changed");
 }

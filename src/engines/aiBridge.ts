@@ -38,10 +38,13 @@ export async function review(db: Database, doc: Document) {
     });
     if (!response.ok) throw Error();
     const data: Review = await response.json();
+    requireReviewAccess();
     if (
       !sections.every(
         (k) =>
-          Array.isArray(data[k]) && data[k].every((v) => typeof v === "string"),
+          Array.isArray(data[k]) &&
+          data[k].length <= 100 &&
+          data[k].every((v) => typeof v === "string" && v.length <= 5000),
       )
     )
       throw Error();

@@ -79,3 +79,15 @@ test("external handoff copies a prompt and uses the share sheet", async () => {
   expect(shareFiles).toHaveBeenCalledWith(db, [doc]);
   expect(request).not.toHaveBeenCalled();
 });
+
+test("discard a response if AI was disabled while waiting", async () => {
+  request.mockResolvedValueOnce({
+    ok: true,
+    json: async () => {
+      useAppStore.setState({ ai: false });
+      return { summary: ["Brief"], keyFacts: [], redFlags: [], suggestedEdits: [] };
+    },
+  });
+  await expect(review(db, doc)).rejects.toThrow();
+  expect(db.runSync).not.toHaveBeenCalled();
+});

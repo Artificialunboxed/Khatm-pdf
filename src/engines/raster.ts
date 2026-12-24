@@ -40,13 +40,16 @@ export async function recognize(
   progress: (page: number) => void,
   read: (file: File) => Promise<string> = (file) =>
     nativePdf().recognize(file.uri),
+  signal?: AbortSignal,
 ) {
   const pages: string[] = [];
   const src = local(doc);
   const count = (await pageSizes(await src.bytes())).length;
   for (let i = 0; i < count; i++) {
     progress(i + 1);
+    if (signal?.aborted) throw Error("Cancelled");
     const text = await withPage(src.uri, i, read, 2200);
+    if (signal?.aborted) throw Error("Cancelled");
     pages.push(text.trim());
   }
   if (!pages.some(Boolean))
@@ -65,12 +68,14 @@ export async function compress(
   doc: Document,
   level: keyof typeof levels,
   progress: (page: number) => void,
+  signal?: AbortSignal,
 ) {
   const [edge, quality] = levels[level],
     src = local(doc);
   const sizes = await pageSizes(await src.bytes());
   return rasterCopy(sizes, async (i) => {
     progress(i + 1);
+    if (signal?.aborted) throw Error("Cancelled");
     return withPage(
       src.uri,
       i,

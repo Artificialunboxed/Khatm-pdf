@@ -225,7 +225,12 @@ export default function Editor() {
             text: "Discard",
             style: "destructive",
             onPress: () => {
-              if (doc) checkpoint(db, doc, []);
+              try {
+                if (doc) checkpoint(db, doc, []);
+              } catch {
+                warn(true);
+                return;
+              }
               navigation.dispatch(data.action);
             },
           },

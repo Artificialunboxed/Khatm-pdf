@@ -22,6 +22,7 @@ export async function persist(
   file.create();
   try {
     file.write(bytes);
+    if (file.size !== bytes.length) throw Error("Incomplete PDF write");
     library(db).add(
       {
         id,
