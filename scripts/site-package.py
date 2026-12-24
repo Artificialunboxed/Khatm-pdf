@@ -40,6 +40,15 @@ html = html.replace('"export.min.js"', '"'+data('export.min.js','text/javascript
 for notice in (root / "fonts").glob('*.txt'):
     html += '<!--' + notice.read_text().replace('--','—') + '-->'
 (output / "Khatm-PDF.html").write_text(html)
+# A separate, self-contained organizer keeps its no-network policy offline.
+tools = (root / "tools.html").read_text()
+tools = tools.replace("default-src 'self'", "default-src 'none'; style-src data:; font-src data:; img-src data:; script-src data:")
+tools = tools.replace('href="index.html"', 'href="#organizer"')
+tools = tools.replace('src="icon.svg"', 'src="' + data('icon.svg', 'image/svg+xml') + '"')
+tools = tools.replace('href="style.css"', 'href="data:text/css;base64,' + b64encode(css.encode()).decode() + '"')
+tools = tools.replace('href="tools.css"', 'href="' + data('tools.css', 'text/css') + '"')
+tools = tools.replace('src="export.min.js"', 'src="' + data('export.min.js', 'text/javascript') + '"')
+(output / "Khatm-Organizer.html").write_text(tools)
 archive = output / "Khatm-PDF-site.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as package:
     for path in sorted(root.rglob("*")):
