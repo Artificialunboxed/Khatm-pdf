@@ -1,18 +1,35 @@
 # Khatm PDF | From beta to both stores
 
-## Start here
-Clone Artificialunboxed/Khatm-pdf, open the root in Claude Code and give it this task.
+## Current engineering handoff
+
+Start on the GitHub work branch. The [native candidate](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51558008877) uses commit e0422d4551fdbf6d6dbf3539693ed4f579166dea. Later work adds standalone HTML packaging, server and snapshot tests, release checks and documentation. The mobile source and dependencies match the candidate. Read [CANDIDATE.md](CANDIDATE.md) for scope, performance evidence, deployment and maintenance. No store upload or public store approval.
+
+### Artifacts and checks
+
+- Use [Android test build 46efffa](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51560786859) for this candidate. Android 1.0.2 (3), com.vellumpdf.app, arm64-v8a and x86_64, min API 24, target 36. [APK artifact ZIP](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51560786859/artifacts/17757488978) expires after seven days. Extract KhatmPDF-android.apk (delivered as KhatmPDF-test.apk). APK SHA-256 is `65e98b436efe361378661e71e485b4ca0aaa4cbab456e7a4636ee0f85fdcc97b`. [Signature check](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51563930739) and local apksigner verified v2. Generated test key only. Protect existing installations and data. Do not submit to stores.
+- The [first ARM-only build](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51560107085) failed to load React Native on x86_64. The replacement checks both native libraries and passed Android API 35 emulator installation, screen navigation, continuous ink, scan shortcuts and Arabic relaunch. [13 test captures](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51560786859/artifacts/17758702783) are synthetic verification evidence. Physical-device coverage is pending.
+- [iOS Simulator build](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51558008877/artifacts/17758232118) compiled with distribution signing disabled. Inner KhatmPDF-ios.zip SHA-256 is `4df12c90e3c0440fd8ea99f6e8e3e356ca407e3da428cdb73b1af6ea81834ae1`. Verified archive integrity and iPhoneSimulator identifier com.vellumpdf.app 1.0.2. The initial screenshot job timed out during simulator launch. The [macOS 26 retry](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51567094570) installed and launched on simulated iPhone 17 Pro Max and iPad Pro 13-inch. All ten screenshots were captured. CI remains red because Apple Vision missed the visible Scan document button on iPad home. Verified that image visually and all ten routes independently with Pillow and Tesseract using python3 scripts/check-captures.py DIRECTORY on the extracted [captures](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51567094570/artifacts/17761277515). This does not verify a physical device or signed IPA.
+- Node 24.22.3, typecheck, lint, 118 Jest tests, four server tests, one release configuration test, site and signing smoke passed. Both Expo exports passed. npm audit and npm audit --omit=dev each reported zero after updating domutils and parse5 overrides. Repeat on every lockfile change.
+- Authenticated local AI review tested with a simulated provider. The private service needs deployed credentials and a live provider test. Encrypted manual sync round-tripped two synthetic PDF versions twice without duplicates. No automatic background sync. Verify external drive access and low-storage recovery on hardware.
+- The [marketing site](https://khatm-pdf.stillpopcorn2048.chatgpt.site/) and [organizer](https://khatm-pdf.stillpopcorn2048.chatgpt.site/tools.html) share a public Sites deployment. Sites confirmed active public access. Anonymous HTTP verification from Cloud was blocked by the network proxy. Keep the beta labels until store URLs are verified. To deliver offline, run npm run test:site and provide dist/Khatm-PDF.html and dist/Khatm-Organizer.html. The separate GitHub Pages migration described below has not occurred. The original GitHub repository was public at this check.
+
+### Owner and release dependencies
+
+Run npm run release:check where build variables are supplied. This checks local configuration without printing secrets. The current checkout lacks the Expo project ID, Apple team ID, numeric App Store Connect ID and both RevenueCat platform SDK keys. GitHub secret and variable inventories were denied to the integration. No conclusion about remote values can be drawn. Use delegated account access, never chat or Git, for signing credentials, RevenueCat, store testing and optional provider credentials. Confirm the US offer in each console ($0 Free, $4.99 monthly, $24.99 annual, $59.99 lifetime). SDK tests used fixtures. No real purchase was attempted. Complete the owner checklist in CANDIDATE.md, verify physical Android and iOS devices and obtain approval before store submission or publication.
+
+## Historical handoff and remaining release procedures
+Use the current checkout and preserve the work branch until it is merged.
 
 > Read AGENTS.md, CLAUDE.md and launch/HANDOFF.md. Verify the current checkout and rerun baseline checks. Work through each open gate for Google Play and the Apple App Store. Fix reproducible issues with regression tests. Continue independent work when credentials are missing. Track evidence for each platform separately, ask for missing account decisions in one list and stop before public rollout for my approval. Never request secrets in chat.
 
-## Last verified baseline
+## Earlier baseline
 - Source 2ec5bdb66305afa13d08066832e4c420fbddf338 on main. Version 1.0.2, Android code 3. Both identifiers are com.vellumpdf.app. The Vellum naming inside IDs is intentional for continuity.
 - At this commit typecheck, lint, 106 Jest and 3 server tests passed. npm audit reported zero at the time. Repeat on current dependencies. [Android build](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/50242512452) and [emulator tour](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/50245661929) passed, including onboarding, continuous ink and Arabic relaunch. Artifacts expire.
 - Earlier [iOS simulator run](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/50236688093) predates 1.0.2. Rebuild iOS from the release commit. No production signing, submission, approval or live purchase evidence in this handoff. Owner handles physical devices. Obtain results.
 - The local ARM64 APK used a debug certificate. CI uses a different generated key. Never distribute either as production. Back up and verify recovery before any uninstall. Debug to store upgrades may require migration. Never promise Vault recovery from ordinary Folder backups.
 
 ## 1. Resolve ownership and exposure
-At handoff the app and server repo was public with Pages off. GitHub integration denied repo creation. Recheck live state. Owner chose this order.
+At the earlier handoff the app and server repo was public with Pages off. GitHub integration denied repo creation. Recheck live state. Owner chose this order.
 1. Publish only launch/site/ in a fresh public Artificialunboxed/Khatm-PDF-site repo without inherited history. Verify the intended domain, HTTPS, CSS, JS, fonts, contact and privacy links anonymously. Check relative paths on Pages.
 2. Once live, make the original repo private. Verify visibility as owner and anonymous visitor and retest site. Check collaborator access, Actions billing and build integrations. Review history and published artifacts for secrets and rotate exposed credentials. Prior copies can persist.
 3. Use Play internal testing and TestFlight for reliable tester access. Avoid chat workspace links. Keep credentials and private reviewer notes outside Git.

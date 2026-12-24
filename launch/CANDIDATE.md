@@ -1,6 +1,6 @@
 # Khatm PDF · engineering candidate
 
-Release remains on hold. Baseline e875bf2, mobile source 7bc6963, Node 24.22.3, Expo 55. Retain com.vellumpdf.app, existing signing keys, product IDs, legacy purchases and Vault access. There is no authorization to publish, change repository visibility or submit a build.
+Release remains on hold. Baseline e875bf2, native CI source e0422d4, Node 24.22.3, Expo 55. Retain com.vellumpdf.app, existing signing keys, product IDs, legacy purchases and Vault access. The static site is published. Keep store submission, rollout and repository visibility changes on hold.
 
 ## Evidence and remaining work
 
@@ -13,11 +13,11 @@ Release remains on hold. Baseline e875bf2, mobile source 7bc6963, Node 24.22.3, 
 | Business | One-Tap can reuse stamp bytes across pages. Existing identities and Stamp Studio retained. | Test multiple real-world workflows with synthetic identities. |
 | Localization | Existing English, Arabic, Hindi and Spanish packs. | International labels do not ensure complex script rendering. Validate shaping, forms and locale coverage. |
 | Billing | Free $0, monthly $4.99, annual $24.99, lifetime $59.99 in US defaults and marketing. Context from gated routes. Actual purchases use store prices. | Store and RevenueCat configuration, renewals, refunds, expiry, restore and legacy access. |
-| Marketing | Static ZIP, four guides, local fonts and metadata. | Public domain, support, legal text, canonical URLs, indexing and download destinations. |
+| Marketing | Static ZIP, four guides, local fonts and metadata. | Custom domain, support, legal text, canonical URLs, indexing and download destinations. |
 | Web | tools.html combines, extracts, reorders and rotates local pages. Chromium checks a downloaded file. Limits of 20 files, 50 MB total and 500 output pages bound browser work. | No full mobile parity. Use unsigned static PDFs. Review forms, links, actions and metadata separately. No sanitization guarantee. |
 | AI and sync | Review access rechecked after response. User-selected encrypted snapshots support additive imports. | Hosted authorization and device round trips. No automatic background sync. |
 | Analytics | History counts saves, scans and OCR locally over 30 days. Clearing history changes totals. | Competitor sites returned HTTP 403. Verify current Adobe Acrobat, Smallpdf and iLovePDF merge limits, uploads, offline use and prices against dated first-party evidence before making claims. |
-| Release | Generated both native projects in a disposable checkout. Draft English and Arabic store kit. | Native compilation, signing, physical devices, store review, current screenshots and release approvals. |
+| Release | Generated both native projects in a disposable checkout. Draft English and Arabic store kit. | See HANDOFF.md for native CI. Distribution signing, physical devices, store review and release approvals remain open. |
 
 ## Benchmark
 
@@ -25,8 +25,8 @@ One 40-page synthetic PDF, identical one-pixel PNG on each page with unique plac
 
 ## Deployment and maintenance
 
-1. Use Node 24 and npm ci with scripts enabled. Verify the Skia download. Run npm run typecheck, npm run lint, npm test, npm run test:site, npm run test:signing, npm audit and npm audit --omit=dev. Baseline passed 106 Jest tests and three server checks. Audit reported nine high-severity entries including four production entries. Review domutils via react-native-svg and parse5 via Jest before shipping. Avoid forced upgrades. Metro also reported a Noble hashes export fallback.
-2. Review launch/site before deployment. The site test regenerates dist/Khatm-PDF-site.zip. Extract only this ZIP to an HTTPS static root or subdirectory in the separate site repository after authorization. Serve HTML, JS, CSS and WOFF2 with correct types. Disable directory listing and request-body capture. Revalidate HTML and unversioned assets together. Test index.html, tools.html, privacy.html, the four guides, keyboard navigation and downloads anonymously. Keep the previous ZIP for atomic rollback. The standalone demo excludes the organizer.
+1. Use Node 24 and npm ci with scripts enabled. Verify the Skia download. Run npm run typecheck, npm run lint, npm test, npm run test:site, npm run test:signing, npm audit and npm audit --omit=dev. Baseline passed 106 Jest tests and three server checks. The baseline had nine high-severity entries including four production entries. Overrides for domutils 4.1.2 and parse5 8.1.1 cleared both audits. Retest these major-version overrides on every SDK upgrade. Avoid forced upgrades. Metro also reported a Noble hashes export fallback.
+2. Review launch/site before deployment. The site test regenerates dist/Khatm-PDF-site.zip. Extract only this ZIP to an HTTPS static root or subdirectory in the separate site repository after authorization. Serve HTML, JS, CSS and WOFF2 with correct types. Disable directory listing and request-body capture. Revalidate HTML and unversioned assets together. Test index.html, tools.html, privacy.html, the four guides, keyboard navigation and downloads anonymously. Keep the previous ZIP for atomic rollback. The marketing demo and organizer have separate standalone HTML files.
 3. For manual sync, export an encrypted Folder backup to a trusted provider. Select Sync from snapshot on the other device with the same passphrase. Exact title and byte matches are skipped. Changed files become separate copies. Pins on skipped files remain local. No deletion propagation or Vault recovery. Ordinary Restore still imports copies. Keep a separate tested backup before upgrades.
 4. Generate art with node scripts/store-art.mjs and validate with python3 scripts/store-package.py. Follow HANDOFF.md for device checks, release records and rollback. Use separate EAS production builds for Android and iOS after identity and billing verification. Avoid release:beta because it auto-submits. Review crashes, ANRs and failed exports daily during rollout, advisories weekly, purchase and backup restore monthly. Keep previous source and signing access. Never downgrade a library destructively.
 
@@ -40,4 +40,4 @@ One 40-page synthetic PDF, identical one-pixel PNG on each page with unique plac
 
 ## Final local checks
 
-Typecheck and lint passed. All 117 Jest tests in 21 suites and three server tests passed. Chromium site and signing smoke checks passed. Store packaging validated 22 entries. Expo exported Android and iOS Hermes bundles. All three delivery ZIPs passed integrity checks. No signed AAB, IPA, native device test or external deployment was produced.
+Typecheck and lint passed. All 118 Jest tests in 21 suites, four server tests and one release configuration test passed. Chromium site and signing smoke checks passed. Store packaging validated 22 entries. Expo exported Android and iOS Hermes bundles. All three delivery ZIPs passed integrity checks. No signed AAB, IPA, native device test or external deployment was produced.
