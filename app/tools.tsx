@@ -22,7 +22,7 @@ import { levels, compress, recognize } from "@/engines/raster";
 const size = (n: number) => Math.ceil(n / 1024) + " KB";
 export default function Tools() {
   const pro = useAppStore((v) => v.pro);
-  return pro ? <Unlocked /> : <ProGate />;
+  return pro ? <Unlocked /> : <ProGate title="PDF tools" />;
 }
 function Unlocked() {
   const styles = usePaper();

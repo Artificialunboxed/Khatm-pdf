@@ -15,7 +15,7 @@ export function ProGate({ title = "Khatm PDF Pro" }: { title?: string }) {
       <Action
         primary
         label="View Pro plans"
-        onPress={() => router.push("/paywall")}
+        onPress={() => router.push({ pathname: "/paywall", params: { feature: title } })}
       />
       <Action label="Quick Edit" onPress={() => router.navigate("/")} />
     </Page>

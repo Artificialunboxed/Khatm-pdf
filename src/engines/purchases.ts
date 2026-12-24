@@ -11,9 +11,9 @@ const key =
     : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
 export const devPlans = !key && __DEV__;
 export const plans = [
-  ["vellum_pro_monthly", "Monthly", "$3.99 per month"],
+  ["vellum_pro_monthly", "Monthly", "$4.99 per month"],
   ["vellum_pro_annual", "Annual", "$24.99 per year"],
-  ["vellum_pro_lifetime", "Lifetime", "$49.99 once"],
+  ["vellum_pro_lifetime", "Lifetime", "$59.99 once"],
 ] as const;
 function apply(info: CustomerInfo) {
   const active = info.entitlements.active;

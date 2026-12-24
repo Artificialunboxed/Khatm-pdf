@@ -16,7 +16,7 @@ import { pack, unpack } from "@/engines/archive";
 import { record } from "@/db/editor";
 export default function Backup() {
   const pro = useAppStore((v) => v.pro);
-  return pro ? <Unlocked /> : <ProGate />;
+  return pro ? <Unlocked /> : <ProGate title="Encrypted backup" />;
 }
 function Unlocked() {
   const styles = usePaper();

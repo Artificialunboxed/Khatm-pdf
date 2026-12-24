@@ -22,7 +22,7 @@ import type { Overlay } from "@/engines/pdfEngine";
 
 export default function Redact() {
   const pro = useAppStore((v) => v.pro);
-  return pro ? <Unlocked /> : <ProGate />;
+  return pro ? <Unlocked /> : <ProGate title="Permanent redaction" />;
 }
 function Unlocked() {
   const styles = usePaper();

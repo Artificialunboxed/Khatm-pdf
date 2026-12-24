@@ -58,8 +58,8 @@ export default function Workspace() {
     return (
       <Page>
         <Action
-          label="View Team plan"
-          onPress={() => router.push("/paywall")}
+          label="Quick Edit"
+          onPress={() => router.navigate("/")}
         />
       </Page>
     );

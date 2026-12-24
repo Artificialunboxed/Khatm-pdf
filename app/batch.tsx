@@ -33,7 +33,7 @@ const places = [
 type Input = { title: string; uri: string };
 export default function Batch() {
   const pro = useAppStore((v) => v.pro);
-  return pro ? <Unlocked /> : <ProGate />;
+  return pro ? <Unlocked /> : <ProGate title="Sign & stamp" />;
 }
 function Unlocked() {
   const styles = usePaper();

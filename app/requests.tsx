@@ -28,7 +28,7 @@ type Request = {
 };
 export default function Requests() {
   const pro = useAppStore((v) => v.pro);
-  return pro ? <Unlocked /> : <ProGate />;
+  return pro ? <Unlocked /> : <ProGate title="Signature requests" />;
 }
 function Unlocked() {
   const styles = usePaper();

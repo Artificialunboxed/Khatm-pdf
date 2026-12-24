@@ -2,7 +2,7 @@ import { tr } from "@/theme/locale";
 import { Circle, CircleCheck } from "lucide-react-native";
 import { useState, useEffect } from "react";
 import { Text, Pressable, View, Alert } from "react-native";
-import { router, Stack } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Page, usePaper } from "@/components/Paper";
 import { Row, Action } from "@/components/Controls";
 import {
@@ -16,6 +16,8 @@ import { useColors } from "@/theme/tokens";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function Paywall() {
+  const { feature } = useLocalSearchParams<{ feature?: string }>();
+  const contextual = feature && ["Encrypted backup", "Sign & stamp", "Permanent redaction", "Signature requests", "PDF tools", "Vault · Pro"].includes(feature);
   const c = useColors();
   const styles = usePaper();
   const [packages, setPackages] = useState<Awaited<ReturnType<typeof offers>>>(
@@ -45,10 +47,11 @@ export default function Paywall() {
     <Page>
       <Stack.Screen
         options={{
-          title: tr("Khatm PDF Pro"),
+          title: contextual ? tr(feature) : tr("Khatm PDF Pro"),
           headerLeft: () => (
             <Pressable
               onPress={() => router.back()}
+              accessibilityRole="button"
               hitSlop={14}
               accessibilityLabel={tr("Close")}
             >
@@ -74,7 +77,8 @@ export default function Paywall() {
         <Pressable
           key={id}
           accessibilityRole="radio"
-          accessibilityState={{ checked: choice === i }}
+          disabled={!find(i) && !devPlans}
+          accessibilityState={{ checked: choice === i, disabled: !find(i) && !devPlans }}
           onPress={() => setChoice(i)}
           style={[
             styles.card,

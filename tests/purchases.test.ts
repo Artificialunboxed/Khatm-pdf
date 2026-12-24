@@ -34,3 +34,14 @@ test("RevenueCat restores active access, handles cancellation and drops expired 
   mockSDK.addCustomerInfoUpdateListener.mock.calls[0][0](info({}));
   expect(useAppStore.getState()).toMatchObject({ team: false, pro: false });
 });
+
+test("US prices retain the three legacy store product IDs", () => {
+  const { plans } = jest.requireActual<typeof import("@/engines/purchases")>(
+    "@/engines/purchases",
+  );
+  expect(plans).toEqual([
+    ["vellum_pro_monthly", "Monthly", "$4.99 per month"],
+    ["vellum_pro_annual", "Annual", "$24.99 per year"],
+    ["vellum_pro_lifetime", "Lifetime", "$59.99 once"],
+  ]);
+});
