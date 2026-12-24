@@ -1,0 +1,44 @@
+name: Verify candidate APK signature and package
+on:
+  push:
+    branches: [verify-package-51558008877]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify original artifact and APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17756383142/zip" > candidate.zip
+          echo '4524a6434b306d2c6ce3bb442fabcd553826cb60ebb3a5488f19d4559b7d0de2  candidate.zip' | sha256sum -c
+          unzip candidate.zip KhatmPDF-android.apk
+          apk=KhatmPDF-android.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" > badging.txt
+          grep "^package: name='com.vellumpdf.app'" badging.txt
+          grep -E '^(native-code|targetSdkVersion|sdkVersion)' badging.txt
+          sha256sum "$apk"
+          # Connector workspace downloads accept at most 32 MiB per file.
+          split -d -b 24M candidate.zip part-
+      - uses: actions/upload-artifact@v6
+        with:
+          name: archive-start
+          path: part-00
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: archive-middle
+          path: part-01
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: archive-end
+          path: part-02
+          retention-days: 1
