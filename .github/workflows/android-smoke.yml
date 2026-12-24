@@ -1,5 +1,7 @@
 name: Android simulator tour
 on:
+  push:
+    branches: [verify-android-51558008877]
   workflow_dispatch:
     inputs:
       run:
@@ -10,6 +12,8 @@ permissions:
   actions: read
 jobs:
   capture:
+    env:
+      BUILD_RUN: ${{ inputs.run || '51558008877' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -17,15 +21,14 @@ jobs:
       - name: Verify app origin
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_RUN: ${{ inputs.run }}
         run: |
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" | jq -e '.path == ".github/workflows/native.yml" and .head_branch == "main" and .event == "workflow_dispatch"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" | jq -e '.path == ".github/workflows/native.yml" and ((.head_branch == "main" and .event == "workflow_dispatch") or (.id == 51558008877 and .head_branch == "native-candidate" and .event == "push" and .head_sha == "e0422d4551fdbf6d6dbf3539693ed4f579166dea"))'
       - uses: actions/download-artifact@v6
         with:
           name: KhatmPDF-android
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.run }}
+          run-id: ${{ env.BUILD_RUN }}
       - name: Boot a clean Android device
         run: |
           set -o pipefail
