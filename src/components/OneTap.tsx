@@ -182,10 +182,10 @@ export function OneTap({
         ] as const
       ).map(([key, label]) => (
         <View key={key} style={styles.row}>
-          <Text style={[styles.body, { flex: 1 }]}>{label}</Text>
+          <Text style={[styles.body, { flex: 1 }]}>{tr(label)}</Text>
           <Switch
             value={recipe[key]}
-            accessibilityLabel={label}
+            accessibilityLabel={tr(label)}
             onValueChange={(v) => patch({ [key]: v })}
           />
         </View>

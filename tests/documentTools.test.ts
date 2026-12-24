@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import {
+  fieldKey,
   fillForm,
   organize,
   blackout,
@@ -138,4 +139,22 @@ test("PDF checkbox consent requires explicit approval and skips locked fields", 
   const result = (await PDFDocument.load(data!)).getForm();
   expect(result.getCheckBox("consent").isChecked()).toBe(true);
   expect(result.getCheckBox("locked").isChecked()).toBe(false);
+});
+
+test.each([
+  ["Correo electrónico:", "Email"],
+  ["اسم الشركة", "Company"],
+  ["पूरा नाम", "Name"],
+  ["fecha de nacimiento", undefined],
+  ["出生 Date", undefined],
+])("recognizes only unambiguous profile labels: %s", (label, key) => {
+  expect(fieldKey(label!)).toBe(key);
+});
+
+test("rejects 21 sources before any PDF reads", async () => {
+  const read = jest.fn();
+  await expect(organize(Array.from({length: 21}, (_, i) => ({
+    id: String(i), index: 0, rotation: 0
+  })), read)).rejects.toThrow();
+  expect(read).not.toHaveBeenCalled();
 });

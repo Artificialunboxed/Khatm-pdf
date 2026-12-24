@@ -18,7 +18,24 @@ export const fields = [
   "Date",
 ] as const;
 export type Profile = Partial<Record<(typeof fields)[number], string>>;
+const localizedFields: [keyof Profile, string[]][] = [
+  ["Name", ["nombre completo", "الاسم الكامل", "الاسم", "पूरा नाम", "नाम"]],
+  ["Company", ["empresa", "razón social", "اسم الشركة", "कंपनी का नाम"]],
+  ["Email", ["correo electrónico", "البريد الإلكتروني", "ईमेल"]],
+  ["Address", ["dirección", "العنوان", "पता"]],
+  ["Phone", ["teléfono", "رقم الهاتف", "फ़ोन", "मोबाइल नंबर"]],
+  ["Tax ID", ["nif", "الرقم الضريبي", "जीएसटीआईएन"]],
+  ["Title", ["cargo", "المسمى الوظيفي", "पद"]],
+  ["Date", ["fecha de firma", "تاريخ التوقيع", "हस्ताक्षर की तारीख"]],
+];
 export function fieldKey(name: string) {
+  const label = name.normalize("NFKC").trim().toLowerCase()
+    .replace(/[_:：]+/gu, " ").replace(/\s+/gu, " ").trim();
+  for (const [key, names] of localizedFields) {
+    if (names.includes(label)) return key;
+  }
+  // Never discard a qualifier in a different script (for example a birth date).
+  if (/[^a-z0-9 ._'’:-]/i.test(name)) return;
   const words = name
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .toLowerCase()
@@ -77,6 +94,7 @@ export async function organize(
   if (!plan.length) throw Error("Keep at least one page.");
   const output = await PDFDocument.create();
   const order = Array.from(new Set(plan.map((p) => p.id)));
+  if (order.length > 20) throw Error("Choose 1–20 PDFs.");
   const copied = new Map<number, ReturnType<PDFDocument["getPage"]>>();
   for (const id of order) {
     const src = await PDFDocument.load(await read(id));
