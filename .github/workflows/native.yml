@@ -1,5 +1,7 @@
 name: Native test builds
 on:
+  push:
+    branches: [native-candidate]
   workflow_dispatch:
     inputs:
       emulator:
@@ -17,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(inputs.platform == 'both' && '["android","ios"]' || format('["{0}"]', inputs.platform)) }}
+        platform: ${{ fromJSON(github.event_name == 'push' && '["android","ios"]' || inputs.platform == 'both' && '["android","ios"]' || format('["{0}"]', inputs.platform)) }}
     runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 60
     env:
