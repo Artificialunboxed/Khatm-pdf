@@ -45,6 +45,12 @@ export default function History() {
     pro = useAppStore((v) => v.pro);
   const [query, setQuery] = useState("");
   const events = records(db).history();
+  const since = Date.now() - 30 * 86400000;
+  const counts = { SAVE: 0, SCAN: 0, OCR: 0 };
+  for (const { created_at, action } of events) {
+    if (created_at >= since && Object.hasOwn(counts, action))
+      counts[action as keyof typeof counts]++;
+  }
   const ids = new Set(
     library(db)
       .list()
@@ -58,6 +64,9 @@ export default function History() {
   );
   return (
     <Page>
+      <Text style={styles.meta}>
+        {tr("Last 30 days on this device")} · {tr("Saves")} {counts.SAVE} · {tr("Scans")} {counts.SCAN} · OCR {counts.OCR}
+      </Text>
       <Field
         placeholder="Search history"
         value={query}

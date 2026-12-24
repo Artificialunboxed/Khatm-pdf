@@ -1,4 +1,9 @@
 {
+  "Sync from snapshot": "बैकअप से सिंक करें",
+  "Choose an encrypted snapshot from Files or your cloud drive. Sync adds new versions and skips identical files with the same name. It never replaces or deletes local PDFs.": "फ़ाइलों या क्लाउड ड्राइव से एन्क्रिप्टेड बैकअप चुनें। सिंक नए संस्करण जोड़ता है और समान नाम वाली हूबहू फ़ाइलें छोड़ देता है। स्थानीय PDF बदली या हटाई नहीं जातीं।",
+  "Last 30 days on this device": "इस डिवाइस पर पिछले 30 दिन",
+  "Saves": "सेव",
+  "Scans": "स्कैन",
   "Could not search scanned text.": "स्कैन किए गए पाठ में खोज नहीं हो सकी।",
   "Show more": "और दिखाएँ",
   "Quick Edit": "तुरंत संपादन",

@@ -1,3 +1,4 @@
+import { snapshotFilter } from "@/engines/snapshot";
 import { tr } from "@/theme/locale";
 import { ProGate } from "@/components/ProGate";
 import { useAppStore } from "@/store/useAppStore";
@@ -60,7 +61,8 @@ function Unlocked() {
       confirm("");
     }
   }
-  async function restore() {
+  async function restore(sync = false) {
+    const accept = snapshotFilter(docs, (doc) => local(doc).bytes());
     const choice = await getDocumentAsync({
       type: "*/*",
       copyToCacheDirectory: true,
@@ -80,6 +82,7 @@ function Unlocked() {
             handle.offset = 0;
           },
           async (e, data) => {
+            if (sync && !(await accept(e.title, data))) return;
             status("Restoring file " + (total + 1));
             await persist(db, e.title, data, "imported", "RESTORE", e.pinned);
             total++;
@@ -149,7 +152,15 @@ function Unlocked() {
           <Action
             disabled={password.length < 12}
             label="Restore from file"
-            onPress={restore}
+            onPress={() => restore()}
+          />
+          <Text style={styles.meta}>
+            {tr("Choose an encrypted snapshot from Files or your cloud drive. Sync adds new versions and skips identical files with the same name. It never replaces or deletes local PDFs.")}
+          </Text>
+          <Action
+            disabled={password.length < 12}
+            label="Sync from snapshot"
+            onPress={() => restore(true)}
           />
         </>
       )}

@@ -1,4 +1,9 @@
 {
+  "Sync from snapshot": "Sincronizar desde copia",
+  "Choose an encrypted snapshot from Files or your cloud drive. Sync adds new versions and skips identical files with the same name. It never replaces or deletes local PDFs.": "Elige una copia cifrada en Archivos o en la nube. Se añaden versiones nuevas y se omiten archivos idénticos con el mismo nombre. No se reemplazan ni eliminan los PDF locales.",
+  "Last 30 days on this device": "Últimos 30 días en este dispositivo",
+  "Saves": "Guardados",
+  "Scans": "Escaneos",
   "Could not search scanned text.": "No se pudo buscar en el texto escaneado.",
   "Show more": "Mostrar más",
   "Quick Edit": "Edición rápida",

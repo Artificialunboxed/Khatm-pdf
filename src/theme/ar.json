@@ -1,4 +1,9 @@
 {
+  "Sync from snapshot": "مزامنة من نسخة احتياطية",
+  "Choose an encrypted snapshot from Files or your cloud drive. Sync adds new versions and skips identical files with the same name. It never replaces or deletes local PDFs.": "اختر نسخة مشفرة من الملفات أو التخزين السحابي. تضيف المزامنة الإصدارات الجديدة وتتخطى الملفات المتطابقة التي تحمل الاسم نفسه دون استبدال ملفات PDF المحلية أو حذفها.",
+  "Last 30 days on this device": "آخر ٣٠ يومًا على هذا الجهاز",
+  "Saves": "مرات الحفظ",
+  "Scans": "عمليات المسح",
   "Could not search scanned text.": "تعذّر البحث في النص الممسوح.",
   "Show more": "عرض المزيد",
   "Quick Edit": "تعديل سريع",
