@@ -9,12 +9,13 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "jest --runInBand && node --test signing/check.mjs signing/office-check.mjs",
+    "test": "jest --runInBand && node --test signing/check.mjs signing/office-check.mjs scripts/release-config.test.mjs",
     "release:beta": "eas build --platform all --profile production --auto-submit --non-interactive",
     "site": "esbuild scripts/sample.mjs --bundle --minify --outfile=launch/site/export.min.js",
     "test:site": "npm run site && python3 scripts/site-guides.py && python3 scripts/site-package.py && node scripts/site-check.mjs",
     "test:signing": "node scripts/signing-smoke.mjs",
-    "postinstall": "node scripts/router-compat.cjs"
+    "postinstall": "node scripts/router-compat.cjs",
+    "release:check": "node scripts/release-config.mjs"
   },
   "dependencies": {
     "@bacons/apple-targets": "5.0.0",
