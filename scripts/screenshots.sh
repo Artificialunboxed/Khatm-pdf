@@ -8,7 +8,7 @@ sim() {
 import subprocess, sys
 args = sys.argv[1:]
 try:
-    subprocess.run(["xcrun","simctl", *args], check=True, timeout=210 if args[0]=="bootstatus" else 55)
+    subprocess.run(["xcrun","simctl", *args], check=True, timeout={"bootstatus": 360, "launch": 120, "install": 120}.get(args[0], 60))
 except subprocess.TimeoutExpired:
     sys.exit("::error::Simulator timeout at "+args[0])
 PYTHON
@@ -22,7 +22,7 @@ for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
   echo "::notice::Starting $platform"
   echo "::notice::$device_type on $runtime"
   sim boot "$id"
-  sleep 25
+  sim bootstatus "$id" -b
   for attempt in 1 2 3; do
     if sim install "$id" ios/build/Build/Products/Release-iphonesimulator/KhatmPDF.app; then break; fi
     sleep 10
@@ -32,10 +32,14 @@ for family in 'iPhone 17 Pro Max' 'iPad Pro 13-inch'; do
     if sim launch "$id" "$app"; then break; fi
     sleep 10
   done
-  sleep 15
+  sleep 20
   container=$(xcrun simctl get_app_container "$id" "$app" data)
   db=$(find "$container" -name vellum.db -print -quit)
-  test -n "$db"
+  if [[ -z "$db" ]]; then
+    sim io "$id" screenshot "screenshots/$platform-startup.png" || true
+    echo "::error::No library created on $platform"
+    exit 1
+  fi
   sim terminate "$id" "$app"
   sqlite3 "$db" "INSERT OR REPLACE INTO app_settings VALUES('intro','done');"
   sim launch "$id" "$app"
