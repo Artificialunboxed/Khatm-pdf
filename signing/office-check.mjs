@@ -64,3 +64,39 @@ test("private review enforces input caps and an explicit task list before provid
     { answer: "page 3" },
   );
 });
+
+test("authenticated review forwards only supplied text and filters provider output", async (t) => {
+  const token = randomBytes(32).toString("hex");
+  const member = { token, role: "viewer", team: "test", name: "Test" };
+  const config = {
+    AI_URL: "https://provider.invalid/chat",
+    AI_MODEL: "fixture",
+    AI_SECRET: randomBytes(32).toString("hex"),
+  };
+  let calls = 0;
+  const review = {summary: ["Synthetic"], keyFacts: [], redFlags: [], suggestedEdits: []};
+  const app = office(":memory:", randomBytes(32), [member], config, async (url, options) => {
+    calls++;
+    assert.equal(url, config.AI_URL);
+    assert.equal(options.redirect, "error");
+    const messages = JSON.parse(options.body).messages;
+    assert.deepEqual(JSON.parse(messages[1].content), { question: "", document: "Example" });
+    return Response.json({ choices: [{message: {
+      content: JSON.stringify({...review, unused: true}),
+    }}] });
+  });
+  await new Promise(resolve => app.listen(0, "127.0.0.1", resolve));
+  t.after(() => app.close());
+  const request = auth => fetch("http://127.0.0.1:" + app.address().port + "/review", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + auth},
+    body: JSON.stringify({text: "Example", filename: "excluded.pdf"}),
+  });
+  assert.equal((await request("invalid")).status, 401);
+  assert.equal(calls, 0);
+  const result = await request(token);
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await result.json(), review);
+  assert.equal(calls, 1);
+});

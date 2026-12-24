@@ -11,7 +11,7 @@ import {
 } from "node:crypto";
 import { pathToFileURL } from "node:url";
 const digest = (value) => createHash("sha256").update(value).digest("hex");
-export function office(path, key, members) {
+export function office(path, key, members, config = process.env, provider = fetch) {
   if (key.length !== 32 || !members.length)
     throw Error("Configure key and members");
   const users = new Map();
@@ -71,7 +71,7 @@ export function office(path, key, members) {
       }
       const body = JSON.parse(Buffer.concat(chunks).toString());
       if (req.url === "/review") {
-        if (!process.env.AI_URL) return finish(503);
+        if (!config.AI_URL) return finish(503);
         const month = new Date().toISOString().slice(0, 7);
         const usage = db
           .prepare(
@@ -79,7 +79,7 @@ export function office(path, key, members) {
           )
           .run(digest(req.headers.authorization), month);
         if (!usage.changes) return finish(429);
-        return finish(200, await review(body));
+        return finish(200, await review(body, config, provider));
       }
       if (req.url === "/upload") {
         if (role === "viewer") return finish(403);
