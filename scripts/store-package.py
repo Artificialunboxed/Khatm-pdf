@@ -30,6 +30,15 @@ dest = out / 'Khatm-PDF-store-kit.zip'
 with ZipFile(dest, 'w', ZIP_DEFLATED) as archive:
     for name, data in images.items():
         archive.writestr('art/'+name, data)
+    gallery = launch / 'store/gallery/artwork'
+    for device, dims in [('App-Store-iPhone', (1320, 2868)), ('App-Store-iPad', (2064, 2752)), ('Google-Play', (1080, 1920))]:
+        files = sorted((gallery / device).glob('*.png'))
+        assert [f.name[:3] for f in files] == ['01-', '02-', '03-', '04-'], device
+        for f in files:
+            data = f.read_bytes()
+            assert data.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', data[16:24]) == dims, f
+            assert data[24:26] == bytes([8, 2]), f
+            archive.writestr(f'screenshots/en/{device}/{f.name}', data)
     for language in ('en','ar'):
         fields = json.loads((launch / 'store' / (language+'.json')).read_text())
         assert fields['name'] == config['name']

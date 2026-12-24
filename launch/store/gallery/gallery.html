@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Display;src:url(source/fraunces-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Display;src:url(source/fraunces-latin-wght-italic.woff2);font-weight:100 900;font-style:italic}
+@font-face{font-family:Body;src:url(source/plus-jakarta-sans-latin-wght-normal.woff2);font-weight:200 800}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#092465}
+main{position:relative;overflow:hidden;width:1000px;height:var(--h);transform-origin:0 0;color:#fffdf5;font-family:Body}
+.pan{position:absolute;top:0;bottom:0;left:var(--x);width:4000px;background:
+ radial-gradient(ellipse 20% 40% at 4% 50%,#3868ee, transparent),
+ radial-gradient(ellipse 16% 44% at 34% 58%,#2758dc, transparent),
+ radial-gradient(ellipse 26% 51% at 70% 60%,#3b68ff, transparent),
+ radial-gradient(ellipse 20% 50% at 94% 75%,#264baf, transparent),
+ linear-gradient(122deg,#081943 1%,#153996 25%,#061948 45%,#1b42af 63%,#091743 89%)}
+svg{position:absolute;overflow:visible}
+header{display:flex;position:absolute;top:73px;left:85px;right:85px;align-items:center;gap:19px;font:520 42px Display;letter-spacing:-1.6px}
+header img{width:68px;border-radius:17px;box-shadow:0 6px 15px #05133955;outline:1px solid #ffffff61}
+meter{display:none}
+nav{margin-left:auto;display:flex;gap:10px}
+nav i{width:35px;height:6px;border-radius:6px;background:#ffffff45}
+nav i.on{background:#ffe4af;width:64px}
+h1{position:absolute;top:200px;left:0;width:100%;margin:0;text-align:center;letter-spacing:-7px;font:490 150px/.98 Display}
+em{font-weight:450;color:#ffe0a4;letter-spacing:-7px}
+p{font:500 37px/1.34 Body;letter-spacing:-1px;margin:0;position:absolute;top:551px;width:100%;text-align:center;color:#edf4ff}
+.frame{position:absolute;top:708px;width:865px;left:67.5px;border-radius:119px;padding:6px;background:linear-gradient(115deg,#e9e3d8,#6c7683 9%,#e7e6e2 17%,#939596 45%,#d6d3c9 63%,#68635d 85%);box-shadow:0 0 0 3px #0c1323,0 60px 95px #00072a8c,0 12px 18px #020b2c77;transform-origin:50% 30%}
+.glass{padding:19px;border-radius:114px;background:#101114;box-shadow:inset 0 0 0 3px #202123}
+.glass img{display:block;width:100%;border-radius:96px}
+.prop{position:absolute;width:420px;aspect-ratio:1;background:url(source/stationery.png);background-size:200% 200%;filter:drop-shadow(9px 21px 17px #03113e66) drop-shadow(1px 7px 5px #03133135)}
+.s1 .prop{background-position:0 100%;right:-51px;top:585px;width:373px;transform:rotate(-10deg)}
+.s2 .prop{background-position:100% 0;left:-68px;top:1235px;width:630px;transform:rotate(-22deg)}
+.s3 .prop{background-position:0 0;right:-61px;top:1150px;width:515px;transform:rotate(-19deg)}
+.s4 .prop{background-position:100% 100%;right:-95px;top:1470px;width:540px;transform:rotate(15deg)}
+.s1 .frame{transform:rotate(-4deg);left:46px}
+.s2 .frame{transform:rotate(4deg);left:98px}
+.s3 .frame{transform:rotate(-3deg);left:35px}
+.s4 .frame{transform:rotate(3deg);left:64px}
+.play .glass{border-radius:64px;padding:16px}.play .frame{border-radius:70px;top:644px}.play .glass img{border-radius:48px}
+.play .s1 .prop{top:548px;width:298px}
+.play .s2 .prop{top:1170px}
+.play .s3 .prop{top:1160px;width:472px}
+.play .s4 .prop{top:1380px;width:466px}
+.pad header{top:44px;left:65px;right:65px;font-size:30px;gap:12px}
+.pad header img{width:46px;border-radius:12px}
+.pad nav{gap:6px}.pad nav i{width:23px;height:4px}.pad nav i.on{width:40px}
+.pad h1{top:122px;font-size:103px;letter-spacing:-5px}
+.pad em{letter-spacing:-5px}
+.pad p{top:352px;font-size:28px}
+.pad .frame{top:445px;width:861px;left:70px;padding:4px;border-radius:44px;transform:rotate(0deg)}
+.pad .glass{padding:23px;border-radius:40px}
+.pad .glass img{border-radius:19px}
+.pad .s1 .prop{top:368px;width:301px;right:-23px}
+.pad .s2 .prop{top:860px;width:500px}
+.pad .s3 .prop{top:794px;width:411px;right:-8px}
+.pad .s4 .prop{top:925px;width:420px;right:-39px}
+.ios .s1 .frame{width:794px;left:72px}.ios .s1 .prop{top:610px;right:-62px;width:316px}.ios .s2 .prop{top:1420px;width:644px;left:-14px}.ios .s3 .prop{top:1070px;right:-84px;width:458px}.ios .s4 .prop{top:1232px;width:364px;right:-46px}.play p{top:521px}.play h1{top:177px;font-size:144px}.play .s1 .frame{width:655px;left:155px;top:630px}.play .s1 .prop{top:550px;right:-26px;width:298px}.play .s2 .prop{top:1350px;width:505px;left:12px}.play .s3 .prop{top:1100px;right:-82px;width:420px}.play .s4 .prop{top:1290px;width:393px;right:-62px}.pad .s4 .prop{top:995px;width:388px}.pad .s1 .prop{top:372px;right:-38px;width:247px}.pad .s2 .prop{top:826px;left:-20px;width:460px}
+.play .s3 .frame,.play .s4 .frame{width:747px;left:105px}.play .s3 .prop{top:1015px;right:-68px;width:399px}.play .s4 .prop{top:1214px;right:-56px;width:355px}.ios .s2 .prop,.play .s2 .prop,.pad .s2 .prop{left:-103px}.pad .s1 .prop{right:-60px;top:320px;width:219px}
+</style>
+<main>
+<div class="pan"></div>
+<header><img src="source/icon.png">Khatm PDF<nav></nav></header>
+<h1></h1><p></p>
+<div class="frame"><div class="glass"><img id="screen"></div></div><div class="prop"></div>
+</main>
+<script>
+const [kind,index]=location.search.slice(1).split('='), i=Number(index);
+const screenInfo=[
+ ['Sign it.','Stamp it.','Draw a signature or upload your own.','insert'],
+ ['Paper in.','PDF out.','Scan pages with automatic edge detection.','scan'],
+ ['Quick edits.','Even offline.','Sign PDFs without an internet connection.','home'],
+ ['Your PDFs.','One folder.','Browse and import files from your device.','folder']
+][i];
+const main=document.querySelector('main'), H=innerHeight*1000/innerWidth;
+document.body.className=kind;main.className='s'+(i+1);
+main.style.setProperty('--x',-1000*i+'px');main.style.setProperty('--h',H+'px');
+main.style.transform='scale('+innerWidth/1000+')';
+document.querySelector('h1').innerHTML=screenInfo[0]+'<br><em>'+screenInfo[1]+'</em>';
+document.querySelector('p').textContent=screenInfo[2];
+document.querySelector('nav').innerHTML=Array.from({length:4},(_,j)=>'<i class="'+(i===j?'on':'')+'"></i>').join('');
+document.querySelector('#screen').src='source/'+({pad:'iPad-',ios:'iPhone-',play:''})[kind]+screenInfo[3]+'.png';
+const y=kind==='pad'?420:kind==='play'?645:700;
+const lines=Array.from({length:50},(_,j)=>'<path d="M-40 '+(210+j*10)+' Q 750 '+(-275+j*24)+' 1680 '+(360+j*6)+' T 3280 '+(325+j*15)+' T 4950 '+(210+j*4)+'" stroke="#aacaff" opacity=".18" stroke-width="1.55"/>').join('');
+document.querySelector('.pan').innerHTML='<svg style="top:'+y+'px" width="4000" height="900" fill="none">'+lines+'<path stroke="#ffe09e" stroke-width="7" stroke-linecap="round" d="M-50 279 C430 338 780 -35 1042 102 S890 414 964 202 C1038 -10 1572 265 1927 107 C2250 -43 2063 387 1957 268 C1852 149 2594 -60 2893 140 C3290 424 2987 -23 2952 110 S3595 320 4090 72"/></svg>';
+</script>

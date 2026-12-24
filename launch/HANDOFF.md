@@ -4,9 +4,13 @@
 
 **Production on hold.** Read [the release security report](SECURITY-REVIEW.md) before using earlier evidence. The archived binaries predate the hardening changes. Sites access is restricted. Do not republish without owner direction.
 
+## Listing artwork
+
+The [English gallery](store/gallery/README.txt) contains four ordered screenshots each for iPhone, iPad and Google Play. Run `python3 scripts/store-package.py` to validate dimensions and package the PNGs with the listing metadata. The artwork uses 1.0.2 test captures. Review it against the signed candidate before submission.
+
 ## Current engineering handoff
 
-Start on the GitHub work branch. The [native candidate](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51558008877) uses commit e0422d4551fdbf6d6dbf3539693ed4f579166dea. Later work adds standalone HTML packaging, server and snapshot tests, release checks and documentation. The mobile source and dependencies match the candidate. Read [CANDIDATE.md](CANDIDATE.md) for scope, performance evidence, deployment and maintenance. No store upload or public store approval.
+Start from the latest main checkout. The [native candidate](https://github.com/Artificialunboxed/Khatm-pdf/actions/runs/51558008877) uses commit e0422d4551fdbf6d6dbf3539693ed4f579166dea. Later work adds standalone HTML packaging, server and snapshot tests, release checks and documentation. The mobile source and dependencies match the candidate. Read [CANDIDATE.md](CANDIDATE.md) for scope, performance evidence, deployment and maintenance. No store upload or public store approval.
 
 ### Artifacts and checks
 
@@ -22,7 +26,7 @@ Start on the GitHub work branch. The [native candidate](https://github.com/Artif
 Run npm run release:check where build variables are supplied. This checks local configuration without printing secrets. The current checkout lacks the Expo project ID, Apple team ID, numeric App Store Connect ID and both RevenueCat platform SDK keys. GitHub secret and variable inventories were denied to the integration. No conclusion about remote values can be drawn. Use delegated account access, never chat or Git, for signing credentials, RevenueCat, store testing and optional provider credentials. Confirm the US offer in each console ($0 Free, $4.99 monthly, $24.99 annual, $59.99 lifetime). SDK tests used fixtures. No real purchase was attempted. Complete the owner checklist in CANDIDATE.md, verify physical Android and iOS devices and obtain approval before store submission or publication.
 
 ## Historical handoff and remaining release procedures
-Use the current checkout and preserve the work branch until it is merged.
+Use the current checkout and preserve owner changes.
 
 > Read AGENTS.md, CLAUDE.md and launch/HANDOFF.md. Verify the current checkout and rerun baseline checks. Work through each open gate for Google Play and the Apple App Store. Fix reproducible issues with regression tests. Continue independent work when credentials are missing. Track evidence for each platform separately, ask for missing account decisions in one list and stop before public rollout for my approval. Never request secrets in chat.
 
